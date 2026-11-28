@@ -55,7 +55,7 @@ export default function ListCardStats({ resumen, cargando = false, error = "" })
     ];
 
     return (
-        <div className="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
+        <div className="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
             {error && (
                 <div className="col-12">
                     <p className="text-danger mb-0" role="alert">{error}</p>

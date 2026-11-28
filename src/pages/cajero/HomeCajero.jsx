@@ -8,8 +8,10 @@ import {
 } from "react-icons/lu";
 import AccesosCajero from "../../components/accesosCajero/AccesosCajero.jsx";
 import AvisoCajaModal from "../../components/avisoCajaModal/AvisoCajaModal.jsx";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
 import IndicadoresCaja from "../../components/indicadoresCaja/IndicadoresCaja.jsx";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import MovimientoCajaModal from "../../components/movimientoCajaModal/MovimientoCajaModal.jsx";
 import CierreCajaModal from "../../components/cierreCajaModal/CierreCajaModal.jsx";
 import CobroTicketModal from "../../components/cobroTicketModal/CobroTicketModal.jsx";
@@ -140,14 +142,13 @@ export default function HomeCajero() {
     };
 
     return (
-        <div className={`min-vh-100 ${styles.dashboard}`}>
-            <div className="container-fluid px-3 px-lg-5">
-                <CardHomeBienvenida
-                    variante="panel"
-                    tamano="grande"
-                    etiqueta="Panel de caja"
-                    descripcion="Bienvenido, cajero"
-                    subtitulo={
+        <PageShell
+            className={styles.dashboard}
+            header={
+                <PageHeader
+                    eyebrow="Panel de caja"
+                    title="Bienvenido, cajero"
+                    description={
                         <>
                             {fechaLarga()} · Turno tarde.{" "}
                             {cargando
@@ -163,93 +164,85 @@ export default function HomeCajero() {
                                     )}
                         </>
                     }
-                    imagenFondo={IMAGENES.cajero.home}
-                    derecha={
+                    image={IMAGENES.cajero.home}
+                    size="grande"
+                    actions={
                         <span className={`${styles.estado} ${cerrada ? styles.cerrada : ""}`}>
                             <span />{" "}
                             {cargando ? "Cargando..." : cerrada ? "Caja cerrada" : "Caja abierta"}
                         </span>
                     }
                 />
-            </div>
+            }
+        >
+            {error && <PageState tipo="error" mensaje={error} />}
 
-            <section
-                className="container-fluid px-3 px-lg-5 py-4"
-                aria-label="Resumen de la caja"
-            >
-                {error && (
-                    <p className={styles.error} role="alert">
-                        {error}
-                    </p>
-                )}
+            <IndicadoresCaja indicadores={indicadores} />
 
-                <IndicadoresCaja indicadores={indicadores} />
+            <AccesosCajero
+                cerrada={cerrada}
+                onBloqueado={() => setAvisoCaja(true)}
+                onTickets={irATickets}
+                onIngreso={() => setModal("ingreso")}
+                onEgreso={() => setModal("egreso")}
+                onCaja={() => setModal(cerrada ? "apertura" : "cierre")}
+                onAsistencias={irAAsistencias}
+            />
 
-                <AccesosCajero
-                    cerrada={cerrada}
-                    onBloqueado={() => setAvisoCaja(true)}
-                    onTickets={irATickets}
-                    onIngreso={() => setModal("ingreso")}
-                    onEgreso={() => setModal("egreso")}
-                    onCaja={() => setModal(cerrada ? "apertura" : "cierre")}
-                    onAsistencias={irAAsistencias}
-                />
+            <section>
+                <div className={styles.encabezadoSeccion}>
+                    <h2>Tickets por cobrar</h2>
+                    <div className={styles.encabezadoAcciones}>
+                        <button
+                            type="button"
+                            className={styles.nuevo}
+                            onClick={abrirNuevoTicket}
+                        >
+                            <LuPlus aria-hidden="true" /> Nuevo ticket
+                        </button>
+                        <span>{pendientes.length} esperando en mostrador</span>
+                    </div>
+                </div>
 
-                <section className="mt-4">
-                    <div className={styles.encabezadoSeccion}>
-                        <h2>Tickets por cobrar</h2>
-                        <div className={styles.encabezadoAcciones}>
+                <div className={styles.listaTickets}>
+                    {pendientes.length === 0 ? (
+                        <p className={styles.vacio}>No hay tickets pendientes.</p>
+                    ) : (
+                        <ul className="list-unstyled mb-0">
+                            {pendientes.map((ticket) => (
+                                <TicketCajero
+                                    key={ticket.id}
+                                    ticket={ticket}
+                                    onCobrar={setTicketACobrar}
+                                    deshabilitado={cerrada}
+                                />
+                            ))}
+                        </ul>
+                    )}
+
+                    <div className={styles.pie}>
+                        <p>
+                            Total pendiente{" "}
+                            <strong>{dinero(resumen.totalPendiente)}</strong>
+                        </p>
+                        {cerrada ? (
                             <button
                                 type="button"
-                                className={styles.nuevo}
-                                onClick={abrirNuevoTicket}
+                                className={styles.verTodos}
+                                onClick={() => setAvisoCaja(true)}
                             >
-                                <LuPlus aria-hidden="true" /> Nuevo ticket
+                                Ver todos los tickets
                             </button>
-                            <span>{pendientes.length} esperando en mostrador</span>
-                        </div>
-                    </div>
-
-                    <div className={styles.listaTickets}>
-                        {pendientes.length === 0 ? (
-                            <p className={styles.vacio}>No hay tickets pendientes.</p>
                         ) : (
-                            <ul className="list-unstyled mb-0">
-                                {pendientes.map((ticket) => (
-                                    <TicketCajero
-                                        key={ticket.id}
-                                        ticket={ticket}
-                                        onCobrar={setTicketACobrar}
-                                        deshabilitado={cerrada}
-                                    />
-                                ))}
-                            </ul>
+                            <Link
+                                to="/cajero/tickets"
+                                className={styles.verTodos}
+                            >
+                                Ver todos los tickets
+                            </Link>
                         )}
-
-                        <div className={styles.pie}>
-                            <p>
-                                Total pendiente{" "}
-                                <strong>{dinero(resumen.totalPendiente)}</strong>
-                            </p>
-                            {cerrada ? (
-                                <button
-                                    type="button"
-                                    className={styles.verTodos}
-                                    onClick={() => setAvisoCaja(true)}
-                                >
-                                    Ver todos los tickets
-                                </button>
-                            ) : (
-                                <Link
-                                    to="/cajero/tickets"
-                                    className={styles.verTodos}
-                                >
-                                    Ver todos los tickets
-                                </Link>
-                            )}
-                        </div>
                     </div>
-                </section>
+                </div>
             </section>
 
             {["ingreso", "egreso", "apertura"].includes(modal) && (
@@ -307,6 +300,6 @@ export default function HomeCajero() {
                     onAbrirCaja={abrirCajaDesdeAviso}
                 />
             )}
-        </div>
+        </PageShell>
     );
 }

@@ -9,7 +9,7 @@
 
 .modal {
     z-index: 2001;
-    padding: 1rem 0;
+    padding: 16px 0;
     min-height: 100%;
 }
 
@@ -25,7 +25,7 @@
     border-bottom: 3px solid #a4a4a4;
     border-radius: 12px;
 
-    max-height: calc(100dvh - 2rem);
+    max-height: calc(100dvh - 32px);
     overflow: hidden;
 
     display: flex;
@@ -87,14 +87,14 @@
 }
 
 .cuentaZona {
-    padding: 1.25rem;
+    padding: 20px;
     border: 1px solid #635740;
     border-radius: 10px;
     background: #1c1b19;
 }
 
 .cuentaTitulo {
-    margin-bottom: 0.25rem;
+    margin-bottom: 4px;
     color: #D9C493;
     font-weight: 700;
 }
@@ -103,7 +103,7 @@
     display: block;
     margin: 0;
     color: #aaa49a;
-    font-size: 0.8rem;
+    font-size: 12.8px;
 }
 
 .botonPassword {
@@ -226,37 +226,37 @@
 
 @media (max-width: 575.98px) {
     .modal {
-        padding: 0.75rem 0;
+        padding: 12px 0;
     }
 
     .dialogo {
-        margin: 0.25rem auto;
-        width: calc(100% - 1rem);
+        margin: 4px auto;
+        width: calc(100% - 16px);
     }
 
     .contenido {
-        max-height: calc(100dvh - 1.5rem);
+        max-height: calc(100dvh - 24px);
         border-radius: 10px;
     }
 
     .header {
-        padding: 1rem;
+        padding: 16px;
     }
 
     .cuerpo {
-        padding: 1rem !important;
+        padding: 16px !important;
     }
 
     .cuentaZona {
-        padding: 1rem;
+        padding: 16px;
     }
 
     .footerBotones {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 0.6rem;
-        padding: 1rem;
-        padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+        gap: 9.6px;
+        padding: 16px;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
     }
 
     .botonCancelar,

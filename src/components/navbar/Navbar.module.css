@@ -4,7 +4,8 @@
     left: 0;
     width: 100%;
     z-index: 100;
-    background-color: rgba(0, 0, 0, 0.35);
+    background-color: #000000;
+    border-bottom: 1px solid #d9c493;
 }
 
 .navbar {
@@ -22,27 +23,43 @@
 }
 
 .botonLindo {
-    color: white;
-    text-decoration: none;
-    padding: 0.6rem 1.2rem;
-    border-radius: 25px; /* Bordes tipo píldora */
-    font-weight: 950;
-    transition: all 0.3s ease; /* Animación suave para todos los cambios */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 180px;
+    min-height: 42px;
+    padding: 9px 16px;
     border: 1px solid transparent;
+    border-radius: 25px;
+    color: white;
+    font-weight: 950;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.3s ease;
 }
 
-.botonLindo:hover {
-    background-color: #D9C493; /* Fondo dorado */
-    color: #1a1a1a; /* Letra oscura */
-    transform: translateY(-2px); /* Se levanta un poco */
+.botonLindo:hover,
+.botonLindo:focus-visible {
+    background-color: #D9C493;
+    color: #1a1a1a !important;
+    transform: translateY(-2px);
     box-shadow: 0 4px 10px rgba(212, 175, 55, 0.4);
 }
 
 .botonActivo {
-    color: #D9C493;
-    border: 1px solid #D9C493; /* Borde dorado constante */
+    color: #D9C493 !important;
+    border-color: #D9C493;
+    background-color: transparent;
 }
 
-.botonActivo:hover {
+.botonActivo:hover,
+.botonActivo:focus-visible {
     background-color: #D9C493;
+    color: #1a1a1a !important;
+}
+
+@media (max-width: 991.98px) {
+    .botonLindo {
+        width: 100%;
+    }
 }

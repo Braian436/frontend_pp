@@ -9,8 +9,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.25rem;
+    gap: 16px;
+    padding: 16px 20px;
     border-bottom: 1px solid #2e2b27;
 }
 
@@ -18,20 +18,20 @@
     margin: 0;
     color: #f5f1e8;
     font-family: Montserrat, sans-serif;
-    font-size: 1rem;
+    font-size: 16px;
     font-weight: 700;
 }
 
 .panelCabecera span {
     color: #b2a57f;
-    font-size: 0.82rem;
+    font-size: 13.12px;
 }
 
 .vacio {
     margin: 0;
-    padding: 2.25rem 1.25rem;
+    padding: 36px 20px;
     color: #aaa49a;
-    font-size: 0.9rem;
+    font-size: 14.4px;
     text-align: center;
 }
 
@@ -43,16 +43,16 @@
 }
 
 .tabla th {
-    padding: 0.9rem 1.25rem;
+    padding: 14.4px 20px;
     border-bottom-color: #2e2b27;
     color: #b2a57f;
-    font-size: 0.72rem;
+    font-size: 11.52px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
 .tabla td {
-    padding: 0.9rem 1.25rem;
+    padding: 14.4px 20px;
     border-bottom-color: #242220;
 }
 
@@ -62,19 +62,19 @@
 
 .hora {
     color: #aaa49a;
-    font-size: 0.9rem;
+    font-size: 14.4px;
 }
 
 .metodo {
     color: #aaa49a;
-    font-size: 0.82rem;
+    font-size: 13.12px;
     white-space: nowrap;
 }
 
 .tipo {
-    padding: 0.25rem 0.6rem;
+    padding: 4px 9.6px;
     border-radius: 999px;
-    font-size: 0.68rem;
+    font-size: 10.88px;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -117,6 +117,6 @@
     .panelCabecera {
         align-items: flex-start;
         flex-direction: column;
-        gap: 0.4rem;
+        gap: 6.4px;
     }
 }

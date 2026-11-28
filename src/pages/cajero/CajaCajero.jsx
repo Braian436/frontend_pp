@@ -6,8 +6,10 @@ import {
     LuLock,
     LuWallet,
 } from "react-icons/lu";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
 import { IMAGENES } from "../../datos.js";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import MovimientoCajaModal from "../../components/movimientoCajaModal/MovimientoCajaModal.jsx";
 import CierreCajaModal from "../../components/cierreCajaModal/CierreCajaModal.jsx";
 import IndicadoresCaja from "../../components/indicadoresCaja/IndicadoresCaja.jsx";
@@ -92,68 +94,64 @@ export default function CajaCajero({ rol = "cajero" }) {
     };
 
     return (
-        <section className={`min-vh-100 ${styles.pagina}`}>
-            <div className="container-fluid px-3 px-lg-5 py-4">
-                <CardHomeBienvenida
-                    variante="panel"
-                    etiqueta="Panel de caja"
-                    descripcion="Caja"
-                    subtitulo="Controlá los ingresos, egresos y el saldo del turno."
-                    imagenFondo={IMAGENES[rol].caja}
-                    derecha={
+        <PageShell
+            className={styles.pagina}
+            header={
+                <PageHeader
+                    eyebrow="Panel de caja"
+                    title="Caja"
+                    description="Controlá los ingresos, egresos y el saldo del turno."
+                    image={IMAGENES[rol].caja}
+                    actions={
                         <span className={`${styles.estado} ${cerrada ? styles.cerrada : ""}`}>
                             <span />{" "}
                             {cargando ? "Cargando..." : cerrada ? "Caja cerrada" : "Caja abierta"}
                         </span>
                     }
                 />
+            }
+        >
+            {error && <PageState tipo="error" mensaje={error} />}
 
-                {error && (
-                    <p className={styles.error} role="alert">
-                        {error}
-                    </p>
-                )}
+            <IndicadoresCaja indicadores={indicadores} />
 
-                <IndicadoresCaja indicadores={indicadores} />
-
-                <div className={styles.acciones}>
-                    {cerrada ? (
+            <div className={styles.acciones}>
+                {cerrada ? (
+                    <button
+                        type="button"
+                        className={styles.boton}
+                        onClick={() => setModal("apertura")}
+                    >
+                        <LuWallet aria-hidden="true" /> Abrir caja
+                    </button>
+                ) : (
+                    <>
                         <button
                             type="button"
                             className={styles.boton}
-                            onClick={() => setModal("apertura")}
+                            onClick={() => setModal("ingreso")}
                         >
-                            <LuWallet aria-hidden="true" /> Abrir caja
+                            <LuArrowUpFromLine aria-hidden="true" /> Nuevo ingreso
                         </button>
-                    ) : (
-                        <>
-                            <button
-                                type="button"
-                                className={styles.boton}
-                                onClick={() => setModal("ingreso")}
-                            >
-                                <LuArrowUpFromLine aria-hidden="true" /> Nuevo ingreso
-                            </button>
-                            <button
-                                type="button"
-                                className={styles.boton}
-                                onClick={() => setModal("egreso")}
-                            >
-                                <LuArrowDownToLine aria-hidden="true" /> Nuevo egreso
-                            </button>
-                            <button
-                                type="button"
-                                className={styles.cerrar}
-                                onClick={() => setModal("cierre")}
-                            >
-                                <LuLock aria-hidden="true" /> Cerrar caja
-                            </button>
-                        </>
-                    )}
-                </div>
-
-                <TablaMovimientosCaja movimientos={movimientos} />
+                        <button
+                            type="button"
+                            className={styles.boton}
+                            onClick={() => setModal("egreso")}
+                        >
+                            <LuArrowDownToLine aria-hidden="true" /> Nuevo egreso
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.cerrar}
+                            onClick={() => setModal("cierre")}
+                        >
+                            <LuLock aria-hidden="true" /> Cerrar caja
+                        </button>
+                    </>
+                )}
             </div>
+
+            <TablaMovimientosCaja movimientos={movimientos} />
 
             {["ingreso", "egreso", "apertura"].includes(modal) && (
                 <MovimientoCajaModal
@@ -175,6 +173,6 @@ export default function CajaCajero({ rol = "cajero" }) {
                     usuarioSesion={usuarioSesion}
                 />
             )}
-        </section>
+        </PageShell>
     );
 }

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Modal } from "react-bootstrap";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import { IMAGENES } from "../../datos.js";
 import { cargarProductosCompraApi, crearCompraApi, listarComprasApi } from "../../api/comprasApi.js";
 import styles from "./Administrador.module.css";
@@ -88,25 +90,24 @@ export default function Compras() {
     };
 
     return (
-        <section className={`container-fluid py-4 text-white ${styles.pagina}`}>
-            <div className="container">
-                <CardHomeBienvenida
-                    variante="panel"
-                    etiqueta="— PANEL DE ADMINISTRACIÓN"
-                    descripcion="Compras"
-                    imagenFondo={IMAGENES.admin.compras}
-                    etiquetaClassName={styles.subtitulo}
-                    tituloClassName={styles.titulo}
-                    derecha={
+        <PageShell
+            header={
+                <PageHeader
+                    eyebrow="— PANEL DE ADMINISTRACIÓN"
+                    title="Compras"
+                    image={IMAGENES.admin.compras}
+                    actions={
                         <button className={`btn ${styles.botonNuevo}`} onClick={() => { setError(""); setAbierto(true); }}>
                             + Registrar compra
                         </button>
                     }
                 />
-                {error && !abierto && <p className="text-danger" role="alert">{error}</p>}
-                {cargando && <p className="text-secondary text-center py-4">Cargando compras...</p>}
-                {!cargando && !compras.length && <p className="text-secondary text-center py-5">Todavía no hay compras registradas.</p>}
-                <div className="row g-3">
+            }
+        >
+            {error && !abierto && <PageState tipo="error" mensaje={error} />}
+            {cargando && <PageState tipo="loading" mensaje="Cargando compras..." />}
+            {!cargando && !compras.length && <PageState tipo="empty" mensaje="Todavía no hay compras registradas." />}
+            <div className="row g-3">
                     {compras.map((compra) => (
                         <div className="col-12 col-lg-6" key={compra.id_compra}>
                             <article className={`card h-100 ${styles.compra}`}>
@@ -129,14 +130,13 @@ export default function Compras() {
                         </div>
                     ))}
                 </div>
-                {paginas > 1 && (
-                    <div className="d-flex justify-content-center align-items-center gap-3 mt-4">
-                        <button className="btn btn-outline-light" disabled={pagina === 1 || cargando} onClick={() => cambiarPagina(pagina - 1)}>Anterior</button>
-                        <span>Página {pagina} de {paginas}</span>
-                        <button className="btn btn-outline-light" disabled={pagina === paginas || cargando} onClick={() => cambiarPagina(pagina + 1)}>Siguiente</button>
-                    </div>
-                )}
-            </div>
+            {paginas > 1 && (
+                <div className="d-flex justify-content-center align-items-center gap-3">
+                    <button className="btn btn-outline-light" disabled={pagina === 1 || cargando} onClick={() => cambiarPagina(pagina - 1)}>Anterior</button>
+                    <span>Página {pagina} de {paginas}</span>
+                    <button className="btn btn-outline-light" disabled={pagina === paginas || cargando} onClick={() => cambiarPagina(pagina + 1)}>Siguiente</button>
+                </div>
+            )}
 
             <Modal show={abierto} onHide={() => setAbierto(false)} centered size="lg" contentClassName={styles.modal}>
                 <form onSubmit={registrar}>
@@ -176,6 +176,6 @@ export default function Compras() {
                     </Modal.Footer>
                 </form>
             </Modal>
-        </section>
+        </PageShell>
     );
 }

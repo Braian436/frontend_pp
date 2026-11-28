@@ -64,12 +64,12 @@
     border-radius: 16px;
     background: #0e0d0d;
     color: #d9c493;
-    font-size: 0.78rem;
+    font-size: 12.48px;
 }
 
 .sinBarberos {
     color: #b7b1a4;
-    font-size: 0.78rem;
+    font-size: 12.48px;
 }
 
 .asignarForm {
@@ -83,8 +83,8 @@
     border-radius: 8px;
     background: #0e0d0d;
     color: #fff;
-    padding: 0.35rem 0.6rem;
-    font-size: 0.8rem;
+    padding: 5.6px 9.6px;
+    font-size: 12.8px;
 }
 
 .botonAsignar {
@@ -92,8 +92,8 @@
     border-radius: 8px;
     background: transparent;
     color: #d9c493;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.8rem;
+    padding: 5.6px 12px;
+    font-size: 12.8px;
     font-weight: 700;
 }
 
@@ -114,7 +114,7 @@
 
 .precio {
     color: #D9C493;
-    font-size: 1.2rem;
+    font-size: 19.2px;
     font-weight: 700;
 }
 
@@ -125,7 +125,7 @@
     font-weight: 700;
     text-decoration: none;
     background-color: #D9C493;
-    border-radius: 50rem;
+    border-radius: 800px;
     transition: all 0.3s ease;
 }
 

@@ -104,9 +104,11 @@ export default function CardProducto({
                         <button type="button" className={`${styles.boton} ${styles.botonEditar}`} onClick={onEditar}>
                             Editar
                         </button>
-                        <button type="button" className={`${styles.boton} ${styles.botonStock}`} onClick={onEliminar}>
-                            Eliminar
-                        </button>
+                        {onEliminar && (
+                            <button type="button" className={`${styles.boton} ${styles.botonStock}`} onClick={onEliminar}>
+                                Eliminar
+                            </button>
+                        )}
                     </div>
 
                     {onCambioEstado && (

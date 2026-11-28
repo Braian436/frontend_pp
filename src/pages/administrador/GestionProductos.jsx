@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { cargarDatosProductos, crearProductoApi, editarProductoApi, eliminarProductoApi } from "../../api/productosApi.js";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { cargarDatosProductos, crearProductoApi, editarProductoApi } from "../../api/productosApi.js";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import { IMAGENES } from "../../datos.js";
 import CardProducto from "../../components/cardProducto/CardProducto";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
@@ -69,18 +71,6 @@ export default function GestionProductos() {
         }
     };
 
-    const eliminar = async (item) => {
-        if (!window.confirm(`¿Eliminar ${item.nombre}?`)) return;
-        setLoading(true);
-        try {
-            await eliminarProductoApi(item.id_producto);
-            await cargar();
-        } catch (fallo) {
-            setError(fallo.message);
-        } finally {
-            setLoading(false);
-        }
-    };
     const cambiarEstado = async (item, estado) => {
         setLoading(true);
         try {
@@ -94,38 +84,38 @@ export default function GestionProductos() {
     };
 
     return (
-        <section className={`container-fluid py-4 text-white ${styles.pagina}`}>
-            <div className="container">
-                <CardHomeBienvenida
-                    variante="panel"
-                    etiqueta="— PANEL DE ADMINISTRACIÓN"
-                    descripcion="Productos"
-                    imagenFondo={IMAGENES.admin.productos}
-                    etiquetaClassName={styles.subtitulo}
-                    tituloClassName={styles.titulo}
-                    derecha={
+        <PageShell
+            header={
+                <PageHeader
+                    eyebrow="— PANEL DE ADMINISTRACIÓN"
+                    title="Productos"
+                    image={IMAGENES.admin.productos}
+                    actions={
                         <button className={`btn ${styles.botonNuevo}`} onClick={() => { setProducto(null); setAbierto(true); }}>
                             + Nuevo Producto
                         </button>
                     }
                 />
-                {loading && <p className="text-secondary text-center py-4">Cargando productos...</p>}
-                {error && <p className="text-danger text-center" role="alert">{error}</p>}
-                <div className="row g-4">
-                    {productos.map((prod) => (
-                        <div className="col-12 col-md-6 col-lg-4" key={prod.id_producto}>
-                            <CardProducto
-                                producto={prod}
-                                onEditar={() => { setProducto(prod); setAbierto(true); }}
-                                onEliminar={() => eliminar(prod)}
-                                onCambioEstado={(estado) => cambiarEstado(prod, estado)}
-                            />
-                        </div>
-                    ))}
-                </div>
-                {!loading && !productos.length && <p className="text-center text-secondary py-5">No hay productos.</p>}
+            }
+        >
+            {loading && <PageState tipo="loading" mensaje="Cargando productos..." />}
+            {error && <PageState tipo="error" mensaje={error} />}
+
+            <div className="row g-4">
+                {productos.map((prod) => (
+                    <div className="col-12 col-md-6 col-lg-4" key={prod.id_producto}>
+                        <CardProducto
+                            producto={prod}
+                            onEditar={() => { setProducto(prod); setAbierto(true); }}
+                            onCambioEstado={(estado) => cambiarEstado(prod, estado)}
+                        />
+                    </div>
+                ))}
             </div>
+
+            {!loading && !productos.length && <PageState tipo="empty" mensaje="No hay productos." />}
+
             {abierto && <AdminCatalogModal titulo={producto ? "Editar producto" : "Nuevo producto"} item={producto} campos={campos} guardar={guardar} cerrar={() => setAbierto(false)} saving={saving} error={error} />}
-        </section>
+        </PageShell>
     );
 }

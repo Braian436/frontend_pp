@@ -1,12 +1,12 @@
 .seccion {
     display: grid;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
+    gap: 8px;
+    margin-bottom: 16px;
 }
 
 .etiqueta {
     color: #d9c493;
-    font-size: 0.72rem;
+    font-size: 11.52px;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -14,17 +14,17 @@
 
 .pestanas {
     display: flex;
-    gap: 0.4rem;
+    gap: 6.4px;
 }
 
 .pestana {
     flex: 1;
-    padding: 0.5rem;
+    padding: 8px;
     border: 1px solid #2e2b27;
     border-radius: 10px;
     background: transparent;
     color: #aaa49a;
-    font-size: 0.82rem;
+    font-size: 13.12px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -36,14 +36,14 @@
 
 .input {
     width: 100%;
-    padding: 0.7rem 0.9rem;
+    padding: 11.2px 14.4px;
     border: 1px solid #383838;
     border-radius: 12px;
     outline: 0;
     background: #0e0d0d;
     color: #fff;
     color-scheme: dark;
-    font-size: 0.92rem;
+    font-size: 14.72px;
 }
 
 .input:focus {
@@ -52,12 +52,12 @@
 
 .gridCliente {
     display: grid;
-    gap: 0.5rem;
+    gap: 8px;
 }
 
 .lista {
     display: grid;
-    gap: 0.5rem;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -69,8 +69,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.6rem 0.8rem;
+    gap: 16px;
+    padding: 9.6px 12.8px;
     border: 1px solid #2e2b27;
     border-radius: 10px;
     background: #0e0d0d;
@@ -78,22 +78,22 @@
 
 .item > div {
     display: grid;
-    gap: 0.15rem;
+    gap: 2.4px;
 }
 
 .item strong {
     color: #f5f1e8;
-    font-size: 0.9rem;
+    font-size: 14.4px;
 }
 
 .item span {
     color: #8f897e;
-    font-size: 0.78rem;
+    font-size: 12.48px;
 }
 
 .cantidad {
     width: 56px;
-    padding: 0.4rem;
+    padding: 6.4px;
     border: 1px solid #383838;
     border-radius: 10px;
     background: #0e0d0d;
@@ -108,34 +108,34 @@
 
 .descuento {
     display: grid;
-    gap: 0.4rem;
+    gap: 6.4px;
 }
 
 .descuento label {
     color: #aaa49a;
-    font-size: 0.82rem;
+    font-size: 13.12px;
 }
 
 .total {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    margin: 0.75rem 0 0;
-    padding: 0.7rem 0.9rem;
+    margin: 12px 0 0;
+    padding: 11.2px 14.4px;
     border: 1px solid #2e2b27;
     border-radius: 10px;
     background: #0e0d0d;
     color: #aaa49a;
-    font-size: 0.9rem;
+    font-size: 14.4px;
 }
 
 .total strong {
     color: #d9c493;
-    font-size: 1.1rem;
+    font-size: 17.6px;
 }
 
 .aviso {
     margin: 0;
     color: #8f897e;
-    font-size: 0.85rem;
+    font-size: 13.6px;
 }

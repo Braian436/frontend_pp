@@ -12,10 +12,6 @@ export default function CardTurnos({hora,nombre,servicios}) {
                 <button type="button" className={styles.boton}>
                     Cambiar Horario
                 </button>
-
-                <button type="button" className={`${styles.boton} ${styles.botonEliminar}`}>
-                    Eliminar Turno
-                </button>
             </div>
         </div>
     </div>

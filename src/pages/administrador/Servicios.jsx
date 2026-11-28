@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { asignarBarberoServicioApi, cargarDatosServicios, crearServicioApi, editarServicioApi, eliminarServicioApi, quitarBarberoServicioApi } from "../../api/serviciosApi.js";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { asignarBarberoServicioApi, cargarDatosServicios, crearServicioApi, editarServicioApi, quitarBarberoServicioApi } from "../../api/serviciosApi.js";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import { IMAGENES } from "../../datos.js";
 import CardProducto from "../../components/cardProducto/CardProducto";
 import CardServicio from "../../components/cardServicio/CardServicio";
@@ -120,18 +122,6 @@ export default function Servicios({ administracion = false }) {
         }
     };
 
-    const eliminar = async (item) => {
-        if (!window.confirm(`¿Eliminar ${item.nombre}?`)) return;
-        setLoading(true);
-        try {
-            await eliminarServicioApi(item.id_servicio);
-            await cargar();
-        } catch (fallo) {
-            setError(fallo.message);
-            setLoading(false);
-        }
-    };
-
     const contenido = administracion ? (
         <div className="row g-4">
             {servicios.map((item) => (
@@ -139,7 +129,6 @@ export default function Servicios({ administracion = false }) {
                     <CardProducto
                         servicio={item}
                         onEditar={() => { setServicio(item); setAbierto(true); }}
-                        onEliminar={() => eliminar(item)}
                         onAgregarBarbero={(idEmp) => agregarBarbero(item.id_servicio, idEmp)}
                     />
                 </div>
@@ -185,26 +174,24 @@ export default function Servicios({ administracion = false }) {
     }
 
     return (
-        <section className={`container-fluid py-4 text-white ${styles.pagina}`}>
-            <div className="container">
-                <CardHomeBienvenida
-                    variante="panel"
-                    etiqueta="— PANEL DE ADMINISTRACIÓN"
-                    descripcion="Servicios"
-                    imagenFondo={IMAGENES.admin.servicios}
-                    etiquetaClassName={styles.subtitulo}
-                    tituloClassName={styles.titulo}
-                    derecha={
+        <PageShell
+            header={
+                <PageHeader
+                    eyebrow="— PANEL DE ADMINISTRACIÓN"
+                    title="Servicios"
+                    image={IMAGENES.admin.servicios}
+                    actions={
                         <button className={`btn ${styles.botonNuevo}`} onClick={() => { setServicio(null); setAbierto(true); }}>
                             + Nuevo Servicio
                         </button>
                     }
                 />
-                {loading && <p className={`text-center py-4 ${styles.estado}`}>Cargando servicios...</p>}
-                {error && !abierto && <p className={`text-center ${styles.error}`} role="alert">{error}</p>}
-                {contenido}
-                {!loading && !servicios.length && <p className={`text-center py-5 ${styles.estado}`}>No hay servicios.</p>}
-            </div>
+            }
+        >
+            {loading && <PageState tipo="loading" mensaje="Cargando servicios..." />}
+            {error && !abierto && <PageState tipo="error" mensaje={error} />}
+            {contenido}
+            {!loading && !servicios.length && <PageState tipo="empty" mensaje="No hay servicios." />}
 
             {abierto && (
                 <AdminCatalogModal
@@ -217,6 +204,6 @@ export default function Servicios({ administracion = false }) {
                     error={error}
                 />
             )}
-        </section>
+        </PageShell>
     );
 }

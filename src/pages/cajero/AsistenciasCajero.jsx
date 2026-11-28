@@ -8,7 +8,9 @@ import {
     LuUserX,
 } from "react-icons/lu";
 
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import { IMAGENES } from "../../datos.js";
 import { fechaHoy, useAsistencias } from "./asistenciasApi.js";
 import styles from "./AsistenciasCajero.module.css";
@@ -142,28 +144,25 @@ export default function AsistenciasCajero({ rol = "cajero" }) {
     };
 
     return (
-        <section className={`min-vh-100 ${styles.pagina}`}>
-            <div className="container-fluid px-3 px-lg-5 py-4">
-                <CardHomeBienvenida
-                    variante="panel"
-                    etiqueta="Panel de caja"
-                    descripcion="Asistencias"
-                    subtitulo="Registrá la entrada, la salida y las ausencias del equipo."
-                    imagenFondo={IMAGENES[rol].asistencias}
-                    derecha={
+        <PageShell
+            className={styles.pagina}
+            header={
+                <PageHeader
+                    eyebrow="Panel de caja"
+                    title="Asistencias"
+                    description="Registrá la entrada, la salida y las ausencias del equipo."
+                    image={IMAGENES[rol].asistencias}
+                    actions={
                         <span className={`${styles.estado} ${esHoy ? "" : styles.otroDia}`}>
                             <span /> {esHoy ? "Hoy" : "Otro día"}
                         </span>
                     }
                 />
+            }
+        >
+            {error && <PageState tipo="error" mensaje={error} />}
 
-                {error && (
-                    <p className={styles.error} role="alert">
-                        {error}
-                    </p>
-                )}
-
-                <div className={styles.barra}>
+            <div className={styles.barra}>
                     <div className={styles.campoFecha}>
                         <label htmlFor="fechaAsistencias">Fecha</label>
                         <input
@@ -300,7 +299,6 @@ export default function AsistenciasCajero({ rol = "cajero" }) {
                         </span>
                     </div>
                 </div>
-            </div>
 
             {modal && (
                 <div className={styles.overlay}>
@@ -373,6 +371,6 @@ export default function AsistenciasCajero({ rol = "cajero" }) {
                     </div>
                 </div>
             )}
-        </section>
+        </PageShell>
     );
 }

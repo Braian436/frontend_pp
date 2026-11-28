@@ -5,7 +5,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem;
+    padding: 16px;
     overflow-y: auto;
     overscroll-behavior: contain;
     background: rgba(5, 5, 5, 0.82);
@@ -26,7 +26,7 @@
 .contenido {
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - 2rem);
+    max-height: calc(100dvh - 32px);
     overflow: hidden;
     border: 1px solid rgba(217, 196, 147, 0.35);
     border-radius: 18px;
@@ -44,61 +44,61 @@
 
 .header {
     align-items: flex-start;
-    padding: 1.35rem 1.65rem;
+    padding: 21.6px 26.4px;
 }
 
 .encabezado {
     display: flex;
     align-items: flex-start;
-    gap: 0.85rem;
+    gap: 13.6px;
     min-width: 0;
 }
 
 .encabezado > svg {
     flex-shrink: 0;
-    margin-top: 0.1rem;
+    margin-top: 1.6px;
     color: #d9c493;
-    font-size: 1.55rem;
+    font-size: 24.8px;
 }
 
 .titulo {
     margin: 0;
     color: #d9c493;
     font-family: Baskerville, "Baskerville Old Face", "Palatino Linotype", Georgia, serif;
-    font-size: 1.55rem;
+    font-size: 24.8px;
     font-weight: 700;
     line-height: 1.15;
     overflow-wrap: anywhere;
 }
 
 .descripcion {
-    margin: 0.35rem 0 0;
+    margin: 5.6px 0 0;
     color: #aaa49a;
-    font-size: 0.88rem;
+    font-size: 14.08px;
     line-height: 1.5;
 }
 
 .cuerpo {
     display: grid;
-    gap: 1.15rem;
-    padding: 1.5rem 1.65rem;
+    gap: 18.4px;
+    padding: 24px 26.4px;
     overflow-y: auto;
     min-height: 0;
     -webkit-overflow-scrolling: touch;
 }
 
 .footer {
-    gap: 0.7rem;
-    padding: 1.1rem 1.65rem 1.35rem;
+    gap: 11.2px;
+    padding: 17.6px 26.4px 21.6px;
     flex-wrap: wrap;
 }
 
 .cancelar,
 .confirmar,
 .peligro {
-    padding: 0.7rem 1.3rem;
+    padding: 11.2px 20.8px;
     border-radius: 10px;
-    font-size: 0.88rem;
+    font-size: 14.08px;
     font-weight: 700;
 }
 
@@ -141,18 +141,18 @@
 
 .error {
     margin: 0;
-    padding: 0.7rem 0.9rem;
+    padding: 11.2px 14.4px;
     border: 1px solid rgba(194, 86, 74, 0.4);
     border-radius: 10px;
     background: rgba(194, 86, 74, 0.12);
     color: #e4897f;
-    font-size: 0.85rem;
+    font-size: 13.6px;
 }
 
 @media (max-width: 575.98px) {
     .overlay {
         align-items: flex-end;
-        padding: 0.75rem;
+        padding: 12px;
     }
 
     .modal {
@@ -160,35 +160,35 @@
     }
 
     .contenido {
-        max-height: calc(100dvh - 1.5rem);
+        max-height: calc(100dvh - 24px);
         border-radius: 16px;
     }
 
     .header {
-        padding: 1rem 1rem 0.9rem;
+        padding: 16px 16px 14.4px;
     }
 
     .encabezado {
-        gap: 0.65rem;
+        gap: 10.4px;
     }
 
     .encabezado > svg {
-        font-size: 1.35rem;
+        font-size: 21.6px;
     }
 
     .titulo {
-        font-size: 1.3rem;
+        font-size: 20.8px;
     }
 
     .cuerpo {
-        gap: 1rem;
-        padding: 1rem;
+        gap: 16px;
+        padding: 16px;
     }
 
     .footer {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        padding: 0.9rem 1rem calc(1rem + env(safe-area-inset-bottom));
+        padding: 14.4px 16px calc(16px + env(safe-area-inset-bottom));
     }
 
     .cancelar,

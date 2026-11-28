@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../../api/apiRequest.js";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import ConfirmarEliminacionModal from "../../components/confirmarEliminacionModal/ConfirmarEliminacionModal.jsx";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import { IMAGENES } from "../../datos.js";
 import {
     calcularLiquidacionApi,
@@ -47,6 +50,9 @@ export default function Liquidaciones() {
     const [error, setError] = useState("");
     const [abierto, setAbierto] = useState(false);
     const [editando, setEditando] = useState(null);
+    const [liquidacionAEliminar, setLiquidacionAEliminar] = useState(null);
+    const [eliminando, setEliminando] = useState(false);
+    const [errorEliminar, setErrorEliminar] = useState("");
     const [form, setForm] = useState(vacio());
     const [calc, setCalc] = useState(null);
 
@@ -69,8 +75,11 @@ export default function Liquidaciones() {
 
     useEffect(() => {
         const c = new AbortController();
-        cargar(c.signal);
-        return () => c.abort();
+        const id = window.setTimeout(() => cargar(c.signal), 0);
+        return () => {
+            c.abort();
+            window.clearTimeout(id);
+        };
     }, [cargar]);
 
     const abrirNuevo = () => {
@@ -150,16 +159,23 @@ export default function Liquidaciones() {
         }
     };
 
-    const eliminar = async (item) => {
-        const nombre = `${item.empleado_nombre ?? ""} ${item.empleado_apellido ?? ""}`.trim();
-        if (!window.confirm(`¿Eliminar liquidación de ${nombre || "empleado"}?`)) return;
-        setLoading(true);
+    const abrirEliminar = (item) => {
+        setErrorEliminar("");
+        setLiquidacionAEliminar(item);
+    };
+
+    const confirmarEliminar = async () => {
+        if (!liquidacionAEliminar) return;
+        setEliminando(true);
+        setErrorEliminar("");
         try {
-            await eliminarLiquidacionApi(obtenerId(item));
+            await eliminarLiquidacionApi(obtenerId(liquidacionAEliminar));
+            setLiquidacionAEliminar(null);
             await cargar();
         } catch (e) {
-            setError(e.message);
-            setLoading(false);
+            setErrorEliminar(e.message);
+        } finally {
+            setEliminando(false);
         }
     };
 
@@ -167,20 +183,19 @@ export default function Liquidaciones() {
         `${item.empleado_nombre ?? ""} ${item.empleado_apellido ?? ""}`.trim() || `Empleado #${item.id_empleado}`;
 
     return (
-        <section className={`container-fluid py-4 text-white ${styles.pagina}`}>
-            <div className="container">
-                <CardHomeBienvenida
-                    variante="panel"
-                    etiqueta="— PANEL DE ADMINISTRACIÓN"
-                    descripcion="Liquidaciones"
-                    imagenFondo={IMAGENES.admin.liquidaciones}
-                    etiquetaClassName={styles.subtitulo}
-                    tituloClassName={styles.titulo}
-                    derecha={<button className={`btn ${styles.botonNuevo}`} onClick={abrirNuevo}>+ Nueva liquidación</button>}
+        <PageShell
+            header={
+                <PageHeader
+                    eyebrow="— PANEL DE ADMINISTRACIÓN"
+                    title="Liquidaciones"
+                    image={IMAGENES.admin.liquidaciones}
+                    actions={<button className={`btn ${styles.botonNuevo}`} onClick={abrirNuevo}>+ Nueva liquidación</button>}
                 />
-                {loading && <p className="text-center py-4">Cargando liquidaciones...</p>}
-                {error && !abierto && <p className="text-danger text-center" role="alert">{error}</p>}
-                <div className="row g-4">
+            }
+        >
+            {loading && <PageState tipo="loading" mensaje="Cargando liquidaciones..." />}
+            {error && !abierto && <PageState tipo="error" mensaje={error} />}
+            <div className="row g-4">
                     {items.map((item) => (
                         <div className="col-12 col-md-6 col-lg-4" key={obtenerId(item)}>
                             <div className={`card h-100 ${styles.tarjetaOscura}`}>
@@ -198,15 +213,25 @@ export default function Liquidaciones() {
                                     <div>A pagar: <strong>${Number(item.total_a_pagar ?? 0).toFixed(2)}</strong></div>
                                     <div className="mt-auto d-flex gap-2">
                                         <button className="btn btn-sm btn-outline-light" onClick={() => abrirEditar(item)}>Editar</button>
-                                        <button className="btn btn-sm btn-outline-danger" onClick={() => eliminar(item)}>Eliminar</button>
+                                        <button className="btn btn-sm btn-outline-danger" onClick={() => abrirEliminar(item)}>Eliminar</button>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     ))}
-                </div>
-                {!loading && !items.length && <p className="text-center py-5 text-secondary">No hay liquidaciones.</p>}
             </div>
+            {!loading && !items.length && <PageState tipo="empty" mensaje="No hay liquidaciones." />}
+
+            {liquidacionAEliminar && (
+                <ConfirmarEliminacionModal
+                    titulo="Eliminar liquidación"
+                    entidad={`${nombreEmpleado(liquidacionAEliminar)} · ${aInputDate(liquidacionAEliminar.fecha_inicio)} al ${aInputDate(liquidacionAEliminar.fecha_fin)}`}
+                    onCancelar={() => setLiquidacionAEliminar(null)}
+                    onConfirmar={confirmarEliminar}
+                    procesando={eliminando}
+                    error={errorEliminar}
+                />
+            )}
 
             {abierto && (
                 <div className={modalStyles.overlay} role="dialog" aria-modal="true">
@@ -271,6 +296,6 @@ export default function Liquidaciones() {
                     </div>
                 </div>
             )}
-        </section>
+        </PageShell>
     );
 }

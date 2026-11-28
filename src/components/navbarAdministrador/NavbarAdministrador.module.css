@@ -9,7 +9,7 @@
     flex-direction: column;
     height: calc(100vh - 48px);
     margin: 24px 16px;
-    padding: 1.25rem 1rem;
+    padding: 20px 16px;
     overflow-y: auto;
     background: #1e1e1e;
     border-radius: 30px;
@@ -19,13 +19,13 @@
 }
 
 .enlaces {
-    margin-top: 0.5rem;
+    margin-top: 8px;
 }
 
 .enlace {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 12px;
     border-radius: 40px;
     color: #ffffff;
 }
@@ -49,7 +49,7 @@
     min-width: 0;
     margin-top: 20px;
     height: 72px;;
-    padding: 0.7rem 1.5rem;
+    padding: 11.2px 24px;
     background: #1e1e1e;
     border-radius: 999px;
 }
@@ -68,7 +68,7 @@
     width: 100%;
     height: 100%;
     border-radius: 50px;
-    padding: 0.25rem;
+    padding: 4px;
     object-fit: contain;
 }
 
@@ -86,14 +86,14 @@
     flex-direction: column;
     gap: 2px;
     margin-top: auto;
-    padding-top: 1rem;
+    padding-top: 16px;
     border-top: 1px solid rgba(217, 196, 147, 0.25);
 }
 
 .usuarioSidebar {
     overflow: hidden;
     color: #f5f1e8;
-    font-size: 0.85rem;
+    font-size: 13.6px;
     font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -101,7 +101,7 @@
 
 .rolSidebar {
     color: #a9a49a;
-    font-size: 0.72rem;
+    font-size: 11.52px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
@@ -118,7 +118,7 @@
     border-radius: 999px;
     background: transparent;
     color: #ff0000;
-    font-size: 0.8rem;
+    font-size: 12.8px;
     font-weight: 600;
     cursor: pointer;
 }
@@ -132,7 +132,7 @@
 .botonAvisos {
     width: 44px;
     height: 44px;
-    border-radius: 0.75rem;
+    border-radius: 12px;
     background: transparent;
     color: #f5f1e8;
     font-size: 22px;
@@ -179,7 +179,7 @@
 }
 
 .titulo {
-    margin: 1rem 0 0.25rem;
+    margin: 16px 0 4px;
     color: #d9c493;
     font-size: 16px;
 }
@@ -196,7 +196,7 @@
 .pendiente small {
     margin-left: auto;
     color: #c9b48a;
-    font-size: 0.65rem;
+    font-size: 10.4px;
     white-space: nowrap;
 }
 
@@ -214,12 +214,12 @@
         flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: 8px;
         overflow: visible;
         transform: none;
         margin: 0 12px;
-        padding: 0.5rem 1rem;
-        border-radius: 2rem;
+        padding: 8px 16px;
+        border-radius: 32px;
     }
 
     .enlaces {
@@ -241,15 +241,15 @@
         top: auto;
         height: 64px;
         margin: 8px 12px 0;
-        padding: 0.6rem 1rem;
+        padding: 9.6px 16px;
     }
 
     .pieSidebar {
-        padding-top: 0.75rem;
+        padding-top: 12px;
     }
 
     .botonSalir {
         padding: 7px 10px;
-        font-size: 0.75rem;
+        font-size: 12px;
     }
 }

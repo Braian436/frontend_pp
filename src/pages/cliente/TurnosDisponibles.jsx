@@ -8,8 +8,8 @@ import { HORAS_POR_PAGINA, diasSinDomingo, horasReservables } from "./horariosDi
 import styles from "./TurnosDisponibles.module.css";
 
 const horas = Array.from({ length: 13 }, (_, i) => `${String(i + 10).padStart(2, "0")}:00`);
-const campos = [["nombre", "NOMBRE"], ["apellido", "APELLIDO"], ["telefono", "TEL/CELULAR"], ["correo", "CORREO ELECTRONICO"]];
-const formularioInicial = { nombre: "", apellido: "", telefono: "", correo: "", id_servicio: "" };
+const campos = [["nombre", "NOMBRE"], ["apellido", "APELLIDO"], ["telefono", "TEL/CELULAR"]];
+const formularioInicial = { nombre: "", apellido: "", telefono: "", fecha_nacimiento: "", id_servicio: "" };
 const fechaLocal = (fecha) => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(fecha.getDate()).padStart(2, "0")}`;
 
 export default function TurnosDisponibles() {
@@ -30,6 +30,7 @@ export default function TurnosDisponibles() {
     const [reservando, setReservando] = useState(false);
     const [actualizar, setActualizar] = useState(0);
     const [esCliente, setEsCliente] = useState(false);
+    const [clienteEncontrado, setClienteEncontrado] = useState(false);
     const [buscandoCliente, setBuscandoCliente] = useState(false);
     const empleado = params.get("barbero");
     const barbero = params.get("nombre") || "Barbero";
@@ -85,7 +86,7 @@ export default function TurnosDisponibles() {
 
     useEffect(() => {
         if (!confirmado) return;
-        const timer = setTimeout(() => { setConfirmado(false); setFormAbierto(false); setSeleccion(null); setFormulario(formularioInicial); }, 5000);
+        const timer = setTimeout(() => { setConfirmado(false); setFormAbierto(false); setSeleccion(null); setFormulario(formularioInicial); setEsCliente(false); setClienteEncontrado(false); }, 5000);
         return () => clearTimeout(timer);
     }, [confirmado]);
 
@@ -94,6 +95,43 @@ export default function TurnosDisponibles() {
         const timer = setInterval(() => setAhora(new Date()), 60_000);
         return () => clearInterval(timer);
     }, []);
+
+    // Al marcar "Ya soy cliente", busca automáticamente por teléfono.
+    useEffect(() => {
+        if (!esCliente) return undefined;
+
+        const tel = formulario.telefono.trim();
+        if (tel.replace(/\D/g, "").length < 6) return undefined;
+
+        let activo = true;
+        const timer = setTimeout(async () => {
+            try {
+                const data = await request(`/clientes/?telefono=${encodeURIComponent(tel)}`);
+                const filas = Array.isArray(data) ? data : data?.results ?? [];
+                if (!activo) return;
+                if (!filas.length) {
+                    setClienteEncontrado(false);
+                    return;
+                }
+                const c = filas[0];
+                setFormulario((prev) => ({
+                    ...prev,
+                    nombre: c.nombre ?? prev.nombre,
+                    apellido: c.apellido ?? prev.apellido,
+                    telefono: c.telefono ?? prev.telefono,
+                    fecha_nacimiento: c.fecha_nacimiento ?? prev.fecha_nacimiento,
+                }));
+                setClienteEncontrado(true);
+            } catch {
+                if (activo) setClienteEncontrado(false);
+            }
+        }, 600);
+
+        return () => {
+            activo = false;
+            clearTimeout(timer);
+        };
+    }, [esCliente, formulario.telefono, request]);
 
     const seleccionValida = Boolean(seleccion)
         && (horasPorDia[seleccion.clave] ?? []).includes(seleccion.hora);
@@ -116,8 +154,11 @@ export default function TurnosDisponibles() {
         ...prev,
         [clave]: Math.max(0, Math.min(Math.max(0, total - HORAS_POR_PAGINA), (prev[clave] || 0) + cantidad)),
     }));
-    const cerrar = () => { setFormAbierto(false); setConfirmado(false); setErrorReserva(""); };
-    const cambiarCampo = ({ target: { name, value } }) => setFormulario((prev) => ({ ...prev, [name]: value }));
+    const cerrar = () => { setFormAbierto(false); setConfirmado(false); setErrorReserva(""); setEsCliente(false); setClienteEncontrado(false); };
+    const cambiarCampo = ({ target: { name, value } }) => {
+        setFormulario((prev) => ({ ...prev, [name]: value }));
+        if (name === "telefono" && esCliente) setClienteEncontrado(false);
+    };
     const buscarCliente = async () => {
         const tel = formulario.telefono.trim();
         if (!tel) { setErrorReserva("Ingresá tu teléfono para buscarte."); return; }
@@ -125,9 +166,20 @@ export default function TurnosDisponibles() {
         try {
             const data = await request(`/clientes/?telefono=${encodeURIComponent(tel)}`);
             const filas = Array.isArray(data) ? data : data?.results ?? [];
-            if (!filas.length) { setErrorReserva("No encontramos un cliente con ese teléfono. Podés registrarte."); return; }
+            if (!filas.length) {
+                setClienteEncontrado(false);
+                setErrorReserva("No encontramos un cliente con ese teléfono. Podés registrarte.");
+                return;
+            }
             const c = filas[0];
-            setFormulario((prev) => ({ ...prev, nombre: c.nombre ?? prev.nombre, apellido: c.apellido ?? prev.apellido, telefono: c.telefono ?? prev.telefono, correo: c.email ?? prev.correo }));
+            setFormulario((prev) => ({
+                ...prev,
+                nombre: c.nombre ?? prev.nombre,
+                apellido: c.apellido ?? prev.apellido,
+                telefono: c.telefono ?? prev.telefono,
+                fecha_nacimiento: c.fecha_nacimiento ?? prev.fecha_nacimiento,
+            }));
+            setClienteEncontrado(true);
         } catch (error) {
             setErrorReserva(error.message);
         } finally { setBuscandoCliente(false); }
@@ -148,7 +200,7 @@ export default function TurnosDisponibles() {
         try {
             await request("/turnos/reservas/", {
                 method: "POST",
-                body: { empleado, fecha: fechaLocal(seleccion.fecha), hora: seleccion.hora, nombre: formulario.nombre, apellido: formulario.apellido, telefono: formulario.telefono, email: formulario.correo, id_servicio: Number(formulario.id_servicio) },
+                body: { empleado, fecha: fechaLocal(seleccion.fecha), hora: seleccion.hora, nombre: formulario.nombre, apellido: formulario.apellido, telefono: formulario.telefono, fecha_nacimiento: formulario.fecha_nacimiento || null, id_servicio: Number(formulario.id_servicio) },
             });
             setActualizar((n) => n + 1); setConfirmado(true);
         } catch (error) {
@@ -210,11 +262,41 @@ export default function TurnosDisponibles() {
                         <div className="modal-header border-0 pb-2"><h2 id="tituloReserva" className="modal-title fs-6">Para confirmar tu turno completá los siguientes campos</h2><button type="button" className="btn-close btn-close-white" onClick={cerrar} aria-label="Cerrar" /></div>
                         <div className="modal-body pt-2">
                             <label className={styles.checkCliente}>
-                                <input type="checkbox" checked={esCliente} onChange={(e) => { setEsCliente(e.target.checked); setErrorReserva(""); }} />
+                                <input type="checkbox" checked={esCliente} onChange={(e) => { const activo = e.target.checked; setEsCliente(activo); if (!activo) setClienteEncontrado(false); setErrorReserva(""); }} />
                                 Ya soy cliente
                             </label>
                             {esCliente && <div className={styles.buscarCliente}><button type="button" className={`btn ${styles.botonConfirmar}`} onClick={buscarCliente} disabled={buscandoCliente}>{buscandoCliente ? "Buscando..." : "Buscar por teléfono"}</button></div>}
-                            {campos.map(([name, label]) => <input key={name} className={`form-control mb-3 ${styles.campo}`} type={name === "correo" ? "email" : "text"} name={name} aria-label={label} placeholder={`${label}:`} value={formulario[name]} onChange={cambiarCampo} required={name !== "correo"} />)}
+                            {campos.map(([name, label]) => {
+                                const bloqueado = esCliente && clienteEncontrado && (name === "nombre" || name === "apellido");
+                                return (
+                                    <input
+                                        key={name}
+                                        className={`form-control mb-3 ${styles.campo} ${bloqueado ? styles.campoBloqueado : ""}`}
+                                        type="text"
+                                        name={name}
+                                        aria-label={label}
+                                        placeholder={`${label}:`}
+                                        value={formulario[name]}
+                                        onChange={cambiarCampo}
+                                        readOnly={bloqueado}
+                                        aria-readonly={bloqueado}
+                                        required
+                                    />
+                                );
+                            })}
+                            <label className={styles.campoFecha} htmlFor="fechaNacimiento">
+                                <span>FECHA DE NACIMIENTO</span>
+                                <input
+                                    id="fechaNacimiento"
+                                    className={`form-control mb-3 ${styles.campo} ${styles.campoCalendario}`}
+                                    type="date"
+                                    name="fecha_nacimiento"
+                                    aria-label="Fecha de nacimiento"
+                                    value={formulario.fecha_nacimiento}
+                                    onChange={cambiarCampo}
+                                    max={fechaLocal(new Date())}
+                                />
+                            </label>
                             <select className={`form-select mb-3 ${styles.campo} ${styles.selectServicio}`} name="id_servicio" aria-label="Servicio" value={formulario.id_servicio} onChange={cambiarCampo} required>
                                 <option value="">SERVICIO:</option>
                                 {servicios.map((s) => <option key={s.id_servicio ?? s.id} value={s.id_servicio ?? s.id}>{s.nombre} - ${Number(s.precio || 0).toLocaleString("es-AR")}</option>)}

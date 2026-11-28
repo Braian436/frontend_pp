@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { LuCalendarPlus, LuCircleDollarSign, LuReceipt, LuScissors, LuTicket, LuUsers } from "react-icons/lu";
 import { apiRequest } from "../../api/apiRequest.js";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageSection from "../../components/pageLayout/PageSection.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import { IMAGENES } from "../../datos.js";
 import styles from "./HomeAdministrador.module.css";
 import {
@@ -79,37 +82,37 @@ export default function HomeAdministrador() {
     ];
 
     return (
-        <div className={`min-vh-100 ${styles.dashboard}`}>
-            <div className="container-fluid px-3 px-lg-5">
-                <CardHomeBienvenida
-                    variante="panel"
-                    tamano="grande"
-                    etiqueta="Panel de administración"
-                    descripcion="Bienvenido, administrador"
-                    subtitulo="Todo lo que necesitás para gestionar tu barbería, en un solo lugar."
-                    imagenFondo={IMAGENES.admin.home}
+        <PageShell
+            className={styles.dashboard}
+            header={
+                <PageHeader
+                    eyebrow="Panel de administración"
+                    title="Bienvenido, administrador"
+                    description="Todo lo que necesitás para gestionar tu barbería, en un solo lugar."
+                    image={IMAGENES.admin.home}
+                    size="grande"
                 />
+            }
+        >
+            {error && <PageState tipo="error" mensaje={error} />}
+
+            <div className="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
+                {indicadores.map(({ titulo, valor, detalle, icono: Icono, color, id }) => (
+                    <article className={`col ${styles.indicadorResumen}`} id={id} key={titulo}>
+                        <div className={`card h-100 ${styles.tarjetaIndicador}`}>
+                            <div className={`card-body d-flex flex-column gap-2 ${styles.cuerpoIndicador}`}>
+                                <div className={`d-flex align-items-center justify-content-between gap-2 ${styles.indicadorEncabezado}`}>
+                                    <span>{titulo}</span><Icono aria-hidden="true" />
+                                </div>
+                                <strong className={styles.valor}>{valor}</strong>
+                                {detalle && <span className={`${styles.detalle} ${styles[color]}`}>{detalle}</span>}
+                            </div>
+                        </div>
+                    </article>
+                ))}
             </div>
 
-            <section className="container-fluid px-3 px-lg-5 py-4" aria-label="Estadísticas">
-                {error && <p className={styles.error} role="alert">{error}</p>}
-                <div className="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
-                    {indicadores.map(({ titulo, valor, detalle, icono: Icono, color, id }) => (
-                        <article className={`col ${styles.indicadorResumen}`} id={id} key={titulo}>
-                            <div className={`card h-100 ${styles.tarjetaIndicador}`}>
-                                <div className={`card-body d-flex flex-column gap-2 ${styles.cuerpoIndicador}`}>
-                                    <div className={`d-flex align-items-center justify-content-between gap-2 ${styles.indicadorEncabezado}`}>
-                                        <span>{titulo}</span><Icono aria-hidden="true" />
-                                    </div>
-                                    <strong className={styles.valor}>{valor}</strong>
-                                    {detalle && <span className={`${styles.detalle} ${styles[color]}`}>{detalle}</span>}
-                                </div>
-                            </div>
-                        </article>
-                    ))}
-                </div>
-
-                <h2 className={styles.tituloSeccion}>Estadísticas</h2>
+            <PageSection title="Estadísticas">
                 <div className="row row-cols-1 row-cols-lg-3 g-3">
                     <article className="col"><Grafico titulo="Ingresos de caja" icono={LuCircleDollarSign} filtro={<Filtro id="fecha-caja" fecha={fechaCaja} setFecha={setFechaCaja} />} cargando={cargando} disponible={disponible}>
                         <strong className={styles.valorGrafico}>{moneda(resumen?.caja.ingresos)}</strong>
@@ -126,8 +129,8 @@ export default function HomeAdministrador() {
                         <div className={styles.graficoVertical}><span style={{ height: resumen?.cortes.realizados ? "100%" : "12%" }} /></div>
                     </Grafico></article>
                 </div>
-            </section>
-        </div>
+            </PageSection>
+        </PageShell>
     );
 }
 

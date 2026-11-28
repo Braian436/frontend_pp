@@ -5,7 +5,7 @@
 }
 
 .encabezado {
-    margin-bottom: 1.5rem;
+    margin-bottom: 24px;
 }
 
 .encabezado h1 {
@@ -15,25 +15,25 @@
 }
 
 .encabezado p:last-child {
-    margin: 0.5rem 0 0;
+    margin: 8px 0 0;
     color: #aaa49a;
 }
 
 .subtitulo {
-    margin: 0 0 0.4rem;
+    margin: 0 0 6.4px;
     color: #c9b48a;
-    font-size: 0.75rem;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
 }
 
 .filtros {
-    padding: 1rem;
+    padding: 16px;
     color: #f5f1e8;
     background: #1e1e1e;
     border: 1px solid #37332b;
-    border-radius: 0.75rem;
+    border-radius: 12px;
 }
 
 .filtros label {
@@ -58,7 +58,7 @@
     overflow-x: auto;
     background: #1e1e1e;
     border: 1px solid #37332b;
-    border-radius: 0.75rem;
+    border-radius: 12px;
 }
 
 .tabla {
@@ -73,18 +73,18 @@
 }
 
 .tabla td {
-    max-width: 28rem;
+    max-width: 448px;
     color: #e9e4da;
     overflow-wrap: anywhere;
 }
 
 .estado,
 .error {
-    padding: 1.25rem;
+    padding: 20px;
     color: #aaa49a;
     text-align: center;
     background: #1e1e1e;
-    border-radius: 0.75rem;
+    border-radius: 12px;
 }
 
 .error {

@@ -1,8 +1,8 @@
 .titulo {
-    margin: 0 0 0.85rem;
+    margin: 0 0 13.6px;
     color: #f5f1e8;
     font-family: Montserrat, sans-serif;
-    font-size: 1rem;
+    font-size: 16px;
     font-weight: 700;
 }
 
@@ -11,12 +11,12 @@
     min-height: 54px;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 8px;
     border: 1px solid #2e2b27;
     border-radius: 12px;
     background: #161514;
     color: #f5f1e8;
-    font-size: 0.88rem;
+    font-size: 14.08px;
     font-weight: 700;
 }
 

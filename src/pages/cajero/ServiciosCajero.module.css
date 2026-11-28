@@ -12,10 +12,10 @@
 }
 
 .titulo {
-    margin: 0.35rem 0 0.4rem;
+    margin: 5.6px 0 6.4px;
     color: #f5f1e8;
     font-family: Baskerville, "Baskerville Old Face", "Palatino Linotype", Georgia, serif;
-    font-size: clamp(2rem, 3.4vw, 2.8rem);
+    font-size: clamp(32px, 3.4vw, 44.8px);
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -23,35 +23,35 @@
 .descripcion {
     margin: 0;
     color: #aaa49a;
-    font-size: 0.95rem;
+    font-size: 15.2px;
 }
 
 .contador {
-    padding: 0.5rem 0.9rem;
+    padding: 8px 14.4px;
     border: 1px solid rgba(217, 196, 147, 0.3);
     border-radius: 999px;
     background: rgba(217, 196, 147, 0.08);
     color: #d9c493;
-    font-size: 0.82rem;
+    font-size: 13.12px;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .error {
-    margin: 0 0 1rem;
-    padding: 0.7rem 1rem;
+    margin: 0 0 16px;
+    padding: 11.2px 16px;
     border: 1px solid rgba(194, 86, 74, 0.45);
     border-radius: 10px;
     background: rgba(194, 86, 74, 0.12);
     color: #e4897f;
-    font-size: 0.85rem;
+    font-size: 13.6px;
 }
 
 .servicio {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 1.25rem;
+    padding: 20px;
     border: 1px solid #2e2b27;
     border-radius: 18px;
     background: #141312;
@@ -59,54 +59,54 @@
 
 .categoria {
     color: #b2a57f;
-    font-size: 0.68rem;
+    font-size: 10.88px;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
 
 .servicio h2 {
-    margin: 0.45rem 0 0.5rem;
+    margin: 7.2px 0 8px;
     color: #f5f1e8;
     font-family: Montserrat, sans-serif;
-    font-size: 1.15rem;
+    font-size: 18.4px;
     font-weight: 700;
 }
 
 .servicio p {
     flex: 1;
-    margin: 0 0 1.25rem;
+    margin: 0 0 20px;
     color: #aaa49a;
-    font-size: 0.86rem;
+    font-size: 13.76px;
 }
 
 .pieServicio {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding-top: 0.9rem;
+    gap: 16px;
+    padding-top: 14.4px;
     border-top: 1px solid #242220;
 }
 
 .detalle {
     color: #aaa49a;
-    font-size: 0.8rem;
+    font-size: 12.8px;
 }
 
 .precio {
     color: #d9c493;
-    font-size: 1.1rem;
+    font-size: 17.6px;
     white-space: nowrap;
 }
 
 .vacio {
     margin: 0;
-    padding: 2.25rem 1.25rem;
+    padding: 36px 20px;
     border: 1px solid #2e2b27;
     border-radius: 18px;
     background: #141312;
     color: #aaa49a;
-    font-size: 0.9rem;
+    font-size: 14.4px;
     text-align: center;
 }

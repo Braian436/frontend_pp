@@ -33,11 +33,11 @@
 }
 
 .horaInicio {
-  font-size: 1rem;
+  font-size: 16px;
 }
 
 .horaFin {
-  font-size: 0.9rem;
+  font-size: 14.4px;
   color: #bab7b7;
 }
 
@@ -48,11 +48,11 @@
 }
 
 .cliente {
-  font-size: 1.2rem;
+  font-size: 19.2px;
 }
 
 .servicio {
-  font-size: 1rem;
+  font-size: 16px;
   color: #aaa;
 }
 
@@ -67,7 +67,7 @@
   padding: 3px 10px;
   border-radius: 20px;
   border: 1.5px solid;
-  font-size: 0.65rem;
+  font-size: 10.4px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -101,7 +101,7 @@
   border: 1px solid #d9c08a;
   background: transparent;
   color: #d9c08a;
-  font-size: 0.65rem;
+  font-size: 10.4px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;

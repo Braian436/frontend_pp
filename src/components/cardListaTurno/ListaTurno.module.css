@@ -34,15 +34,15 @@
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: 1.5rem;
+  font-size: 24px;
 }
 
 .nombre {
-  font-size: 1.4rem;
+  font-size: 22.4px;
 }
 
 .rol {
-  font-size: 1rem;
+  font-size: 16px;
   color: #bebdbd;
 }
 
@@ -52,7 +52,7 @@
   border: 1px solid #d9c493;
   background: transparent;
   color: #d9c493;
-  font-size: 0.80rem;
+  font-size: 12.8px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -79,7 +79,7 @@
 }
 
 .fecha {
-  font-size: 1.3rem;
+  font-size: 20.8px;
   text-align: center;
 }
 
@@ -105,7 +105,7 @@
   border: 2px solid #939292;
   background: transparent;
   color: #ccc;
-  font-size: 0.9rem;
+  font-size: 14.4px;
   cursor: pointer;
 }
 

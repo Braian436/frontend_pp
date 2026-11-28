@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { crearClienteApi, editarClienteApi, eliminarClienteApi, listarClientesApi } from "../../api/clientesApi.js";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { crearClienteApi, editarClienteApi, listarClientesApi } from "../../api/clientesApi.js";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import { IMAGENES } from "../../datos.js";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import styles from "./Administrador.module.css";
@@ -46,15 +48,13 @@ export default function Clientes() {
         const nombre = String(c.nombre ?? "").toLowerCase();
         const apellido = String(c.apellido ?? "").toLowerCase();
         const telefono = String(c.telefono ?? "").toLowerCase();
-        const email = String(c.email ?? "").toLowerCase();
-        return nombre.includes(texto) || apellido.includes(texto) || `${nombre} ${apellido}`.includes(texto) || telefono.includes(texto) || email.includes(texto);
+        return nombre.includes(texto) || apellido.includes(texto) || `${nombre} ${apellido}`.includes(texto) || telefono.includes(texto);
     });
 
     const campos = [
         { name: "nombre", label: "Nombre", required: true, value: "" },
         { name: "apellido", label: "Apellido", required: true, value: "" },
         { name: "telefono", label: "Teléfono", required: true, value: "" },
-        { name: "email", label: "Email", type: "email", value: "" },
         { name: "fecha_nacimiento", label: "Fecha de nacimiento", type: "date", value: "" },
     ];
 
@@ -66,7 +66,6 @@ export default function Clientes() {
                 nombre: body.nombre.trim(),
                 apellido: body.apellido.trim(),
                 telefono: body.telefono.trim(),
-                email: body.email?.trim() || null,
                 fecha_nacimiento: body.fecha_nacimiento || null,
             };
             if (cliente) await editarClienteApi(cliente.id_cliente, payload);
@@ -80,50 +79,36 @@ export default function Clientes() {
         }
     };
 
-    const eliminar = async (item) => {
-        if (!window.confirm(`¿Seguro que querés eliminar a ${item.nombre} ${item.apellido}?`)) return;
-        setLoading(true);
-        try {
-            await eliminarClienteApi(item.id_cliente);
-            await cargar();
-        } catch (fallo) {
-            setError(fallo.message);
-            setLoading(false);
-        }
-    };
-
     return (
-        <section className={`min-vh-100 py-3 pb-5 ${styles.pagina}`}>
-            <div className="container">
-                <CardHomeBienvenida
-                    variante="panel"
-                    etiqueta="— PANEL DE ADMINISTRACIÓN"
-                    descripcion="Clientes"
-                    imagenFondo={IMAGENES.admin.clientes}
-                    etiquetaClassName={styles.subtitulo}
-                    tituloClassName={styles.titulo}
-                    derecha={
+        <PageShell
+            header={
+                <PageHeader
+                    eyebrow="— PANEL DE ADMINISTRACIÓN"
+                    title="Clientes"
+                    image={IMAGENES.admin.clientes}
+                    actions={
                         <button type="button" className={`btn ${styles.botonNuevo}`} onClick={() => { setCliente(null); setError(""); setAbierto(true); }}>
                             + Nuevo cliente
                         </button>
                     }
                 />
+            }
+        >
+            <div className={styles.filtros}>
+                <input
+                    type="search"
+                    className={`form-control ${styles.buscador}`}
+                    placeholder="Buscar por nombre, apellido o teléfono..."
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                    aria-label="Buscar clientes"
+                />
+            </div>
 
-                <div className={styles.filtros}>
-                    <input
-                        type="search"
-                        className={`form-control ${styles.buscador}`}
-                        placeholder="Buscar por nombre, apellido o teléfono..."
-                        value={busqueda}
-                        onChange={(e) => setBusqueda(e.target.value)}
-                        aria-label="Buscar clientes"
-                    />
-                </div>
+            {loading && <PageState tipo="loading" mensaje="Cargando clientes..." />}
+            {error && !abierto && <PageState tipo="error" mensaje={error} />}
 
-                {loading && <p className="text-secondary text-center py-4" role="status">Cargando clientes...</p>}
-                {error && !abierto && <p className="text-danger text-center py-2" role="alert">{error}</p>}
-
-                <p className={styles.cantidad}>{clientesFiltrados.length} CLIENTES</p>
+            <p className={styles.cantidad}>{clientesFiltrados.length} CLIENTES</p>
 
                 <div className="row g-4">
                     {clientesFiltrados.map((item) => {
@@ -150,19 +135,10 @@ export default function Clientes() {
                                                     <strong>{item.fecha_nacimiento || "Sin definir"}</strong>
                                                 </div>
                                             </div>
-                                            <div className="col-12">
-                                                <div className={styles.dato}>
-                                                    <small>EMAIL</small>
-                                                    <strong>{item.email || "Sin definir"}</strong>
-                                                </div>
-                                            </div>
                                         </div>
                                         <div className="d-flex gap-2 mt-auto">
                                             <button type="button" className={`btn flex-fill ${styles.botonEditar}`} onClick={() => { setCliente(item); setError(""); setAbierto(true); }}>
                                                 Editar
-                                            </button>
-                                            <button type="button" className={`btn flex-fill ${styles.botonEliminar}`} onClick={() => eliminar(item)}>
-                                                Eliminar
                                             </button>
                                         </div>
                                     </div>
@@ -172,8 +148,7 @@ export default function Clientes() {
                     })}
                 </div>
 
-                {!loading && !clientesFiltrados.length && <p className="text-center text-secondary py-5">No hay clientes para mostrar.</p>}
-            </div>
+            {!loading && !clientesFiltrados.length && <PageState tipo="empty" mensaje="No hay clientes para mostrar." />}
 
             {abierto && (
                 <AdminCatalogModal
@@ -186,6 +161,6 @@ export default function Clientes() {
                     error={error}
                 />
             )}
-        </section>
+        </PageShell>
     );
 }

@@ -33,6 +33,12 @@ export default function ListaBarberos() {
     return (
         <section className={styles.seccion}>
             <div className={`container ${styles.contenedor}`}>
+                <header className={styles.encabezado}>
+                    <p className={styles.etiqueta}>REGISTRAR TURNO</p>
+                    <h1 className={styles.titulo}>Elegí a tu barbero</h1>
+                    <p className={styles.descripcion}>Seleccioná un profesional para ver sus horarios disponibles.</p>
+                </header>
+
                 {cargando ? (
                     <p className="text-center text-light">Cargando lista de barberos...</p>
                 ) : error ? (

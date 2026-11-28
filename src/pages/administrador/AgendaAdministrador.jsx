@@ -1,21 +1,21 @@
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
 import ListaTurno from "../../components/cardListaTurno/ListaTurno.jsx";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
 import { IMAGENES } from "../../datos.js";
-
-import styles from "../barbero/HomeBarber.module.css";
 
 export default function AgendaAdministrador() {
   return (
-    <div className={styles.contenedorPrincipal}>
-      <CardHomeBienvenida
-        variante="panel"
-        titulo="PANEL DE ADMINISTRACIÓN"
-        descripcion="MI AGENDA"
-        detalle="Consultá y gestioná tus turnos"
-        imagenFondo={IMAGENES.admin.agenda}
-      />
-
+    <PageShell
+      header={
+        <PageHeader
+          eyebrow="PANEL DE ADMINISTRACIÓN"
+          title="MI AGENDA"
+          description="Consultá y gestioná tus turnos"
+          image={IMAGENES.admin.agenda}
+        />
+      }
+    >
       <ListaTurno />
-    </div>
+    </PageShell>
   );
 }

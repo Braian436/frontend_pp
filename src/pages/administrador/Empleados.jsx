@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import ConfirmarEliminacionModal from "../../components/confirmarEliminacionModal/ConfirmarEliminacionModal.jsx";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import { IMAGENES } from "../../datos.js";
 import EmpleadoCard from "../../components/empleadoCard/EmpleadoCard";
 import EmpleadoFiltros from "../../components/empleadoFiltro/EmpleadoFiltro";
@@ -19,6 +22,9 @@ export default function Empleados() {
 
   const [mostrarModal, setMostrarModal] = useState(false);
   const [empleadoEditar, setEmpleadoEditar] = useState(null);
+  const [empleadoAEliminar, setEmpleadoAEliminar] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState("");
 
   useEffect(() => {
     let activo = true;
@@ -76,29 +82,32 @@ export default function Empleados() {
     if (ok) cerrarModal();
   };
 
-  const eliminarEmpleado = (empleado) => {
-    const nombreCompleto = `${empleado.nombre} ${empleado.apellido}`.trim();
-    const confirmar = window.confirm(
-      `¿Seguro que querés eliminar a ${nombreCompleto}?`
-    );
+  const abrirEliminar = (empleado) => {
+    setErrorEliminar("");
+    setEmpleadoAEliminar(empleado);
+  };
 
-    if (!confirmar) return;
-
-    crud.eliminar(empleado);
+  const confirmarEliminar = async () => {
+    if (!empleadoAEliminar) return;
+    setEliminando(true);
+    setErrorEliminar("");
+    const ok = await crud.eliminar(empleadoAEliminar);
+    if (ok) {
+      setEmpleadoAEliminar(null);
+    } else {
+      setErrorEliminar("No se pudo eliminar el empleado.");
+    }
+    setEliminando(false);
   };
 
   return (
-    <section className={`min-vh-100 py-3 pb-5 ${styles.pagina}`}>
-      <div className="container">
-
-        <CardHomeBienvenida
-          variante="panel"
-          etiqueta="— PANEL DE ADMINISTRACIÓN"
-          descripcion="Empleados"
-          imagenFondo={IMAGENES.admin.empleados}
-          etiquetaClassName={styles.subtitulo}
-          tituloClassName={styles.titulo}
-          derecha={
+    <PageShell
+      header={
+        <PageHeader
+          eyebrow="— PANEL DE ADMINISTRACIÓN"
+          title="Empleados"
+          image={IMAGENES.admin.empleados}
+          actions={
             <button
               type="button"
               className={`btn ${styles.botonNuevo}`}
@@ -108,51 +117,43 @@ export default function Empleados() {
             </button>
           }
         />
+      }
+    >
+      <EmpleadoFiltros
+        busqueda={busqueda}
+        setBusqueda={setBusqueda}
+        filtro={filtro}
+        setFiltro={setFiltro}
+        empleados={empleados}
+      />
 
-        {/* FILTROS */}
-        <EmpleadoFiltros
-          busqueda={busqueda}
-          setBusqueda={setBusqueda}
-          filtro={filtro}
-          setFiltro={setFiltro}
-          empleados={empleados}
-        />
+      {errorOpciones && <PageState tipo="error" mensaje={errorOpciones} />}
+      {crud.loading && <PageState tipo="loading" mensaje="Cargando empleados..." />}
+      {crud.error && <PageState tipo="error" mensaje={crud.error} />}
 
-        {errorOpciones && <p className="text-danger text-center" role="alert">{errorOpciones}</p>}
-        {crud.loading && <p className="text-secondary text-center py-4" role="status">Cargando empleados...</p>}
-        {crud.error && <p className="text-danger text-center py-2" role="alert">{crud.error}</p>}
+      <p className={styles.cantidad}>
+        {empleadosFiltrados.length} EMPLEADOS
+      </p>
 
-        {/* CANTIDAD */}
-        <p className={styles.cantidad}>
-          {empleadosFiltrados.length} EMPLEADOS
-        </p>
-
-        {/* TARJETAS */}
-        <div className="row g-4">
-          {empleadosFiltrados.map((empleado) => (
-            <div
-              key={empleado.id}
-              className="col-12 col-md-6 col-lg-4"
-            >
-              <EmpleadoCard
-                empleado={empleado}
-                onEditar={editarEmpleado}
-                onEliminar={eliminarEmpleado}
-              />
-            </div>
-          ))}
-        </div>
-
-        {/* SIN RESULTADOS */}
-        {empleadosFiltrados.length === 0 && (
-          <div className="text-center py-5 text-secondary">
-            No se encontraron empleados.
+      <div className="row g-4">
+        {empleadosFiltrados.map((empleado) => (
+          <div
+            key={empleado.id}
+            className="col-12 col-md-6 col-lg-4"
+          >
+            <EmpleadoCard
+              empleado={empleado}
+              onEditar={editarEmpleado}
+              onEliminar={abrirEliminar}
+            />
           </div>
-        )}
-
+        ))}
       </div>
 
-      {/* MODAL */}
+      {empleadosFiltrados.length === 0 && (
+        <PageState tipo="empty" mensaje="No se encontraron empleados." />
+      )}
+
       {mostrarModal && (
         <EmpleadoModal
           key={empleadoEditar?.id ?? "nuevo"}
@@ -165,6 +166,16 @@ export default function Empleados() {
         />
       )}
 
-    </section>
+      {empleadoAEliminar && (
+        <ConfirmarEliminacionModal
+          titulo="Eliminar empleado"
+          entidad={`${empleadoAEliminar.nombre} ${empleadoAEliminar.apellido}`.trim()}
+          onCancelar={() => setEmpleadoAEliminar(null)}
+          onConfirmar={confirmarEliminar}
+          procesando={eliminando}
+          error={errorEliminar}
+        />
+      )}
+    </PageShell>
   );
 }

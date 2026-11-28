@@ -2,9 +2,11 @@ import { useState } from "react";
 import { LuPlus, LuSearch } from "react-icons/lu";
 import AgregarItemTicketModal from "../../components/nuevoTicketModal/AgregarItemTicketModal.jsx";
 import AnularTicketModal from "../../components/anularTicketModal/AnularTicketModal.jsx";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
 import CobroTicketModal from "../../components/cobroTicketModal/CobroTicketModal.jsx";
 import NuevoTicketModal from "../../components/nuevoTicketModal/NuevoTicketModal.jsx";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import TicketCajero from "../../components/ticketCajero/TicketCajero.jsx";
 import { IMAGENES } from "../../datos.js";
 import { useCajaApi } from "./cajaApi.js";
@@ -71,36 +73,33 @@ export default function TicketsCajero({ rol = "cajero" }) {
     };
 
     return (
-        <section className={`min-vh-100 ${styles.pagina}`}>
-            <div className="container-fluid px-3 px-lg-5 py-4">
-                <CardHomeBienvenida
-                    variante="panel"
-                    etiqueta="Panel de caja"
-                    descripcion="Tickets"
-                    subtitulo="Cobrá los servicios pendientes y revisá el historial del turno."
-                    imagenFondo={IMAGENES[rol].tickets}
-                    derecha={
+        <PageShell
+            className={styles.pagina}
+            header={
+                <PageHeader
+                    eyebrow="Panel de caja"
+                    title="Tickets"
+                    description="Cobrá los servicios pendientes y revisá el historial del turno."
+                    image={IMAGENES[rol].tickets}
+                    actions={
                         <span className={`${styles.estado} ${cerrada ? styles.cerrada : ""}`}>
                             <span /> {cerrada ? "Caja cerrada" : "Caja abierta"}
                         </span>
                     }
                 />
+            }
+        >
+            <div className={styles.acciones}>
+                <button
+                    type="button"
+                    className={styles.nuevo}
+                    onClick={() => setNuevoTicket(true)}
+                >
+                    <LuPlus aria-hidden="true" /> Nuevo ticket
+                </button>
+            </div>
 
-                <div className={styles.acciones}>
-                    <button
-                        type="button"
-                        className={styles.nuevo}
-                        onClick={() => setNuevoTicket(true)}
-                    >
-                        <LuPlus aria-hidden="true" /> Nuevo ticket
-                    </button>
-                </div>
-
-                {error && (
-                    <p className={styles.error} role="alert">
-                        {error}
-                    </p>
-                )}
+            {error && <PageState tipo="error" mensaje={error} />}
 
                 <div className={styles.filtros}>
                     <label className={styles.buscador}>
@@ -188,7 +187,6 @@ export default function TicketsCajero({ rol = "cajero" }) {
                         )}
                     </div>
                 </div>
-            </div>
 
             {ticketACobrar && (
                 <CobroTicketModal
@@ -242,6 +240,6 @@ export default function TicketsCajero({ rol = "cajero" }) {
                     usuarioSesion={usuarioSesion}
                 />
             )}
-        </section>
+        </PageShell>
     );
 }

@@ -12,10 +12,10 @@
 }
 
 .titulo {
-    margin: 0.35rem 0 0.4rem;
+    margin: 5.6px 0 6.4px;
     color: #f5f1e8;
     font-family: Baskerville, "Baskerville Old Face", "Palatino Linotype", Georgia, serif;
-    font-size: clamp(2rem, 3.4vw, 2.8rem);
+    font-size: clamp(32px, 3.4vw, 44.8px);
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -23,14 +23,14 @@
 .descripcion {
     margin: 0;
     color: #aaa49a;
-    font-size: 0.95rem;
+    font-size: 15.2px;
 }
 
 .estado {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.55rem 1rem;
+    gap: 8px;
+    padding: 8.8px 16px;
     border: 1px solid rgba(131, 183, 127, 0.55);
     border-radius: 999px;
     background: rgba(30, 58, 28, 0.55);
@@ -56,20 +56,20 @@
 }
 
 .error {
-    margin: 0 0 1rem;
-    padding: 0.7rem 1rem;
+    margin: 0 0 16px;
+    padding: 11.2px 16px;
     border: 1px solid rgba(194, 86, 74, 0.45);
     border-radius: 10px;
     background: rgba(194, 86, 74, 0.12);
     color: #e4897f;
-    font-size: 0.85rem;
+    font-size: 13.6px;
 }
 
 .acciones {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-bottom: 1.25rem;
+    gap: 9.6px;
+    margin-bottom: 20px;
 }
 
 .boton,
@@ -77,12 +77,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    padding: 0.65rem 1rem;
+    gap: 8px;
+    padding: 10.4px 16px;
     border: 1px solid #2e2b27;
     border-radius: 12px;
     background: transparent;
-    font-size: 0.88rem;
+    font-size: 14.08px;
     font-weight: 700;
 }
 

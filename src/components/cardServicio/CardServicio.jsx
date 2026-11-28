@@ -73,7 +73,9 @@ export default function CardServicio({
                     {administracion ? (
                         <div className={styles.adminAcciones}>
                             <button type="button" className={styles.boton} onClick={onEditar}>Editar</button>
-                            <button type="button" className={`${styles.boton} ${styles.botonEliminar}`} onClick={onEliminar}>Eliminar</button>
+                            {onEliminar && (
+                                <button type="button" className={`${styles.boton} ${styles.botonEliminar}`} onClick={onEliminar}>Eliminar</button>
+                            )}
                         </div>
                     ) : (
                         <Link to="/registrar-turno" className={styles.boton}>Registrar Turno</Link>

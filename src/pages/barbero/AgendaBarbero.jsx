@@ -1,20 +1,21 @@
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
 import ListaTurno from "../../components/cardListaTurno/ListaTurno.jsx";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
 import { IMAGENES } from "../../datos.js";
 
-import styles from "./HomeBarber.module.css";
 export default function AgendaBarbero() {
   return (
-    <div className={styles.contenedorPrincipal}>
-      <CardHomeBienvenida
-        variante="panel"
-        titulo="PANEL DEL BARBERO"
-        descripcion="MI AGENDA"
-        detalle="Consultá tus turnos"
-        imagenFondo={IMAGENES.barbero.agenda}
-      />
-
+    <PageShell
+      header={
+        <PageHeader
+          eyebrow="PANEL DEL BARBERO"
+          title="MI AGENDA"
+          description="Consultá tus turnos"
+          image={IMAGENES.barbero.agenda}
+        />
+      }
+    >
       <ListaTurno />
-    </div>
+    </PageShell>
   );
 }

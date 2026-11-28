@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { crearCatalogoApi, editarCatalogoApi, eliminarCatalogoApi, listarCatalogoApi } from "../../api/productosApi.js";
-import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import ConfirmarEliminacionModal from "../../components/confirmarEliminacionModal/ConfirmarEliminacionModal.jsx";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
 import { IMAGENES } from "../../datos.js";
 import CardProducto from "../../components/cardProducto/CardProducto";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
@@ -51,6 +54,9 @@ export default function CatalogoProductos({ tipo }) {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const [itemAEliminar, setItemAEliminar] = useState(null);
+    const [eliminando, setEliminando] = useState(false);
+    const [errorEliminar, setErrorEliminar] = useState("");
 
     const cargar = useCallback(async (signal) => {
         try {
@@ -92,15 +98,23 @@ export default function CatalogoProductos({ tipo }) {
         }
     };
 
-    const eliminar = async (item) => {
-        if (!window.confirm(`¿Eliminar ${item.nombre}?`)) return;
-        setLoading(true);
+    const abrirEliminar = (item) => {
+        setErrorEliminar("");
+        setItemAEliminar(item);
+    };
+
+    const confirmarEliminar = async () => {
+        if (!itemAEliminar) return;
+        setEliminando(true);
+        setErrorEliminar("");
         try {
-            await eliminarCatalogoApi(tipo, item[cfg.pk]);
+            await eliminarCatalogoApi(tipo, itemAEliminar[cfg.pk]);
+            setItemAEliminar(null);
             await cargar();
         } catch (fallo) {
-            setError(fallo.message);
-            setLoading(false);
+            setErrorEliminar(fallo.message);
+        } finally {
+            setEliminando(false);
         }
     };
 
@@ -116,37 +130,38 @@ export default function CatalogoProductos({ tipo }) {
     };
 
     return (
-        <section className={`container-fluid py-4 text-white ${styles.pagina}`}>
-            <div className="container">
-                <CardHomeBienvenida
-                    variante="panel"
-                    etiqueta="— PANEL DE ADMINISTRACIÓN"
-                    descripcion={cfg.titulo}
-                    imagenFondo={IMAGENES.admin[tipo]}
-                    etiquetaClassName={styles.subtitulo}
-                    tituloClassName={styles.titulo}
-                    derecha={
+        <PageShell
+            header={
+                <PageHeader
+                    eyebrow="— PANEL DE ADMINISTRACIÓN"
+                    title={cfg.titulo}
+                    image={IMAGENES.admin[tipo]}
+                    actions={
                         <button className={`btn ${styles.botonNuevo}`} onClick={() => { setActual(null); setError(""); setAbierto(true); }}>
                             {cfg.boton}
                         </button>
                     }
                 />
-                {loading && <p className="text-secondary text-center py-4">Cargando {cfg.titulo.toLowerCase()}...</p>}
-                {error && !abierto && <p className="text-danger text-center" role="alert">{error}</p>}
-                <div className="row g-4">
-                    {items.map((item) => (
-                        <div className="col-12 col-md-6 col-lg-4" key={item[cfg.pk]}>
-                            <CardProducto
-                                tarjeta={cfg.tarjeta(item)}
-                                onEditar={() => { setActual(item); setError(""); setAbierto(true); }}
-                                onEliminar={() => eliminar(item)}
-                                onCambioEstado={cfg.conEstado ? (estado) => cambiarEstado(item, estado) : undefined}
-                            />
-                        </div>
-                    ))}
-                </div>
-                {!loading && !items.length && <p className="text-center text-secondary py-5">No hay {cfg.titulo.toLowerCase()}.</p>}
+            }
+        >
+            {loading && <PageState tipo="loading" mensaje={`Cargando ${cfg.titulo.toLowerCase()}...`} />}
+            {error && !abierto && <PageState tipo="error" mensaje={error} />}
+
+            <div className="row g-4">
+                {items.map((item) => (
+                    <div className="col-12 col-md-6 col-lg-4" key={item[cfg.pk]}>
+                        <CardProducto
+                            tarjeta={cfg.tarjeta(item)}
+                            onEditar={() => { setActual(item); setError(""); setAbierto(true); }}
+                            onEliminar={tipo === "descuentos" ? () => abrirEliminar(item) : undefined}
+                            onCambioEstado={cfg.conEstado ? (estado) => cambiarEstado(item, estado) : undefined}
+                        />
+                    </div>
+                ))}
             </div>
+
+            {!loading && !items.length && <PageState tipo="empty" mensaje={`No hay ${cfg.titulo.toLowerCase()}.`} />}
+
             {abierto && (
                 <AdminCatalogModal
                     titulo={actual ? `Editar ${cfg.titulo.slice(0, -1).toLowerCase()}` : cfg.boton.replace("+ ", "")}
@@ -158,6 +173,17 @@ export default function CatalogoProductos({ tipo }) {
                     error={error}
                 />
             )}
-        </section>
+
+            {itemAEliminar && (
+                <ConfirmarEliminacionModal
+                    titulo={`Eliminar ${cfg.titulo.slice(0, -1).toLowerCase()}`}
+                    entidad={itemAEliminar.nombre}
+                    onCancelar={() => setItemAEliminar(null)}
+                    onConfirmar={confirmarEliminar}
+                    procesando={eliminando}
+                    error={errorEliminar}
+                />
+            )}
+        </PageShell>
     );
 }

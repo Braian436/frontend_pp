@@ -34,6 +34,7 @@ export default function Home() {
                     </div>
                 </div>
             </div>
+            
 
             {/* 2. BIENVENIDA / ESTILO PREMIUM */}
             <section className="py-5 px-3 text-center">
@@ -46,6 +47,8 @@ export default function Home() {
                     </p>
                 </div>
             </section>
+
+            <div className={`mb-4 ${styles.lineaDorada}`}></div>
 
             {/* 3. SECCIÓN PRODUCTOS */}
             <section className="py-5 px-3">
@@ -118,6 +121,7 @@ export default function Home() {
                 </div>
             </section>
 
+            <div className={`mb-4 ${styles.lineaDorada}`}></div>
             {/* 4. SECCIÓN EL RITUAL CLASE A */}
             <section className="py-5 px-3">
                 <div className="container">

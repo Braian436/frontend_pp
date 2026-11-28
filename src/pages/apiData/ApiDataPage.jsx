@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../../api/apiRequest.js";
+import PageHeader from "../../components/pageLayout/PageHeader.jsx";
+import PageShell from "../../components/pageLayout/PageShell.jsx";
+import PageState from "../../components/pageLayout/PageState.jsx";
+import { IMAGENES } from "../../datos.js";
 import styles from "./ApiDataPage.module.css";
 
 const horas = Array.from({ length: 13 }, (_, index) =>
@@ -87,15 +91,18 @@ export default function ApiDataPage({
     ];
 
     return (
-        <section className={styles.pagina}>
-            <div className="container-fluid px-3 px-lg-5 py-4">
-                <header className={styles.encabezado}>
-                    <p className={styles.subtitulo}>Panel de gestión</p>
-                    <h1>{title}</h1>
-                    <p>{description}</p>
-                </header>
-
-                {requiereFiltros && (
+        <PageShell
+            className={styles.pagina}
+            header={
+                <PageHeader
+                    eyebrow="Panel de gestión"
+                    title={title}
+                    description={description}
+                    image={IMAGENES.admin.home}
+                />
+            }
+        >
+            {requiereFiltros && (
                     <form
                         className={`row align-items-end g-3 mb-4 ${styles.filtros}`}
                         onSubmit={consultarDisponibilidad}
@@ -150,18 +157,10 @@ export default function ApiDataPage({
                     </form>
                 )}
 
-                {cargando && (
-                    <p className={styles.estado} role="status" aria-busy="true">
-                        Cargando información...
-                    </p>
-                )}
-                {error && (
-                    <p className={styles.error} role="alert">
-                        {error}
-                    </p>
-                )}
+                {cargando && <PageState tipo="loading" mensaje="Cargando información..." />}
+                {error && <PageState tipo="error" mensaje={error} />}
                 {!cargando && !error && !filas.length && (
-                    <p className={styles.estado}>No hay datos para mostrar.</p>
+                    <PageState tipo="empty" mensaje="No hay datos para mostrar." />
                 )}
                 {!cargando && !error && filas.length > 0 && (
                     <div className={styles.tablaContenedor}>
@@ -195,7 +194,6 @@ export default function ApiDataPage({
                         </table>
                     </div>
                 )}
-            </div>
-        </section>
+        </PageShell>
     );
 }

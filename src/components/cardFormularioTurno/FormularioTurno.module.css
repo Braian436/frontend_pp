@@ -17,7 +17,7 @@
   width: 100%;
   max-width: 420px;
   margin: auto;
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
   background: #0d0d0d;
   color: #fff;
@@ -31,7 +31,7 @@
 
 .titulo {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 20.8px;
   color: #d9c493;
 }
 
@@ -45,7 +45,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.9rem;
+  font-size: 14.4px;
   flex: 1;
   min-width: 0;
   color: #c9b688;
@@ -90,7 +90,7 @@
   padding: 6px 18px;
   border-radius: 20px;
   border: 1px solid #d9c08a;
-  font-size: 0.75rem;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;
@@ -134,7 +134,7 @@
   }
 
   .formulario {
-    max-height: calc(100dvh - 1.5rem);
+    max-height: calc(100dvh - 24px);
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
 

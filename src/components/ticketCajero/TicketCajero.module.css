@@ -1,42 +1,42 @@
 .ticket {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1.1rem 1.25rem;
+    gap: 16px;
+    padding: 17.6px 20px;
     border-bottom: 1px solid #242220;
 }
 
 .hora {
     flex: 0 0 58px;
     color: #aaa49a;
-    font-size: 0.9rem;
+    font-size: 14.4px;
 }
 
 .datos {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 3.2px;
     min-width: 0;
 }
 
 .datos strong {
     color: #fff;
-    font-size: 0.95rem;
+    font-size: 15.2px;
 }
 
 .datos span {
     overflow: hidden;
     color: #aaa49a;
-    font-size: 0.82rem;
+    font-size: 13.12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .badge {
-    padding: 0.3rem 0.65rem;
+    padding: 4.8px 10.4px;
     border-radius: 999px;
-    font-size: 0.68rem;
+    font-size: 10.88px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -65,18 +65,18 @@
 
 .monto {
     color: #fff;
-    font-size: 0.95rem;
+    font-size: 15.2px;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .cobrar {
-    padding: 0.45rem 1.1rem;
+    padding: 7.2px 17.6px;
     border: 1px solid #d9c493;
     border-radius: 8px;
     background: #d9c493;
     color: #151310;
-    font-size: 0.82rem;
+    font-size: 13.12px;
     font-weight: 700;
 }
 
@@ -93,16 +93,16 @@
     display: flex;
     flex: 0 0 auto;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 6.4px;
 }
 
 .anular,
 .cancelar {
-    padding: 0.45rem 0.9rem;
+    padding: 7.2px 14.4px;
     border: 1px solid #2e2b27;
     border-radius: 8px;
     background: transparent;
-    font-size: 0.78rem;
+    font-size: 12.48px;
     font-weight: 700;
 }
 
@@ -135,7 +135,7 @@
     margin: 0;
     padding-left: 74px;
     color: #aaa49a;
-    font-size: 0.78rem;
+    font-size: 12.48px;
     font-style: italic;
 }
 
@@ -146,7 +146,7 @@
 @media (max-width: 575.98px) {
     .ticket {
         flex-wrap: wrap;
-        gap: 0.5rem 0.75rem;
+        gap: 8px 12px;
     }
 
     .datos {
