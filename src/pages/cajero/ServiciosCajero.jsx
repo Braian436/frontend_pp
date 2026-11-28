@@ -1,3 +1,5 @@
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import { useCajaApi } from "./cajaApi.js";
 import { dinero } from "./cajaData.js";
 import styles from "./ServiciosCajero.module.css";
@@ -8,18 +10,14 @@ export default function ServiciosCajero() {
     return (
         <section className={`min-vh-100 ${styles.pagina}`}>
             <div className="container-fluid px-3 px-lg-5 py-4">
-                <div className="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
-                    <div>
-                        <span className={styles.etiqueta}>Panel de caja</span>
-                        <h1 className={styles.titulo}>Servicios</h1>
-                        <p className={styles.descripcion}>
-                            Consultá los servicios disponibles y sus precios.
-                        </p>
-                    </div>
-                    <span className={styles.contador}>
-                        {servicios.length} servicios
-                    </span>
-                </div>
+                <CardHomeBienvenida
+                    variante="panel"
+                    etiqueta="Panel de caja"
+                    descripcion="Servicios"
+                    subtitulo="Consultá los servicios disponibles y sus precios."
+                    imagenFondo={IMAGENES.cajero.servicios}
+                    derecha={<span className={styles.contador}>{servicios.length} servicios</span>}
+                />
 
                 {error && (
                     <p className={styles.error} role="alert">

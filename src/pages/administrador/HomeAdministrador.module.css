@@ -3,45 +3,6 @@
     color: #f5f1e8;
 }
 
-.hero {
-    min-height: clamp(250px, 35vw, 410px);
-    padding: 3rem clamp(1.25rem, 7vw, 6rem);
-    background-position: center 42%;
-    background-size: cover;
-    border-radius: 45px;
-}
-
-.heroTexto {
-    width: min(100%, 720px);
-}
-
-.eyebrow {
-    margin: 0 0 0.65rem;
-    color: #d9c493;
-    font-family: Montserrat, sans-serif;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-}
-
-.hero h1 {
-    margin: 0;
-    color: #d9c493;
-    font-family: Baskerville, "Baskerville Old Face", "Palatino Linotype", Georgia, serif;
-    font-size: clamp(2.2rem, 5vw, 4.25rem);
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-.heroTexto > p:last-child {
-    max-width: 520px;
-    margin: 1rem 0 0;
-    color: #fff;
-    font-family: Montserrat, sans-serif;
-    font-size: clamp(0.95rem, 1.5vw, 1.15rem);
-}
-
 .tarjetaIndicador {
     min-width: 0;
     border: 0;
@@ -266,12 +227,6 @@
 }
 
 @media (max-width: 575px) {
-    .hero {
-        min-height: 230px;
-        padding: 2rem 1.25rem;
-        border-radius: 24px;
-    }
-
     .encabezadoGrafico {
         flex-direction: column;
     }

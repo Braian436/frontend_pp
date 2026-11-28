@@ -87,12 +87,12 @@ function App() {
                 {/* Administrador */}
                 <Route path="/admin" element={<RutaProtegida roles={ROLES_ADMIN}><HomeAdministrador /></RutaProtegida>} />
                 <Route path="/admin/agenda" element={<RutaProtegida roles={ROLES_ADMIN}><AgendaAdministrador /></RutaProtegida>} />
-                <Route path="/admin/caja" element={<RutaProtegida roles={ROLES_ADMIN}><CajaCajero /></RutaProtegida>} />
+                <Route path="/admin/caja" element={<RutaProtegida roles={ROLES_ADMIN}><CajaCajero rol="admin" /></RutaProtegida>} />
                 <Route
                     path="/admin/tickets"
                     element={
                         <RutaProtegida roles={ROLES_ADMIN}>
-                            <CajaRequerida redirectTo="/admin/caja"><TicketsCajero /></CajaRequerida>
+                            <CajaRequerida redirectTo="/admin/caja"><TicketsCajero rol="admin" /></CajaRequerida>
                         </RutaProtegida>
                     }
                 />
@@ -100,7 +100,7 @@ function App() {
                     path="/admin/asistencias"
                     element={
                         <RutaProtegida roles={ROLES_ADMIN}>
-                            <CajaRequerida redirectTo="/admin"><AsistenciasCajero /></CajaRequerida>
+                            <CajaRequerida redirectTo="/admin"><AsistenciasCajero rol="admin" /></CajaRequerida>
                         </RutaProtegida>
                     }
                 />

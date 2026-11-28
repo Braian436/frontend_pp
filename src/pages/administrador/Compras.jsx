@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Modal } from "react-bootstrap";
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import { cargarProductosCompraApi, crearCompraApi, listarComprasApi } from "../../api/comprasApi.js";
 import styles from "./Administrador.module.css";
 
@@ -88,15 +90,19 @@ export default function Compras() {
     return (
         <section className={`container-fluid py-4 text-white ${styles.pagina}`}>
             <div className="container">
-                <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                    <div>
-                        <p className={styles.subtitulo}>— PANEL DE ADMINISTRACIÓN</p>
-                        <h1 className={styles.titulo}>Compras</h1>
-                    </div>
-                    <button className={`btn ${styles.botonNuevo}`} onClick={() => { setError(""); setAbierto(true); }}>
-                        + Registrar compra
-                    </button>
-                </div>
+                <CardHomeBienvenida
+                    variante="panel"
+                    etiqueta="— PANEL DE ADMINISTRACIÓN"
+                    descripcion="Compras"
+                    imagenFondo={IMAGENES.admin.compras}
+                    etiquetaClassName={styles.subtitulo}
+                    tituloClassName={styles.titulo}
+                    derecha={
+                        <button className={`btn ${styles.botonNuevo}`} onClick={() => { setError(""); setAbierto(true); }}>
+                            + Registrar compra
+                        </button>
+                    }
+                />
                 {error && !abierto && <p className="text-danger" role="alert">{error}</p>}
                 {cargando && <p className="text-secondary text-center py-4">Cargando compras...</p>}
                 {!cargando && !compras.length && <p className="text-secondary text-center py-5">Todavía no hay compras registradas.</p>}

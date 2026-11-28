@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../auth/useAuth.js";
 import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import { claveFecha, normalizarTurno, obtenerResumenBarbero } from "./barberoApi.js";
 import ListCardStats from "./ListCardStats";
 import ListaTurnos from "./ListaTurnos.jsx";
@@ -59,9 +60,12 @@ export default function HomeBarber() {
     return (
         <div className={styles.contenedorPrincipal}>
             <CardHomeBienvenida
+                variante="panel"
+                tamano="grande"
                 titulo="PANEL DEL BARBERO"
                 descripcion={`Bienvenido, ${nombreBarbero}`}
                 detalle="Estadísticas recurrentes"
+                imagenFondo={IMAGENES.barbero.home}
             />
             <ListCardStats
                 resumen={resumen}

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { LuCalendarPlus, LuCircleDollarSign, LuReceipt, LuScissors, LuTicket, LuUsers } from "react-icons/lu";
 import { apiRequest } from "../../api/apiRequest.js";
-import fondoAdministrador from "../../assets/fachero3.png";
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import styles from "./HomeAdministrador.module.css";
 import {
     construirUrlDashboard,
@@ -77,18 +78,17 @@ export default function HomeAdministrador() {
         { titulo: "Liquidaciones pendientes", valor: disponible ? resumen.liquidaciones_pendientes : error ? "—" : "...", icono: LuReceipt, color: "ambar", id: "liquidaciones" },
     ];
 
-    const estiloFondo = { backgroundImage: `linear-gradient(90deg, rgba(12,12,12,.78), rgba(12,12,12,.25)), url("${fondoAdministrador}")` };
-
     return (
         <div className={`min-vh-100 ${styles.dashboard}`}>
             <div className="container-fluid px-3 px-lg-5">
-                <section className={`d-flex align-items-center ${styles.hero}`} style={estiloFondo}>
-                    <div className={styles.heroTexto}>
-                        <p className={styles.eyebrow}>Panel de administración</p>
-                        <h1>Bienvenido, administrador</h1>
-                        <p>Todo lo que necesitás para gestionar tu barbería, en un solo lugar.</p>
-                    </div>
-                </section>
+                <CardHomeBienvenida
+                    variante="panel"
+                    tamano="grande"
+                    etiqueta="Panel de administración"
+                    descripcion="Bienvenido, administrador"
+                    subtitulo="Todo lo que necesitás para gestionar tu barbería, en un solo lugar."
+                    imagenFondo={IMAGENES.admin.home}
+                />
             </div>
 
             <section className="container-fluid px-3 px-lg-5 py-4" aria-label="Estadísticas">

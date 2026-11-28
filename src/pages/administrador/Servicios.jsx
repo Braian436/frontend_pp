@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { asignarBarberoServicioApi, cargarDatosServicios, crearServicioApi, editarServicioApi, eliminarServicioApi, quitarBarberoServicioApi } from "../../api/serviciosApi.js";
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import CardProducto from "../../components/cardProducto/CardProducto";
 import CardServicio from "../../components/cardServicio/CardServicio";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
@@ -185,15 +187,19 @@ export default function Servicios({ administracion = false }) {
     return (
         <section className={`container-fluid py-4 text-white ${styles.pagina}`}>
             <div className="container">
-                <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                    <div>
-                        <p className={styles.subtitulo}>— PANEL DE ADMINISTRACIÓN</p>
-                        <h1 className={styles.titulo}>Servicios</h1>
-                    </div>
-                    <button className={`btn ${styles.botonNuevo}`} onClick={() => { setServicio(null); setAbierto(true); }}>
-                        + Nuevo Servicio
-                    </button>
-                </div>
+                <CardHomeBienvenida
+                    variante="panel"
+                    etiqueta="— PANEL DE ADMINISTRACIÓN"
+                    descripcion="Servicios"
+                    imagenFondo={IMAGENES.admin.servicios}
+                    etiquetaClassName={styles.subtitulo}
+                    tituloClassName={styles.titulo}
+                    derecha={
+                        <button className={`btn ${styles.botonNuevo}`} onClick={() => { setServicio(null); setAbierto(true); }}>
+                            + Nuevo Servicio
+                        </button>
+                    }
+                />
                 {loading && <p className={`text-center py-4 ${styles.estado}`}>Cargando servicios...</p>}
                 {error && !abierto && <p className={`text-center ${styles.error}`} role="alert">{error}</p>}
                 {contenido}

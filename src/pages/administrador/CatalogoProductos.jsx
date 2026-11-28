@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { crearCatalogoApi, editarCatalogoApi, eliminarCatalogoApi, listarCatalogoApi } from "../../api/productosApi.js";
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import CardProducto from "../../components/cardProducto/CardProducto";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import styles from "./Administrador.module.css";
@@ -116,15 +118,19 @@ export default function CatalogoProductos({ tipo }) {
     return (
         <section className={`container-fluid py-4 text-white ${styles.pagina}`}>
             <div className="container">
-                <div className="d-flex justify-content-between align-items-center mb-4">
-                    <div>
-                        <p className={styles.subtitulo}>— PANEL DE ADMINISTRACIÓN</p>
-                        <h1 className={styles.titulo}>{cfg.titulo}</h1>
-                    </div>
-                    <button className={`btn ${styles.botonNuevo}`} onClick={() => { setActual(null); setError(""); setAbierto(true); }}>
-                        {cfg.boton}
-                    </button>
-                </div>
+                <CardHomeBienvenida
+                    variante="panel"
+                    etiqueta="— PANEL DE ADMINISTRACIÓN"
+                    descripcion={cfg.titulo}
+                    imagenFondo={IMAGENES.admin[tipo]}
+                    etiquetaClassName={styles.subtitulo}
+                    tituloClassName={styles.titulo}
+                    derecha={
+                        <button className={`btn ${styles.botonNuevo}`} onClick={() => { setActual(null); setError(""); setAbierto(true); }}>
+                            {cfg.boton}
+                        </button>
+                    }
+                />
                 {loading && <p className="text-secondary text-center py-4">Cargando {cfg.titulo.toLowerCase()}...</p>}
                 {error && !abierto && <p className="text-danger text-center" role="alert">{error}</p>}
                 <div className="row g-4">

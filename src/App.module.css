@@ -12,10 +12,25 @@
     margin: 0;
 }
 
+/* Alinea el contenido con el ancho del header del portal. */
+.adminLayout .contenido {
+    padding: 0 24px;
+}
+
+.adminLayout .contenido :global(.container),
+.adminLayout .contenido :global(.container-fluid) {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
 .adminLayout {
     display: grid;
     grid-template-columns: 257px minmax(0, 1fr);
-    grid-template-rows: 120px minmax(0, 1fr);
+    grid-template-rows: 104px minmax(0, 1fr);
     min-height: 100vh;
     background: #0e0d0d;
 }
@@ -23,6 +38,10 @@
 @media (max-width: 767.98px) {
     .adminLayout {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 76px auto minmax(0, 1fr);
+        grid-template-rows: 72px auto minmax(0, 1fr);
+    }
+
+    .adminLayout .contenido {
+        padding: 0 12px;
     }
 }

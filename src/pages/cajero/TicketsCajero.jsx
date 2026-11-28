@@ -2,14 +2,16 @@ import { useState } from "react";
 import { LuPlus, LuSearch } from "react-icons/lu";
 import AgregarItemTicketModal from "../../components/nuevoTicketModal/AgregarItemTicketModal.jsx";
 import AnularTicketModal from "../../components/anularTicketModal/AnularTicketModal.jsx";
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
 import CobroTicketModal from "../../components/cobroTicketModal/CobroTicketModal.jsx";
 import NuevoTicketModal from "../../components/nuevoTicketModal/NuevoTicketModal.jsx";
 import TicketCajero from "../../components/ticketCajero/TicketCajero.jsx";
+import { IMAGENES } from "../../datos.js";
 import { useCajaApi } from "./cajaApi.js";
 import { dinero } from "./cajaData.js";
 import styles from "./TicketsCajero.module.css";
 
-export default function TicketsCajero() {
+export default function TicketsCajero({ rol = "cajero" }) {
     const {
         estado,
         tickets,
@@ -71,21 +73,18 @@ export default function TicketsCajero() {
     return (
         <section className={`min-vh-100 ${styles.pagina}`}>
             <div className="container-fluid px-3 px-lg-5 py-4">
-                <div className="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
-                    <div>
-                        <span className={styles.etiqueta}>Panel de caja</span>
-                        <h1 className={styles.titulo}>Tickets</h1>
-                        <p className={styles.descripcion}>
-                            Cobrá los servicios pendientes y revisá el historial del
-                            turno.
-                        </p>
-                    </div>
-                    <span
-                        className={`${styles.estado} ${cerrada ? styles.cerrada : ""}`}
-                    >
-                        <span /> {cerrada ? "Caja cerrada" : "Caja abierta"}
-                    </span>
-                </div>
+                <CardHomeBienvenida
+                    variante="panel"
+                    etiqueta="Panel de caja"
+                    descripcion="Tickets"
+                    subtitulo="Cobrá los servicios pendientes y revisá el historial del turno."
+                    imagenFondo={IMAGENES[rol].tickets}
+                    derecha={
+                        <span className={`${styles.estado} ${cerrada ? styles.cerrada : ""}`}>
+                            <span /> {cerrada ? "Caja cerrada" : "Caja abierta"}
+                        </span>
+                    }
+                />
 
                 <div className={styles.acciones}>
                     <button

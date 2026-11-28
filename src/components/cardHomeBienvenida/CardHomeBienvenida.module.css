@@ -1,18 +1,21 @@
 .banner {
-    min-height: clamp(250px, 35vw, 410px);
-    padding: 3rem clamp(1.25rem, 7vw, 6rem);
-    border-radius: 45px;
+    position: relative;
+    min-height: 2px;
+    padding: 1rem clamp(1.25rem, 7vw, 6rem);
+    border-radius: 40px;
     display: flex;
     align-items: center;
-    background-image:
-        linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
-        url("../../assets/facha4.png");
-    background-size: cover;
+    justify-content: space-between;
+    gap: 1px;
+    background-color: #161515;
     background-position: center 42%;
+    background-size: cover;
+    background-repeat: no-repeat;
 }
 
 .bannerTexto {
     width: min(100%, 720px);
+    min-width: 0;
 }
 
 .etiqueta {
@@ -42,10 +45,111 @@
     font-size: clamp(0.95rem, 1.5vw, 1.15rem);
 }
 
+.derechaBanner {
+    flex-shrink: 0;
+}
+
+.panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-height: 150px;
+    margin-bottom: 1.5rem;
+    padding: 0.1rem clamp(1.25rem, 4vw, 3rem);
+    border-radius: 28px;
+    background-color: #161515;
+    background-position: center 42%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    color: #f5f1e8;
+}
+
+@media (min-width: 768px) {
+    .panel {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+    }
+}
+
+.panelTexto {
+    min-width: 0;
+}
+
+.etiquetaPanel {
+    display: block;
+    margin: 0 0 0.5rem;
+    color: #d9c493;
+    font-family: Montserrat, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.tituloPanel {
+    margin: 0.2rem 0 0.35rem;
+    color: #f5f1e8;
+    font-family: Baskerville, "Baskerville Old Face", "Palatino Linotype", Georgia, serif;
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.subtituloPanel {
+    margin: 0;
+    max-width: 720px;
+    color: #e2dccf;
+    font-family: Montserrat, sans-serif;
+    font-size: 0.95rem;
+}
+
+.derechaPanel {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.panelGrande {
+    min-height: clamp(240px, 30vw, 340px);
+    padding: 30px;
+    border-radius: 40px;
+}
+
+.panelGrande .tituloPanel {
+    font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+}
+
+.panelGrande .subtituloPanel {
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+}
+
 @media (max-width: 575px) {
     .banner {
         min-height: 230px;
         padding: 2rem 1.25rem;
         border-radius: 24px;
+        align-items: flex-end;
+    }
+
+    .derechaBanner {
+        align-self: flex-start;
+    }
+
+    .panel {
+        padding: 1.15rem 1.15rem;
+        border-radius: 20px;
+    }
+
+    .tituloPanel {
+        font-size: clamp(1.55rem, 8vw, 2rem);
+    }
+
+    .panelGrande {
+        min-height: 220px;
+        padding: 1.5rem 1.25rem;
     }
 }

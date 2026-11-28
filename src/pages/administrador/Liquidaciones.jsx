@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../../api/apiRequest.js";
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import {
     calcularLiquidacionApi,
     crearLiquidacionApi,
@@ -167,13 +169,15 @@ export default function Liquidaciones() {
     return (
         <section className={`container-fluid py-4 text-white ${styles.pagina}`}>
             <div className="container">
-                <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                    <div>
-                        <p className={styles.subtitulo}>— PANEL DE ADMINISTRACIÓN</p>
-                        <h1 className={styles.titulo}>Liquidaciones</h1>
-                    </div>
-                    <button className={`btn ${styles.botonNuevo}`} onClick={abrirNuevo}>+ Nueva liquidación</button>
-                </div>
+                <CardHomeBienvenida
+                    variante="panel"
+                    etiqueta="— PANEL DE ADMINISTRACIÓN"
+                    descripcion="Liquidaciones"
+                    imagenFondo={IMAGENES.admin.liquidaciones}
+                    etiquetaClassName={styles.subtitulo}
+                    tituloClassName={styles.titulo}
+                    derecha={<button className={`btn ${styles.botonNuevo}`} onClick={abrirNuevo}>+ Nueva liquidación</button>}
+                />
                 {loading && <p className="text-center py-4">Cargando liquidaciones...</p>}
                 {error && !abierto && <p className="text-danger text-center" role="alert">{error}</p>}
                 <div className="row g-4">

@@ -8,6 +8,8 @@ import {
     LuUserX,
 } from "react-icons/lu";
 
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import { fechaHoy, useAsistencias } from "./asistenciasApi.js";
 import styles from "./AsistenciasCajero.module.css";
 
@@ -29,7 +31,7 @@ const formatearFecha = (fecha) => {
 const iniciales = (fila) =>
     `${fila.nombre?.[0] ?? ""}${fila.apellido?.[0] ?? ""}`.toUpperCase();
 
-export default function AsistenciasCajero() {
+export default function AsistenciasCajero({ rol = "cajero" }) {
     const {
         fecha,
         setFecha,
@@ -142,21 +144,18 @@ export default function AsistenciasCajero() {
     return (
         <section className={`min-vh-100 ${styles.pagina}`}>
             <div className="container-fluid px-3 px-lg-5 py-4">
-                <div className="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
-                    <div>
-                        <span className={styles.etiqueta}>Panel de caja</span>
-                        <h1 className={styles.titulo}>Asistencias</h1>
-                        <p className={styles.descripcion}>
-                            Registrá la entrada, la salida y las ausencias del
-                            equipo.
-                        </p>
-                    </div>
-                    <span
-                        className={`${styles.estado} ${esHoy ? "" : styles.otroDia}`}
-                    >
-                        <span /> {esHoy ? "Hoy" : "Otro día"}
-                    </span>
-                </div>
+                <CardHomeBienvenida
+                    variante="panel"
+                    etiqueta="Panel de caja"
+                    descripcion="Asistencias"
+                    subtitulo="Registrá la entrada, la salida y las ausencias del equipo."
+                    imagenFondo={IMAGENES[rol].asistencias}
+                    derecha={
+                        <span className={`${styles.estado} ${esHoy ? "" : styles.otroDia}`}>
+                            <span /> {esHoy ? "Hoy" : "Otro día"}
+                        </span>
+                    }
+                />
 
                 {error && (
                     <p className={styles.error} role="alert">

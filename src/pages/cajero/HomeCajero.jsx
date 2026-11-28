@@ -8,20 +8,17 @@ import {
 } from "react-icons/lu";
 import AccesosCajero from "../../components/accesosCajero/AccesosCajero.jsx";
 import AvisoCajaModal from "../../components/avisoCajaModal/AvisoCajaModal.jsx";
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
 import IndicadoresCaja from "../../components/indicadoresCaja/IndicadoresCaja.jsx";
 import MovimientoCajaModal from "../../components/movimientoCajaModal/MovimientoCajaModal.jsx";
 import CierreCajaModal from "../../components/cierreCajaModal/CierreCajaModal.jsx";
 import CobroTicketModal from "../../components/cobroTicketModal/CobroTicketModal.jsx";
 import NuevoTicketModal from "../../components/nuevoTicketModal/NuevoTicketModal.jsx";
 import TicketCajero from "../../components/ticketCajero/TicketCajero.jsx";
+import { IMAGENES } from "../../datos.js";
 import { useCajaApi } from "./cajaApi.js";
 import { dinero, fechaLarga } from "./cajaData.js";
 import styles from "./HomeCajero.module.css";
-import fondoCajero from "../../assets/facha4.png";
-
-const fondoHero = {
-    backgroundImage: `linear-gradient(90deg, rgba(12, 12, 12, 0.9), rgba(12, 12, 12, 0.32)), url("${fondoCajero}")`,
-};
 
 export default function HomeCajero() {
     const {
@@ -145,18 +142,13 @@ export default function HomeCajero() {
     return (
         <div className={`min-vh-100 ${styles.dashboard}`}>
             <div className="container-fluid px-3 px-lg-5">
-                <section
-                    className={`d-flex align-items-center ${styles.hero}`}
-                    style={fondoHero}
-                >
-                    <div className={styles.heroTexto}>
-                        <p className={styles.eyebrow}>Panel de caja</p>
-                        <h1>
-                            Bienvenido,
-                            <br />
-                            cajero
-                        </h1>
-                        <p>
+                <CardHomeBienvenida
+                    variante="panel"
+                    tamano="grande"
+                    etiqueta="Panel de caja"
+                    descripcion="Bienvenido, cajero"
+                    subtitulo={
+                        <>
                             {fechaLarga()} · Turno tarde.{" "}
                             {cargando
                                 ? "Cargando caja..."
@@ -169,19 +161,16 @@ export default function HomeCajero() {
                                             y {textoPendientes}.
                                         </>
                                     )}
-                        </p>
-                    </div>
-                    <span
-                        className={`${styles.estado} ${cerrada ? styles.cerrada : ""}`}
-                    >
-                        <span />{" "}
-                        {cargando
-                            ? "Cargando..."
-                            : cerrada
-                              ? "Caja cerrada"
-                              : "Caja abierta"}
-                    </span>
-                </section>
+                        </>
+                    }
+                    imagenFondo={IMAGENES.cajero.home}
+                    derecha={
+                        <span className={`${styles.estado} ${cerrada ? styles.cerrada : ""}`}>
+                            <span />{" "}
+                            {cargando ? "Cargando..." : cerrada ? "Caja cerrada" : "Caja abierta"}
+                        </span>
+                    }
+                />
             </div>
 
             <section

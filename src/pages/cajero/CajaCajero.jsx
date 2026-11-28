@@ -6,6 +6,8 @@ import {
     LuLock,
     LuWallet,
 } from "react-icons/lu";
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import MovimientoCajaModal from "../../components/movimientoCajaModal/MovimientoCajaModal.jsx";
 import CierreCajaModal from "../../components/cierreCajaModal/CierreCajaModal.jsx";
 import IndicadoresCaja from "../../components/indicadoresCaja/IndicadoresCaja.jsx";
@@ -14,7 +16,7 @@ import { useCajaApi } from "./cajaApi.js";
 import { dinero } from "./cajaData.js";
 import styles from "./CajaCajero.module.css";
 
-export default function CajaCajero() {
+export default function CajaCajero({ rol = "cajero" }) {
     const {
         caja,
         estado,
@@ -92,25 +94,19 @@ export default function CajaCajero() {
     return (
         <section className={`min-vh-100 ${styles.pagina}`}>
             <div className="container-fluid px-3 px-lg-5 py-4">
-                <div className="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
-                    <div>
-                        <span className={styles.etiqueta}>Panel de caja</span>
-                        <h1 className={styles.titulo}>Caja</h1>
-                        <p className={styles.descripcion}>
-                            Controlá los ingresos, egresos y el saldo del turno.
-                        </p>
-                    </div>
-                    <span
-                        className={`${styles.estado} ${cerrada ? styles.cerrada : ""}`}
-                    >
-                        <span />{" "}
-                        {cargando
-                            ? "Cargando..."
-                            : cerrada
-                              ? "Caja cerrada"
-                              : "Caja abierta"}
-                    </span>
-                </div>
+                <CardHomeBienvenida
+                    variante="panel"
+                    etiqueta="Panel de caja"
+                    descripcion="Caja"
+                    subtitulo="Controlá los ingresos, egresos y el saldo del turno."
+                    imagenFondo={IMAGENES[rol].caja}
+                    derecha={
+                        <span className={`${styles.estado} ${cerrada ? styles.cerrada : ""}`}>
+                            <span />{" "}
+                            {cargando ? "Cargando..." : cerrada ? "Caja cerrada" : "Caja abierta"}
+                        </span>
+                    }
+                />
 
                 {error && (
                     <p className={styles.error} role="alert">

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { crearClienteApi, editarClienteApi, eliminarClienteApi, listarClientesApi } from "../../api/clientesApi.js";
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import styles from "./Administrador.module.css";
 import { extraerFilas } from "./adminCrud";
@@ -93,17 +95,19 @@ export default function Clientes() {
     return (
         <section className={`min-vh-100 py-3 pb-5 ${styles.pagina}`}>
             <div className="container">
-                <div className="row align-items-center g-3 mb-4">
-                    <div className="col-12 col-md-8">
-                        <span className={styles.subtitulo}>— PANEL DE ADMINISTRACIÓN</span>
-                        <h1 className={styles.titulo}>Clientes</h1>
-                    </div>
-                    <div className="col-12 col-md-4 text-md-end">
+                <CardHomeBienvenida
+                    variante="panel"
+                    etiqueta="— PANEL DE ADMINISTRACIÓN"
+                    descripcion="Clientes"
+                    imagenFondo={IMAGENES.admin.clientes}
+                    etiquetaClassName={styles.subtitulo}
+                    tituloClassName={styles.titulo}
+                    derecha={
                         <button type="button" className={`btn ${styles.botonNuevo}`} onClick={() => { setCliente(null); setError(""); setAbierto(true); }}>
                             + Nuevo cliente
                         </button>
-                    </div>
-                </div>
+                    }
+                />
 
                 <div className={styles.filtros}>
                     <input

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { cargarDatosProductos, crearProductoApi, editarProductoApi, eliminarProductoApi } from "../../api/productosApi.js";
+import CardHomeBienvenida from "../../components/cardHomeBienvenida/CardHomeBienvenida.jsx";
+import { IMAGENES } from "../../datos.js";
 import CardProducto from "../../components/cardProducto/CardProducto";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import styles from "./Administrador.module.css";
@@ -94,15 +96,19 @@ export default function GestionProductos() {
     return (
         <section className={`container-fluid py-4 text-white ${styles.pagina}`}>
             <div className="container">
-                <div className="d-flex justify-content-between align-items-center mb-4">
-                    <div>
-                        <p className={styles.subtitulo}>— PANEL DE ADMINISTRACIÓN</p>
-                        <h1 className={styles.titulo}>Productos</h1>
-                    </div>
-                    <button className={`btn ${styles.botonNuevo}`} onClick={() => { setProducto(null); setAbierto(true); }}>
-                        + Nuevo Producto
-                    </button>
-                </div>
+                <CardHomeBienvenida
+                    variante="panel"
+                    etiqueta="— PANEL DE ADMINISTRACIÓN"
+                    descripcion="Productos"
+                    imagenFondo={IMAGENES.admin.productos}
+                    etiquetaClassName={styles.subtitulo}
+                    tituloClassName={styles.titulo}
+                    derecha={
+                        <button className={`btn ${styles.botonNuevo}`} onClick={() => { setProducto(null); setAbierto(true); }}>
+                            + Nuevo Producto
+                        </button>
+                    }
+                />
                 {loading && <p className="text-secondary text-center py-4">Cargando productos...</p>}
                 {error && <p className="text-danger text-center" role="alert">{error}</p>}
                 <div className="row g-4">
