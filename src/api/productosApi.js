@@ -48,23 +48,21 @@ export const solicitar = async (peticion) => {
     }
 };
 
-export async function cargarDatosProductos(signal) {
+export async function cargarDatosProductos(signal, params = {}) {
     const [productos, marcas, categorias, descuentos, precios] = await Promise.all([
-        solicitar(api.get("/productos/", { signal })),
-        solicitar(api.get("/marcas/", { signal })),
-        solicitar(api.get("/categorias/", { signal })),
-        solicitar(api.get("/descuentos/", { signal })),
+        solicitar(api.get("/productos/", { signal, params })),
+        solicitar(api.get("/marcas/", { signal, params })),
+        solicitar(api.get("/categorias/", { signal, params })),
+        solicitar(api.get("/descuentos/", { signal, params })),
         solicitar(api.get("/productos/precios/", { signal })),
     ]);
     return { productos, marcas, categorias, descuentos, precios };
 }
 
-export const cargarProductosApi = (signal) => solicitar(api.get("/productos/", { signal }));
+export const cargarProductosApi = (signal, params) => solicitar(api.get("/productos/", { signal, params }));
 export const crearProductoApi = (producto) => solicitar(api.post("/productos/", producto));
 export const editarProductoApi = (id, producto) => solicitar(api.patch(`/productos/${id}/`, producto));
-export const eliminarProductoApi = (id) => solicitar(api.delete(`/productos/${id}/`));
 
-export const listarCatalogoApi = (recurso, signal) => solicitar(api.get(`/${recurso}/`, { signal }));
+export const listarCatalogoApi = (recurso, signal, params) => solicitar(api.get(`/${recurso}/`, { signal, params }));
 export const crearCatalogoApi = (recurso, data) => solicitar(api.post(`/${recurso}/`, data));
 export const editarCatalogoApi = (recurso, id, data) => solicitar(api.patch(`/${recurso}/${id}/`, data));
-export const eliminarCatalogoApi = (recurso, id) => solicitar(api.delete(`/${recurso}/${id}/`));

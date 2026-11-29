@@ -66,7 +66,7 @@ export default function ListaTurno() {
 
     void cargar();
     return () => controller.abort();
-  }, [empleado, consultar]);
+  }, [empleado, consultar, rol]);
 
   const recargar = useCallback(async () => {
     if (!empleado) return;

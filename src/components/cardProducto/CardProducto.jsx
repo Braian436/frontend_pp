@@ -6,7 +6,6 @@ export default function CardProducto({
     servicio,
     tarjeta,
     onEditar,
-    onEliminar,
     onCambioEstado,
     onAgregarBarbero,
 }) {
@@ -104,11 +103,6 @@ export default function CardProducto({
                         <button type="button" className={`${styles.boton} ${styles.botonEditar}`} onClick={onEditar}>
                             Editar
                         </button>
-                        {onEliminar && (
-                            <button type="button" className={`${styles.boton} ${styles.botonStock}`} onClick={onEliminar}>
-                                Eliminar
-                            </button>
-                        )}
                     </div>
 
                     {onCambioEstado && (

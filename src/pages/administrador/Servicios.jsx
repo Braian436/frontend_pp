@@ -21,7 +21,7 @@ export default function Servicios({ administracion = false }) {
 
     const cargar = useCallback(async (signal) => {
         try {
-            const resp = await cargarDatosServicios(signal);
+            const resp = await cargarDatosServicios(signal, administracion ? { include_inactive: 1 } : {});
             setDatos({
                 servicios: extraerFilas(resp.servicios, "servicios"),
                 barberos: extraerFilas(resp.barberos),
@@ -33,11 +33,11 @@ export default function Servicios({ administracion = false }) {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [administracion]);
 
     useEffect(() => {
         const controller = new AbortController();
-        cargarDatosServicios(controller.signal).then((resp) => {
+        cargarDatosServicios(controller.signal, administracion ? { include_inactive: 1 } : {}).then((resp) => {
             setDatos({
                 servicios: extraerFilas(resp.servicios, "servicios"),
                 barberos: extraerFilas(resp.barberos),
@@ -50,7 +50,7 @@ export default function Servicios({ administracion = false }) {
             if (!controller.signal.aborted) setLoading(false);
         });
         return () => controller.abort();
-    }, []);
+    }, [administracion]);
 
     const listaBarberos = datos.barberos.map((b) => ({
         id: String(b.id_empleado ?? b.id),
@@ -77,6 +77,7 @@ export default function Servicios({ administracion = false }) {
         { name: "nombre", label: "Nombre", required: true, value: "" },
         { name: "descripcion", label: "Descripción", value: "" },
         { name: "precio", label: "Precio", type: "number", min: 0, step: "0.01", required: true, value: "" },
+        { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
         {
             name: "barberosIds",
             label: "Barberos que realizan el servicio",
@@ -122,6 +123,17 @@ export default function Servicios({ administracion = false }) {
         }
     };
 
+    const cambiarEstado = async (item, estado) => {
+        setLoading(true);
+        try {
+            await editarServicioApi(item.id_servicio, { estado });
+            await cargar();
+        } catch (fallo) {
+            setError(fallo.message);
+            setLoading(false);
+        }
+    };
+
     const contenido = administracion ? (
         <div className="row g-4">
             {servicios.map((item) => (
@@ -130,6 +142,7 @@ export default function Servicios({ administracion = false }) {
                         servicio={item}
                         onEditar={() => { setServicio(item); setAbierto(true); }}
                         onAgregarBarbero={(idEmp) => agregarBarbero(item.id_servicio, idEmp)}
+                        onCambioEstado={(estado) => cambiarEstado(item, estado)}
                     />
                 </div>
             ))}

@@ -44,6 +44,7 @@ export const construirEmpleado = (datos) => {
         apellido: datos.apellido?.trim(),
         dni: datos.dni?.trim(),
         porcentaje_comision: Number(datos.comision),
+        estado: datos.estado || "activo",
     };
     if (datos.foto && !String(datos.foto).startsWith("data:")) {
         payload.foto_empleado = datos.foto;
@@ -75,6 +76,7 @@ export const construirServicio = (datos) => ({
     nombre: datos.nombre?.trim(),
     descripcion: datos.descripcion?.trim() ?? "",
     precio: Number(datos.precio),
+    estado: datos.estado === "true" || datos.estado === true,
 });
 
 export const normalizarActivo = (valor) =>

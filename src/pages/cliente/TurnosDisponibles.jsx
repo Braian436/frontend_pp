@@ -64,18 +64,15 @@ export default function TurnosDisponibles() {
             });
             horas.forEach((hora) => consulta.append("horas", hora));
             try {
-                const [disp, asigs, servs] = await Promise.all([
+                const [disp, servs] = await Promise.all([
                     request(`/turnos/disponibilidad/?${consulta}`, { signal: controller.signal }),
-                    request("/empleados-servicios/", { signal: controller.signal }).catch(() => []),
-                    request("/servicios/", { signal: controller.signal }).catch(() => []),
+                    request(`/servicios/?id_empleado=${encodeURIComponent(empleado)}`, { signal: controller.signal }).catch(() => []),
                 ]);
                 const slots = disp?.slots;
                 if (!Array.isArray(slots)) throw new Error("Respuesta de disponibilidad inválida.");
                 setDisponibilidad(Object.fromEntries(slots.map(({ fecha, hora, disponible }) => [`${fecha}T${String(hora).slice(0, 5)}`, disponible])));
-                const filasAsig = Array.isArray(asigs) ? asigs : asigs?.results ?? [];
                 const filasServ = Array.isArray(servs) ? servs : servs?.results ?? [];
-                const ids = new Set(filasAsig.filter((a) => String(a.id_empleado) === String(empleado)).map((a) => String(a.id_servicio)));
-                setServicios(filasServ.filter((s) => ids.has(String(s.id_servicio ?? s.id))));
+                setServicios(filasServ);
             } catch (error) {
                 if (error.name !== "AbortError") setErrorDisponibilidad(error.message);
             } finally { if (!controller.signal.aborted) setCargando(false); }

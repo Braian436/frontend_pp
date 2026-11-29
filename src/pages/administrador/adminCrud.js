@@ -63,5 +63,5 @@ export function useCrudApi(endpoint, clave) {
         }
     }, [endpoint, listar, request]);
 
-    return { items, loading, error, saving, refresh: listar, crear: (body) => mutar("POST", body), editar: (item, body) => mutar("PATCH", body, item), eliminar: (item) => mutar("DELETE", undefined, item) };
+    return { items, loading, error, saving, refresh: listar, crear: (body) => mutar("POST", body), editar: (item, body) => mutar("PATCH", body, item) };
 }

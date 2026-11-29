@@ -61,7 +61,11 @@ export default function AdminCatalogModal({ titulo, item, campos, guardar, cerra
                                         <select id={`catalogo-${campo.name}`} className={`form-select ${styles.input}`} value={form[campo.name]} onChange={(e) => setForm({ ...form, [campo.name]: e.target.value })}>
                                             <option value="">Seleccionar...</option>
                                             {campo.options.map((option) => (
-                                                <option key={typeof option === "object" ? option.value : option} value={typeof option === "object" ? option.value : option}>
+                                                <option
+                                                    key={typeof option === "object" ? option.value : option}
+                                                    value={typeof option === "object" ? option.value : option}
+                                                    disabled={typeof option === "object" ? Boolean(option.disabled) : false}
+                                                >
                                                     {typeof option === "object" ? option.label : option}
                                                 </option>
                                             ))}

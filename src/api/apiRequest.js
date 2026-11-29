@@ -34,6 +34,7 @@ async function leerRespuesta(response) {
 
 export function mensajeErrorRespuesta(data, status) {
     if (typeof data?.detail === "string" && !data.detail.trim().startsWith("<")) return data.detail;
+    if (typeof data?.error?.detail === "string") return data.error.detail;
     if (typeof data?.message === "string") return data.message;
 
     if (status === 401) return "No autorizado.";

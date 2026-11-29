@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import ConfirmarEliminacionModal from "../../components/confirmarEliminacionModal/ConfirmarEliminacionModal.jsx";
 import PageHeader from "../../components/pageLayout/PageHeader.jsx";
 import PageShell from "../../components/pageLayout/PageShell.jsx";
 import PageState from "../../components/pageLayout/PageState.jsx";
@@ -22,9 +21,6 @@ export default function Empleados() {
 
   const [mostrarModal, setMostrarModal] = useState(false);
   const [empleadoEditar, setEmpleadoEditar] = useState(null);
-  const [empleadoAEliminar, setEmpleadoAEliminar] = useState(null);
-  const [eliminando, setEliminando] = useState(false);
-  const [errorEliminar, setErrorEliminar] = useState("");
 
   useEffect(() => {
     let activo = true;
@@ -82,24 +78,6 @@ export default function Empleados() {
     if (ok) cerrarModal();
   };
 
-  const abrirEliminar = (empleado) => {
-    setErrorEliminar("");
-    setEmpleadoAEliminar(empleado);
-  };
-
-  const confirmarEliminar = async () => {
-    if (!empleadoAEliminar) return;
-    setEliminando(true);
-    setErrorEliminar("");
-    const ok = await crud.eliminar(empleadoAEliminar);
-    if (ok) {
-      setEmpleadoAEliminar(null);
-    } else {
-      setErrorEliminar("No se pudo eliminar el empleado.");
-    }
-    setEliminando(false);
-  };
-
   return (
     <PageShell
       header={
@@ -144,7 +122,6 @@ export default function Empleados() {
             <EmpleadoCard
               empleado={empleado}
               onEditar={editarEmpleado}
-              onEliminar={abrirEliminar}
             />
           </div>
         ))}
@@ -163,17 +140,6 @@ export default function Empleados() {
           saving={crud.saving}
           error={crud.error}
           grupos={gruposUsuario}
-        />
-      )}
-
-      {empleadoAEliminar && (
-        <ConfirmarEliminacionModal
-          titulo="Eliminar empleado"
-          entidad={`${empleadoAEliminar.nombre} ${empleadoAEliminar.apellido}`.trim()}
-          onCancelar={() => setEmpleadoAEliminar(null)}
-          onConfirmar={confirmarEliminar}
-          procesando={eliminando}
-          error={errorEliminar}
         />
       )}
     </PageShell>

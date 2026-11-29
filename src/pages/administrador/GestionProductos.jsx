@@ -19,7 +19,7 @@ export default function GestionProductos() {
 
     const cargar = useCallback(async () => {
         try {
-            const respuesta = await cargarDatosProductos();
+            const respuesta = await cargarDatosProductos(undefined, { include_inactive: 1 });
             setDatos(respuesta);
             setError("");
         } catch (fallo) {
@@ -30,7 +30,7 @@ export default function GestionProductos() {
     }, []);
 
     useEffect(() => {
-        cargarDatosProductos().then((respuesta) => {
+        cargarDatosProductos(undefined, { include_inactive: 1 }).then((respuesta) => {
             setDatos(respuesta);
             setError("");
         }).catch((fallo) => {
@@ -45,15 +45,22 @@ export default function GestionProductos() {
         ...item,
         ...precios.get(item.id_producto),
     }));
+    const opcionCatalogo = (item, id, nombre, actualId) => {
+        const activo = item.estado !== false;
+        const seleccionado = String(actualId ?? "") === String(id);
+        if (!activo && !seleccionado) return null;
+        return { value: String(id), label: activo ? nombre : `${nombre} (inactivo)`, disabled: !activo };
+    };
+
     const campos = [
         { name: "nombre", label: "Nombre", required: true, value: "" },
         { name: "descripcion", label: "Descripción", value: "" },
         { name: "stock_actual", label: "Stock actual", type: "number", min: 0, required: true, value: "" },
         { name: "stock_minimo", label: "Stock mínimo", type: "number", min: 0, value: "" },
         { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
-        { name: "id_marca", label: "Marca", required: true, options: datos.marcas.map(({ id_marca, nombre }) => ({ value: String(id_marca), label: nombre })), value: "" },
-        { name: "id_categoria", label: "Categoría", required: true, options: datos.categorias.map(({ id_categoria, nombre }) => ({ value: String(id_categoria), label: nombre })), value: "" },
-        { name: "id_descuento", label: "Descuento", required: true, options: datos.descuentos.map(({ id_descuento, nombre, mayorista, cantidad }) => ({ value: String(id_descuento), label: `${nombre} · ${mayorista ? "Mayorista" : "Minorista"} · ${cantidad ?? "Sin cantidad"}` })), value: "" },
+        { name: "id_marca", label: "Marca", required: true, options: datos.marcas.map((m) => opcionCatalogo(m, m.id_marca, m.nombre, producto?.id_marca)).filter(Boolean), value: "" },
+        { name: "id_categoria", label: "Categoría", required: true, options: datos.categorias.map((c) => opcionCatalogo(c, c.id_categoria, c.nombre, producto?.id_categoria)).filter(Boolean), value: "" },
+        { name: "id_descuento", label: "Descuento", required: true, options: datos.descuentos.map((d) => opcionCatalogo(d, d.id_descuento, `${d.nombre} · ${d.mayorista ? "Mayorista" : "Minorista"} · ${d.cantidad ?? "Sin cantidad"}`, producto?.id_descuento)).filter(Boolean), value: "" },
     ];
     const guardar = async (body) => {
         const payload = construirProducto(body);

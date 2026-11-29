@@ -1,6 +1,6 @@
 import styles from './EmpleadoCard.module.css'
 
-export default function EmpleadoCard( { empleado, onEditar, onEliminar } ) {
+export default function EmpleadoCard( { empleado, onEditar } ) {
     const nombreSeguro = String(empleado.nombre ?? "Empleado");
     const nombreCompleto = `${nombreSeguro} ${empleado.apellido ?? ""}`.trim();
     const iniciales = nombreCompleto
@@ -80,15 +80,6 @@ export default function EmpleadoCard( { empleado, onEditar, onEliminar } ) {
                     >
                         Editar
                     </button>
-
-                    <button
-                        type="button"
-                        className={`btn flex-fill ${styles.botonEliminar}`}
-                        onClick={() => onEliminar(empleado)}
-                    >
-                        Eliminar
-                    </button>
-
                 </div>
             </div>
         </div>

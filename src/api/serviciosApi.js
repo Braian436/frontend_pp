@@ -1,8 +1,8 @@
 import { api, solicitar } from "./productosApi.js";
 
-export async function cargarDatosServicios(signal) {
+export async function cargarDatosServicios(signal, params = {}) {
     const [servicios, barberos, asignaciones] = await Promise.all([
-        solicitar(api.get("/servicios/", { signal })),
+        solicitar(api.get("/servicios/", { signal, params })),
         solicitar(api.get("/barberos/", { signal })),
         solicitar(api.get("/empleados-servicios/", { signal })),
     ]);

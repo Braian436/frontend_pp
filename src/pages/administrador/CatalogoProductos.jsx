@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { crearCatalogoApi, editarCatalogoApi, eliminarCatalogoApi, listarCatalogoApi } from "../../api/productosApi.js";
-import ConfirmarEliminacionModal from "../../components/confirmarEliminacionModal/ConfirmarEliminacionModal.jsx";
+import { crearCatalogoApi, editarCatalogoApi, listarCatalogoApi } from "../../api/productosApi.js";
 import PageHeader from "../../components/pageLayout/PageHeader.jsx";
 import PageShell from "../../components/pageLayout/PageShell.jsx";
 import PageState from "../../components/pageLayout/PageState.jsx";
@@ -15,9 +14,13 @@ const CONFIGS = {
         titulo: "Marcas",
         boton: "+ Nueva Marca",
         pk: "id_marca",
-        campos: [{ name: "nombre", label: "Nombre", required: true, value: "" }],
-        payload: (b) => ({ nombre: b.nombre.trim() }),
-        tarjeta: (x) => ({ nombre: x.nombre, descripcion: `Marca #${x.id_marca}` }),
+        conEstado: true,
+        campos: [
+            { name: "nombre", label: "Nombre", required: true, value: "" },
+            { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
+        ],
+        payload: (b) => ({ nombre: b.nombre.trim(), estado: b.estado === "true" || b.estado === true }),
+        tarjeta: (x) => ({ nombre: x.nombre, descripcion: `Marca #${x.id_marca}`, estado: x.estado }),
     },
     categorias: {
         titulo: "Categorías",
@@ -36,13 +39,15 @@ const CONFIGS = {
         titulo: "Descuentos",
         boton: "+ Nuevo Descuento",
         pk: "id_descuento",
+        conEstado: true,
         campos: [
             { name: "nombre", label: "Nombre", required: true, value: "" },
             { name: "mayorista", label: "Tipo", options: [{ value: "false", label: "Minorista" }, { value: "true", label: "Mayorista" }], value: "false" },
             { name: "cantidad", label: "Cantidad", type: "number", min: 0, step: "0.01", required: true, value: "" },
+            { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
         ],
-        payload: (b) => ({ nombre: b.nombre.trim(), mayorista: b.mayorista === "true" || b.mayorista === true, cantidad: Number(b.cantidad) }),
-        tarjeta: (x) => ({ nombre: x.nombre, descripcion: x.mayorista ? "Mayorista" : "Minorista", precios: [["Cantidad", x.cantidad]] }),
+        payload: (b) => ({ nombre: b.nombre.trim(), mayorista: b.mayorista === "true" || b.mayorista === true, cantidad: Number(b.cantidad), estado: b.estado === "true" || b.estado === true }),
+        tarjeta: (x) => ({ nombre: x.nombre, descripcion: x.mayorista ? "Mayorista" : "Minorista", precios: [["Cantidad", x.cantidad]], estado: x.estado }),
     },
 };
 
@@ -54,13 +59,10 @@ export default function CatalogoProductos({ tipo }) {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-    const [itemAEliminar, setItemAEliminar] = useState(null);
-    const [eliminando, setEliminando] = useState(false);
-    const [errorEliminar, setErrorEliminar] = useState("");
 
     const cargar = useCallback(async (signal) => {
         try {
-            setItems(extraerFilas(await listarCatalogoApi(tipo, signal)));
+            setItems(extraerFilas(await listarCatalogoApi(tipo, signal, { include_inactive: 1 })));
             setError("");
         } catch (fallo) {
             if (fallo.name !== "AbortError") setError(fallo.message);
@@ -71,7 +73,7 @@ export default function CatalogoProductos({ tipo }) {
 
     useEffect(() => {
         const controller = new AbortController();
-        listarCatalogoApi(tipo, controller.signal).then((resp) => {
+        listarCatalogoApi(tipo, controller.signal, { include_inactive: 1 }).then((resp) => {
             setItems(extraerFilas(resp));
             setError("");
         }).catch((fallo) => {
@@ -95,26 +97,6 @@ export default function CatalogoProductos({ tipo }) {
             setError(fallo.message);
         } finally {
             setSaving(false);
-        }
-    };
-
-    const abrirEliminar = (item) => {
-        setErrorEliminar("");
-        setItemAEliminar(item);
-    };
-
-    const confirmarEliminar = async () => {
-        if (!itemAEliminar) return;
-        setEliminando(true);
-        setErrorEliminar("");
-        try {
-            await eliminarCatalogoApi(tipo, itemAEliminar[cfg.pk]);
-            setItemAEliminar(null);
-            await cargar();
-        } catch (fallo) {
-            setErrorEliminar(fallo.message);
-        } finally {
-            setEliminando(false);
         }
     };
 
@@ -153,7 +135,6 @@ export default function CatalogoProductos({ tipo }) {
                         <CardProducto
                             tarjeta={cfg.tarjeta(item)}
                             onEditar={() => { setActual(item); setError(""); setAbierto(true); }}
-                            onEliminar={tipo === "descuentos" ? () => abrirEliminar(item) : undefined}
                             onCambioEstado={cfg.conEstado ? (estado) => cambiarEstado(item, estado) : undefined}
                         />
                     </div>
@@ -171,17 +152,6 @@ export default function CatalogoProductos({ tipo }) {
                     cerrar={() => setAbierto(false)}
                     saving={saving}
                     error={error}
-                />
-            )}
-
-            {itemAEliminar && (
-                <ConfirmarEliminacionModal
-                    titulo={`Eliminar ${cfg.titulo.slice(0, -1).toLowerCase()}`}
-                    entidad={itemAEliminar.nombre}
-                    onCancelar={() => setItemAEliminar(null)}
-                    onConfirmar={confirmarEliminar}
-                    procesando={eliminando}
-                    error={errorEliminar}
                 />
             )}
         </PageShell>
