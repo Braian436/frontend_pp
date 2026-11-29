@@ -112,6 +112,10 @@
     align-items: center;
 }
 
+.footerSoloPrecio {
+    justify-content: center;
+}
+
 .precio {
     color: #D9C493;
     font-size: 19.2px;

@@ -34,6 +34,7 @@ export default function TurnosDisponibles() {
     const [buscandoCliente, setBuscandoCliente] = useState(false);
     const empleado = params.get("barbero");
     const barbero = params.get("nombre") || "Barbero";
+    const servicioParam = params.get("servicio") || "";
 
     const dias = useMemo(() => diasSinDomingo(inicio).map((fecha) => ({
         fecha,
@@ -152,6 +153,16 @@ export default function TurnosDisponibles() {
         [clave]: Math.max(0, Math.min(Math.max(0, total - HORAS_POR_PAGINA), (prev[clave] || 0) + cantidad)),
     }));
     const cerrar = () => { setFormAbierto(false); setConfirmado(false); setErrorReserva(""); setEsCliente(false); setClienteEncontrado(false); };
+    const abrirReserva = (dia, hora) => {
+        setSeleccion({ ...dia, hora });
+        setErrorReserva("");
+        setFormulario((prev) => {
+            if (prev.id_servicio) return prev;
+            const valido = servicios.some((s) => String(s.id_servicio ?? s.id) === String(servicioParam));
+            return valido ? { ...prev, id_servicio: String(servicioParam) } : prev;
+        });
+        setFormAbierto(true);
+    };
     const cambiarCampo = ({ target: { name, value } }) => {
         setFormulario((prev) => ({ ...prev, [name]: value }));
         if (name === "telefono" && esCliente) setClienteEncontrado(false);
@@ -245,7 +256,7 @@ export default function TurnosDisponibles() {
                                             ? null
                                             : visibles.length === 0
                                                 ? <p className={styles.sinHorarios}>Sin horarios disponibles</p>
-                                                : pagina.map((hora) => <button type="button" key={hora} className={`btn ${styles.botonHorario} ${seleccion?.clave === dia.clave && seleccion?.hora === hora ? styles.horarioSeleccionado : ""}`} onClick={() => { setSeleccion({ ...dia, hora }); setErrorReserva(""); setFormAbierto(true); }}>{hora}</button>)}
+                                                : pagina.map((hora) => <button type="button" key={hora} className={`btn ${styles.botonHorario} ${seleccion?.clave === dia.clave && seleccion?.hora === hora ? styles.horarioSeleccionado : ""}`} onClick={() => abrirReserva(dia, hora)}>{hora}</button>)}
                                     {visibles.length > HORAS_POR_PAGINA && <button className={`btn ${styles.botonNavegacion}`} onClick={() => moverHorarios(dia.clave, 1, visibles.length)} disabled={indice >= visibles.length - HORAS_POR_PAGINA} aria-label={`Horarios siguientes, ${dia.nombre}`}><FaChevronRight /></button>}
                                 </div></div>
                             </div>

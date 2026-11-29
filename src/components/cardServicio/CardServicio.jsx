@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import styles from "./CardServicio.module.css";
 
 export default function CardServicio({
@@ -67,18 +66,16 @@ export default function CardServicio({
                     </div>
                 )}
 
-                <div className={styles.footer}>
+                <div className={`${styles.footer} ${administracion ? "" : styles.footerSoloPrecio}`}>
                     <span className={styles.precio}>${precio}</span>
 
-                    {administracion ? (
+                    {administracion && (
                         <div className={styles.adminAcciones}>
                             <button type="button" className={styles.boton} onClick={onEditar}>Editar</button>
                             {onEliminar && (
                                 <button type="button" className={`${styles.boton} ${styles.botonEliminar}`} onClick={onEliminar}>Eliminar</button>
                             )}
                         </div>
-                    ) : (
-                        <Link to="/registrar-turno" className={styles.boton}>Registrar Turno</Link>
                     )}
                 </div>
             </div>

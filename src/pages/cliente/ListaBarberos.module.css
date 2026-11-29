@@ -43,3 +43,56 @@
     font-family: "Montserrat", sans-serif;
     font-size: 15px;
 }
+
+.filtrosServicios {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 32px;
+}
+
+.botonFiltro {
+    padding: 8px 18px;
+    color: #d9c493;
+    font-family: "Montserrat", sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background-color: transparent;
+    border: 1px solid #d9c493;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.botonFiltro:hover,
+.botonFiltro:focus-visible {
+    color: #1a1a1a;
+    background-color: #d9c493;
+}
+
+.botonFiltroActivo,
+.botonFiltroActivo:hover,
+.botonFiltroActivo:focus-visible {
+    color: #1a1a1a;
+    background-color: #d9c493;
+}
+
+.sinBarberos {
+    margin: 0;
+    color: #aaa49a;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    text-align: center;
+}
+
+@media (max-width: 576px) {
+    .filtrosServicios {
+        flex-direction: column;
+    }
+
+    .botonFiltro {
+        width: 100%;
+    }
+}
