@@ -1,7 +1,12 @@
 .seccion {
+    --fondo-barberos: none;
     width: 100%;
+    min-height: 100%;
     padding: 40px 80px;
-    background-color: #080808;
+    background:
+        linear-gradient(rgba(8, 8, 8, 0.86), rgba(8, 8, 8, 0.94)),
+        var(--fondo-barberos),
+        radial-gradient(ellipse at top, #514b3d 0%, #171615 58%, #080808 100%);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

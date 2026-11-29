@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import CardBarbero from "../../components/cardBarbero/CardBarbero";
 import { apiRequest } from "../../api/apiRequest.js";
+import fondo from "../../assets/imagen_fondo.png";
 import styles from "./ListaBarberos.module.css";
 
 const filas = (data) => (Array.isArray(data) ? data : data?.results ?? []);
@@ -46,7 +47,7 @@ export default function ListaBarberos() {
         ));
 
     return (
-        <section className={styles.seccion}>
+        <section className={styles.seccion} style={{ "--fondo-barberos": `url(${fondo})` }}>
             <div className={`container ${styles.contenedor}`}>
                 <header className={styles.encabezado}>
                     <p className={styles.etiqueta}>REGISTRAR TURNO</p>
