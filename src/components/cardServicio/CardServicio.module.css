@@ -16,7 +16,15 @@
     flex: 0 0 auto;
     width: 41.66%;
     min-height: 200px;
+    overflow: hidden;
     background: #0e0d0d;
+}
+
+.imagenFoto {
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    object-fit: cover;
 }
 
 .imagenTexto {

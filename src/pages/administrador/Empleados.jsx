@@ -8,7 +8,7 @@ import EmpleadoFiltros from "../../components/empleadoFiltro/EmpleadoFiltro";
 import EmpleadoModal from "../../components/empleadoModal/EmpleadoModal";
 import { apiRequest } from "../../api/apiRequest.js";
 import styles from "./Administrador.module.css";
-import { construirEmpleado, extraerFilas, normalizarEmpleado, useCrudApi } from "./adminCrud.js";
+import { construirEmpleado, construirFormData, extraerFilas, normalizarEmpleado, useCrudApi } from "./adminCrud.js";
 
 export default function Empleados() {
   const crud = useCrudApi("/empleados/", "empleados");
@@ -69,12 +69,15 @@ export default function Empleados() {
   };
 
   const guardarEmpleado = async (datos) => {
-    const { archivoFoto, ...body } = datos;
+    const { archivoFoto, fotoArchivo, fotoQuitar, ...body } = datos;
     void archivoFoto;
     const payload = construirEmpleado(body);
+    const datosEnvio = fotoArchivo || fotoQuitar
+      ? construirFormData(payload, { archivo: fotoArchivo, campo: "foto_empleado", quitar: fotoQuitar })
+      : payload;
     const ok = empleadoEditar
-      ? await crud.editar(empleadoEditar, payload)
-      : await crud.crear(payload);
+      ? await crud.editar(empleadoEditar, datosEnvio)
+      : await crud.crear(datosEnvio);
     if (ok) cerrarModal();
   };
 

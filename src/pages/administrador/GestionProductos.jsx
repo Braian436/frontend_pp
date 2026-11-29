@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { cargarDatosProductos, crearProductoApi, editarProductoApi } from "../../api/productosApi.js";
+import { urlArchivo } from "../../api/media.js";
 import PageHeader from "../../components/pageLayout/PageHeader.jsx";
 import PageShell from "../../components/pageLayout/PageShell.jsx";
 import PageState from "../../components/pageLayout/PageState.jsx";
@@ -7,7 +8,7 @@ import { IMAGENES } from "../../datos.js";
 import CardProducto from "../../components/cardProducto/CardProducto";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import styles from "./Administrador.module.css";
-import { construirProducto } from "./adminCrud";
+import { construirFormData, construirProducto } from "./adminCrud";
 
 export default function GestionProductos() {
     const [datos, setDatos] = useState({ productos: [], marcas: [], categorias: [], descuentos: [], precios: [] });
@@ -62,13 +63,17 @@ export default function GestionProductos() {
         { name: "id_categoria", label: "Categoría", required: true, options: datos.categorias.map((c) => opcionCatalogo(c, c.id_categoria, c.nombre, producto?.id_categoria)).filter(Boolean), value: "" },
         { name: "id_descuento", label: "Descuento", required: true, options: datos.descuentos.map((d) => opcionCatalogo(d, d.id_descuento, `${d.nombre} · ${d.mayorista ? "Mayorista" : "Minorista"} · ${d.cantidad ?? "Sin cantidad"}`, producto?.id_descuento)).filter(Boolean), value: "" },
     ];
-    const guardar = async (body) => {
+    const guardar = async (entrada) => {
+        const { fotoArchivo, fotoQuitar, ...body } = entrada;
         const payload = construirProducto(body);
+        const datosEnvio = fotoArchivo || fotoQuitar
+            ? construirFormData(payload, { archivo: fotoArchivo, campo: "foto", quitar: fotoQuitar })
+            : payload;
         setSaving(true);
         setError("");
         try {
-            if (producto) await editarProductoApi(producto.id_producto, payload);
-            else await crearProductoApi(payload);
+            if (producto) await editarProductoApi(producto.id_producto, datosEnvio);
+            else await crearProductoApi(datosEnvio);
             setAbierto(false);
             await cargar();
         } catch (fallo) {
@@ -122,7 +127,7 @@ export default function GestionProductos() {
 
             {!loading && !productos.length && <PageState tipo="empty" mensaje="No hay productos." />}
 
-            {abierto && <AdminCatalogModal titulo={producto ? "Editar producto" : "Nuevo producto"} item={producto} campos={campos} guardar={guardar} cerrar={() => setAbierto(false)} saving={saving} error={error} />}
+            {abierto && <AdminCatalogModal titulo={producto ? "Editar producto" : "Nuevo producto"} item={producto} campos={campos} guardar={guardar} cerrar={() => setAbierto(false)} saving={saving} error={error} conFoto fotoActual={urlArchivo(producto?.foto)} />}
         </PageShell>
     );
 }

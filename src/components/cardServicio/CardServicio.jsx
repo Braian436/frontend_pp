@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { urlArchivo } from "../../api/media.js";
 import styles from "./CardServicio.module.css";
 
 export default function CardServicio({
     nombre,
     descripcion,
     precio,
+    foto,
     barberos = [],
     barberosDisponibles = [],
     administracion,
@@ -24,7 +26,11 @@ export default function CardServicio({
     return (
         <div className={styles.card}>
             <div className={styles.imagen}>
-                <span className={styles.imagenTexto}>Imagen próximamente</span>
+                {foto ? (
+                    <img src={urlArchivo(foto)} alt={nombre || "Servicio"} className={styles.imagenFoto} />
+                ) : (
+                    <span className={styles.imagenTexto}>Imagen próximamente</span>
+                )}
             </div>
 
             <div className={styles.contenido}>

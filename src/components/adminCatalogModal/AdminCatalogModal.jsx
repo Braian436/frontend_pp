@@ -1,13 +1,33 @@
 import { useState } from "react";
+import ImagePicker from "../imagePicker/ImagePicker";
 import styles from "./AdminCatalogModal.module.css";
 
-export default function AdminCatalogModal({ titulo, item, campos, guardar, cerrar, saving, error: apiError }) {
+export default function AdminCatalogModal({
+    titulo,
+    item,
+    campos,
+    guardar,
+    cerrar,
+    saving,
+    error: apiError,
+    conFoto = false,
+    fotoActual = "",
+}) {
     const [form, setForm] = useState(() => Object.fromEntries(campos.map(({ name, value, options, multiple }) => {
         const inicial = item?.[name] ?? item?.[value] ?? value;
         if (multiple) return [name, Array.isArray(inicial) ? inicial.map(String) : []];
         return [name, options ? String(inicial) : inicial];
     })));
     const [error, setError] = useState("");
+    const [fotoUrl, setFotoUrl] = useState(fotoActual || "");
+    const [fotoArchivo, setFotoArchivo] = useState(null);
+    const [fotoQuitar, setFotoQuitar] = useState(false);
+
+    const cambiarFoto = ({ file, url }) => {
+        setFotoArchivo(file);
+        setFotoUrl(file ? url : "");
+        setFotoQuitar(!file && Boolean(fotoActual));
+    };
 
     const toggleMulti = (name, val) => setForm((prev) => {
         const actuales = prev[name] ?? [];
@@ -27,7 +47,7 @@ export default function AdminCatalogModal({ titulo, item, campos, guardar, cerra
             }
         }
         setError("");
-        guardar(form);
+        guardar({ ...form, fotoArchivo, fotoQuitar });
     };
 
     return (
@@ -40,6 +60,16 @@ export default function AdminCatalogModal({ titulo, item, campos, guardar, cerra
                             <button type="button" className="btn-close btn-close-white" onClick={cerrar} aria-label="Cerrar" />
                         </div>
                         <div className={`modal-body scrollbar-app ${styles.cuerpo}`}>
+                            {conFoto && (
+                                <div className="mb-3">
+                                    <ImagePicker
+                                        id="catalogo-foto"
+                                        label="Foto"
+                                        value={fotoUrl}
+                                        onChange={cambiarFoto}
+                                    />
+                                </div>
+                            )}
                             {campos.map((campo) => (
                                 <div className="mb-3" key={campo.name}>
                                     <label className="form-label" htmlFor={`catalogo-${campo.name}`}>{campo.label}</label>

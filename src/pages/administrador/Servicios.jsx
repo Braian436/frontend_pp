@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { asignarBarberoServicioApi, cargarDatosServicios, crearServicioApi, editarServicioApi, quitarBarberoServicioApi } from "../../api/serviciosApi.js";
+import { urlArchivo } from "../../api/media.js";
 import PageHeader from "../../components/pageLayout/PageHeader.jsx";
 import PageShell from "../../components/pageLayout/PageShell.jsx";
 import PageState from "../../components/pageLayout/PageState.jsx";
@@ -9,7 +10,7 @@ import CardServicio from "../../components/cardServicio/CardServicio";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import fondo from "../../assets/fondoservicio1.jpg";
 import styles from "./Administrador.module.css";
-import { construirServicio, extraerFilas } from "./adminCrud";
+import { construirFormData, construirServicio, extraerFilas } from "./adminCrud";
 
 export default function Servicios({ administracion = false }) {
     const [datos, setDatos] = useState({ servicios: [], barberos: [], asignaciones: [] });
@@ -87,14 +88,18 @@ export default function Servicios({ administracion = false }) {
         },
     ];
 
-    const guardar = async (body) => {
+    const guardar = async (entrada) => {
+        const { fotoArchivo, fotoQuitar, ...body } = entrada;
         setSaving(true);
         setError("");
         try {
             const payload = construirServicio(body);
+            const datosEnvio = fotoArchivo || fotoQuitar
+                ? construirFormData(payload, { archivo: fotoArchivo, campo: "foto", quitar: fotoQuitar })
+                : payload;
             const guardado = servicio
-                ? await editarServicioApi(servicio.id_servicio, payload)
-                : await crearServicioApi(payload);
+                ? await editarServicioApi(servicio.id_servicio, datosEnvio)
+                : await crearServicioApi(datosEnvio);
             const idServicio = servicio?.id_servicio ?? guardado?.id_servicio;
             const seleccionados = new Set((body.barberosIds ?? []).map(String));
             const actuales = datos.asignaciones.filter((a) => String(a.id_servicio) === String(idServicio));
@@ -155,6 +160,7 @@ export default function Servicios({ administracion = false }) {
                     nombre={item.nombre}
                     descripcion={item.descripcion}
                     precio={item.precio}
+                    foto={urlArchivo(item.foto)}
                     barberos={item.barberos}
                 />
             ))}
@@ -215,6 +221,8 @@ export default function Servicios({ administracion = false }) {
                     cerrar={() => setAbierto(false)}
                     saving={saving}
                     error={error}
+                    conFoto
+                    fotoActual={urlArchivo(servicio?.foto)}
                 />
             )}
         </PageShell>

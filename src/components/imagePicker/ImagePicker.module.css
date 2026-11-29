@@ -62,6 +62,9 @@
 }
 
 .boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 8px 13.6px;
     border: 1px solid #d9c493;
     border-radius: 10px;

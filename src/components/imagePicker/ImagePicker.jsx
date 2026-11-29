@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LuImagePlus, LuX } from "react-icons/lu";
+import { LuCamera, LuImagePlus, LuX } from "react-icons/lu";
 
 import styles from "./ImagePicker.module.css";
 
@@ -14,7 +14,7 @@ import styles from "./ImagePicker.module.css";
  *   />
  *
  * Devuelve `{ file, url }`, donde `url` es un Object URL listo para previsualizar.
- * Si tu backend espera una URL/base64, convertí el archivo en el `onChange`.
+ * Si tu backend espera un archivo, usá `file` para armar el FormData.
  */
 export default function ImagePicker({
     id = "image-picker",
@@ -22,12 +22,14 @@ export default function ImagePicker({
     value = "",
     onChange,
     accept = "image/*",
-    help = "PNG, JPG o WebP.",
+    help = "PNG, JPG o WebP. Máximo 5 MB.",
     maxSizeMB = 5,
     disabled = false,
+    permitirCamara = true,
     className = "",
 }) {
     const inputRef = useRef(null);
+    const camaraRef = useRef(null);
     const objectUrlRef = useRef(null);
     const [preview, setPreview] = useState("");
     const [error, setError] = useState("");
@@ -102,6 +104,17 @@ export default function ImagePicker({
                         {mostrado ? "Cambiar imagen" : "Elegir imagen"}
                     </button>
 
+                    {permitirCamara && (
+                        <button
+                            type="button"
+                            className={styles.boton}
+                            onClick={() => camaraRef.current?.click()}
+                            disabled={disabled}
+                        >
+                            <LuCamera aria-hidden="true" /> Tomar foto
+                        </button>
+                    )}
+
                     {mostrado && (
                         <button
                             type="button"
@@ -125,6 +138,21 @@ export default function ImagePicker({
                 onChange={elegir}
                 disabled={disabled}
             />
+
+            {permitirCamara && (
+                <input
+                    ref={camaraRef}
+                    id={`${id}-camara`}
+                    type="file"
+                    accept={accept}
+                    capture="environment"
+                    className={styles.input}
+                    onChange={elegir}
+                    disabled={disabled}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                />
+            )}
 
             {error ? (
                 <small className={styles.error} role="alert">

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { urlArchivo } from "../../api/media.js";
 import styles from "./CardBarbero.module.css";
 
 function inicialesDe(nombre) {
@@ -12,11 +13,16 @@ function inicialesDe(nombre) {
     return iniciales || "?";
 }
 
-export default function CardBarbero( {id, nombre, servicioId} ) {
+export default function CardBarbero( {id, nombre, foto, servicioId} ) {
     const servicio = servicioId ? `&servicio=${encodeURIComponent(servicioId)}` : "";
+    const imagen = urlArchivo(foto);
     return (
         <article className={`card d-flex flex-column flex-sm-row align-items-center gap-3 p-3 w-100 ${styles.card}`}>
-            <span className={styles.iniciales} aria-hidden="true">{inicialesDe(nombre)}</span>
+            {imagen ? (
+                <img src={imagen} alt={nombre} className={styles.foto} />
+            ) : (
+                <span className={styles.iniciales} aria-hidden="true">{inicialesDe(nombre)}</span>
+            )}
 
             <div className={`flex-grow-1 text-center text-sm-start ${styles.informacion}`}>
                 <h3 className={styles.nombre}>{nombre}</h3>

@@ -29,6 +29,15 @@
     letter-spacing: 1px;
 }
 
+.foto {
+    width: 65px;
+    height: 65px;
+    flex: 0 0 65px;
+    object-fit: cover;
+    border: 1px solid #b7a47c;
+    border-radius: 50%;
+}
+
 .informacion {
     min-width: 0;
 }

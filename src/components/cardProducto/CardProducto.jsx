@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { urlArchivo } from "../../api/media.js";
 import styles from "./CardProducto.module.css";
 
 export default function CardProducto({
@@ -11,7 +12,7 @@ export default function CardProducto({
 }) {
     const [barberoId, setBarberoId] = useState("");
     const item = tarjeta ?? producto ?? servicio ?? {};
-    const { nombre, descripcion, estado } = item;
+    const { nombre, descripcion, estado, foto } = item;
 
     const detalles = tarjeta
         ? (tarjeta.detalles ?? [])
@@ -50,7 +51,11 @@ export default function CardProducto({
     return (
         <div className={styles.card}>
             <div className={styles.foto}>
-                <span className={styles.fotoTexto}>Foto</span>
+                {foto ? (
+                    <img src={urlArchivo(foto)} alt={nombre || "Foto"} className={styles.fotoImagen} />
+                ) : (
+                    <span className={styles.fotoTexto}>Foto</span>
+                )}
             </div>
 
             <div className={styles.cuerpo}>

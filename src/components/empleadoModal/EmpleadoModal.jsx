@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import ImagePicker from "../imagePicker/ImagePicker";
 import { validarCuentaEmpleado } from "../../pages/administrador/adminCrudHelpers.js";
 import styles from "./EmpleadoModal.module.css";
 
@@ -23,6 +24,15 @@ export default function EmpleadoModal({
     });
 
     const [errorFormulario, setErrorFormulario] = useState("");
+    const [fotoActual, setFotoActual] = useState(empleado?.foto || "");
+    const [fotoArchivo, setFotoArchivo] = useState(null);
+    const [fotoQuitar, setFotoQuitar] = useState(false);
+
+    const cambiarFoto = ({ file, url }) => {
+        setFotoArchivo(file);
+        setFotoActual(file ? url : "");
+        setFotoQuitar(!file && Boolean(empleado?.foto));
+    };
 
     const cambiar = (e) => {
         const { name, value } = e.target;
@@ -50,6 +60,8 @@ export default function EmpleadoModal({
         guardar({
         ...form,
         comision: Number(form.comision),
+        fotoArchivo,
+        fotoQuitar,
         });
     };
 
@@ -101,6 +113,15 @@ export default function EmpleadoModal({
                 <div className={`modal-body p-4 scrollbar-app ${styles.cuerpo}`}>
 
                     <div className="row g-3">
+
+                    <div className="col-12">
+                        <ImagePicker
+                            id="fotoEmpleado"
+                            label="Foto del empleado"
+                            value={fotoActual}
+                            onChange={cambiarFoto}
+                        />
+                    </div>
 
                     {/* NOMBRE */}
                     <div className="col-12 col-md-6">

@@ -1,3 +1,5 @@
+import { urlArchivo } from "../../api/media.js";
+
 export const extraerFilas = (data, clave) => {
     if (Array.isArray(data)) return data;
     for (const key of [clave, "results", "data", "items"]) {
@@ -79,6 +81,23 @@ export const construirServicio = (datos) => ({
     estado: datos.estado === "true" || datos.estado === true,
 });
 
+/**
+ * Arma un FormData con los campos del payload y, si corresponde, el archivo
+ * de imagen. `quitar` envía el campo vacío para eliminar la foto existente.
+ */
+export const construirFormData = (payload, { archivo, campo, quitar } = {}) => {
+    const formData = new FormData();
+    Object.entries(payload).forEach(([clave, valor]) => {
+        if (valor === undefined) return;
+        formData.append(clave, valor === null ? "" : valor);
+    });
+    if (campo) {
+        if (quitar) formData.append(campo, "");
+        else if (archivo) formData.append(campo, archivo);
+    }
+    return formData;
+};
+
 export const normalizarActivo = (valor) =>
     valor === true || valor === "true" || valor === 1 || valor === "1";
 
@@ -108,7 +127,7 @@ export const normalizarEmpleado = (empleado) => {
         estado: String(estado).toLowerCase(),
         comision: Number(empleado?.porcentaje_comision ?? empleado?.comision ?? empleado?.commission ?? 15),
         fechaAlta: textoObjeto(empleado?.fechaAlta ?? empleado?.fecha_alta ?? empleado?.date_joined) || "Automática al crear",
-        foto: textoObjeto(empleado?.foto_empleado ?? empleado?.foto ?? empleado?.photo ?? empleado?.imagen),
+        foto: urlArchivo(textoObjeto(empleado?.foto_empleado ?? empleado?.foto ?? empleado?.photo ?? empleado?.imagen)),
         usuario: usuarioCuenta,
         grupoUsuario,
         tieneCuenta: Boolean(cuenta),

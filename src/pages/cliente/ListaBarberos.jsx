@@ -105,6 +105,7 @@ export default function ListaBarberos() {
                                             .filter(Boolean)
                                             .join(" ")
                                     }
+                                    foto={barbero.foto_empleado || barbero.foto}
                                     servicioId={servicioSeleccionado === "todos" ? undefined : servicioSeleccionado}
                                 />
                             </div>
