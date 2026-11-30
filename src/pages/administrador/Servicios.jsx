@@ -160,7 +160,7 @@ export default function Servicios({ administracion = false }) {
                     nombre={item.nombre}
                     descripcion={item.descripcion}
                     precio={item.precio}
-                    foto={urlArchivo(item.foto)}
+                    foto={item.foto}
                     barberos={item.barberos}
                 />
             ))}
