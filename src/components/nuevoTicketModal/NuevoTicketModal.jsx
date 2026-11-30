@@ -7,6 +7,8 @@ import styles from "./NuevoTicketModal.module.css";
 
 const idDe = (fila) => String(fila?.id_servicio ?? fila?.id_producto ?? fila?.id ?? "");
 
+const soloDigitos = (valor) => String(valor ?? "").replace(/\D/g, "");
+
 const descuentoDe = (producto, cantidad) => {
     const valor = Number(producto?.descuento_cantidad ?? 0);
     if (!valor) return 0;
@@ -97,7 +99,11 @@ export default function NuevoTicketModal({
         const texto = busqueda.trim().toLowerCase();
         if (!texto) return true;
         const completo = `${c.nombre ?? ""} ${c.apellido ?? ""}`.toLowerCase();
-        return completo.includes(texto) || String(c.telefono ?? "").includes(texto);
+        const telefono = String(c.telefono ?? "");
+        const digitosBuscados = soloDigitos(busqueda);
+        const coincideTelefono = digitosBuscados.length > 0 &&
+            soloDigitos(telefono).includes(digitosBuscados);
+        return completo.includes(texto) || telefono.toLowerCase().includes(texto) || coincideTelefono;
     });
 
     const serviciosDelBarbero = barbero
@@ -256,7 +262,11 @@ export default function NuevoTicketModal({
                                         setErrorLocal("");
                                     }}
                                 >
-                                    <option value="">Seleccioná un cliente</option>
+                                    <option value="">
+                                        {clientesFiltrados.length
+                                            ? "Seleccioná un cliente"
+                                            : "No se encontraron clientes"}
+                                    </option>
                                     {clientesFiltrados.map((c) => (
                                         <option
                                             key={c.id_cliente ?? c.id}
