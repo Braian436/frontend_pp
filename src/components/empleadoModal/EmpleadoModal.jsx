@@ -1,7 +1,15 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ImagePicker from "../imagePicker/ImagePicker";
-import { validarCuentaEmpleado } from "../../pages/administrador/adminCrudHelpers.js";
+import { apiRequest } from "../../api/apiRequest.js";
+import {
+    esDniValido,
+    esNombreValido,
+    esTelefonoValido,
+    limpiarDniEmpleado,
+    limpiarNombreEmpleado,
+    validarCuentaEmpleado,
+} from "../../pages/administrador/adminCrudHelpers.js";
 import styles from "./EmpleadoModal.module.css";
 
 export default function EmpleadoModal({
@@ -26,6 +34,11 @@ export default function EmpleadoModal({
     });
 
     const [errorFormulario, setErrorFormulario] = useState("");
+    const [estadoDni, setEstadoDni] = useState(
+        /^\d{7,8}$/.test(String(empleado?.dni ?? "")) ? "verificando" : "inicial",
+    );
+    const [camposTocados, setCamposTocados] = useState({});
+    const [intentoGuardar, setIntentoGuardar] = useState(false);
     const [fotoActual, setFotoActual] = useState(empleado?.foto || "");
     const [fotoArchivo, setFotoArchivo] = useState(null);
     const [fotoQuitar, setFotoQuitar] = useState(false);
@@ -36,18 +49,81 @@ export default function EmpleadoModal({
         setFotoQuitar(!file && Boolean(empleado?.foto));
     };
 
+    const marcarTocado = (name) =>
+        setCamposTocados((anterior) => ({ ...anterior, [name]: true }));
+
     const cambiar = (e) => {
         const { name } = e.target;
-        const value = name === "telefono"
-            ? e.target.value.replace(/\D/g, "").slice(0, 16)
-            : e.target.value;
+        let value = e.target.value;
+        if (name === "nombre" || name === "apellido") {
+            value = limpiarNombreEmpleado(value);
+        } else if (name === "dni") {
+            value = limpiarDniEmpleado(value);
+            setEstadoDni(/^\d{7,8}$/.test(value) ? "verificando" : "inicial");
+        } else if (name === "telefono") {
+            value = value.replace(/\D/g, "").slice(0, 16);
+        }
         setErrorFormulario("");
+        marcarTocado(name);
 
         setForm((anterior) => ({
         ...anterior,
         [name]: value,
         }));
     };
+
+    useEffect(() => {
+        const dni = form.dni.trim();
+        if (!/^\d{7,8}$/.test(dni)) return undefined;
+
+        const controlador = new AbortController();
+        const temporizador = setTimeout(async () => {
+            try {
+                const parametros = new URLSearchParams({ dni });
+                if (empleado?.id) {
+                    parametros.set("id_empleado", String(empleado.id));
+                }
+                const respuesta = await apiRequest(
+                    `/empleados/verificar-dni/?${parametros.toString()}`,
+                    { signal: controlador.signal },
+                );
+                if (!controlador.signal.aborted) {
+                    setEstadoDni(respuesta?.disponible ? "disponible" : "duplicado");
+                }
+            } catch (fallo) {
+                if (fallo.name !== "AbortError" && !controlador.signal.aborted) {
+                    setEstadoDni("inicial");
+                }
+            }
+        }, 350);
+
+        return () => {
+            clearTimeout(temporizador);
+            controlador.abort();
+        };
+    }, [form.dni, empleado?.id]);
+
+    const nombreValido = esNombreValido(form.nombre);
+    const apellidoValido = esNombreValido(form.apellido);
+    const dniFormatoValido = esDniValido(form.dni);
+    const telefonoValido = form.telefono ? esTelefonoValido(form.telefono) : null;
+
+    const claseCampo = (valido, name, requerido = true) => {
+        if (valido === null) return "";
+        if (valido) return styles.inputOk;
+        if (requerido && !form[name] && !camposTocados[name] && !intentoGuardar) return "";
+        return styles.inputError;
+    };
+
+    const claseNombre = claseCampo(nombreValido, "nombre");
+    const claseApellido = claseCampo(apellidoValido, "apellido");
+    const claseTelefono = claseCampo(telefonoValido, "telefono", false);
+    const claseDni = estadoDni === "disponible"
+        ? styles.inputOk
+        : estadoDni === "duplicado" ||
+            ((camposTocados.dni || intentoGuardar) && !dniFormatoValido)
+            ? styles.inputError
+            : "";
 
     const requisitosContrasena = [
         { texto: "Mínimo 8 caracteres", cumple: form.contrasena.length >= 8 },
@@ -63,8 +139,26 @@ export default function EmpleadoModal({
 
     const enviar = (e) => {
         e.preventDefault();
-        if (!empleado && !form.nombre.trim()) {
-            setErrorFormulario("Completá el nombre del empleado.");
+        setIntentoGuardar(true);
+
+        if (!nombreValido) {
+            setErrorFormulario("Completá el nombre del empleado sin números.");
+            return;
+        }
+        if (!apellidoValido) {
+            setErrorFormulario("Completá el apellido del empleado sin números.");
+            return;
+        }
+        if (!dniFormatoValido) {
+            setErrorFormulario("Ingresá 7 u 8 números sin puntos en el DNI.");
+            return;
+        }
+        if (telefonoValido === false) {
+            setErrorFormulario("El teléfono debe tener entre 7 y 16 dígitos.");
+            return;
+        }
+        if (estadoDni === "duplicado") {
+            setErrorFormulario("Ya existe un empleado con ese DNI.");
             return;
         }
 
@@ -164,12 +258,23 @@ export default function EmpleadoModal({
                         id="nombreEmpleado"
                         type="text"
                         name="nombre"
-                        className={`form-control ${styles.input}`}
+                        className={`form-control ${styles.input} ${claseNombre}`}
                         placeholder="Ej. Enzo"
+                        maxLength={99}
+                        aria-invalid={claseNombre === styles.inputError}
                         value={form.nombre}
                         onChange={cambiar}
+                        onBlur={() => marcarTocado("nombre")}
                         required
                         />
+                        <small className="text-secondary">
+                        Solo letras, hasta 99 caracteres.
+                        </small>
+                        {claseNombre === styles.inputError && (
+                        <small className={styles.campoError}>
+                            Completá el nombre del empleado.
+                        </small>
+                        )}
                     </div>
 
                     <div className="col-12 col-md-6">
@@ -184,12 +289,23 @@ export default function EmpleadoModal({
                         id="apellidoEmpleado"
                         type="text"
                         name="apellido"
-                        className={`form-control ${styles.input}`}
+                        className={`form-control ${styles.input} ${claseApellido}`}
                         placeholder="Ej. Figueroa"
+                        maxLength={99}
+                        aria-invalid={claseApellido === styles.inputError}
                         value={form.apellido}
                         onChange={cambiar}
+                        onBlur={() => marcarTocado("apellido")}
                         required
                         />
+                        <small className="text-secondary">
+                        Solo letras, hasta 99 caracteres.
+                        </small>
+                        {claseApellido === styles.inputError && (
+                        <small className={styles.campoError}>
+                            Completá el apellido del empleado.
+                        </small>
+                        )}
                     </div>
 
                     {/* DNI */}
@@ -205,19 +321,42 @@ export default function EmpleadoModal({
                         id="dniEmpleado"
                         type="text"
                         name="dni"
-                        className={`form-control ${styles.input}`}
+                        className={`form-control ${styles.input} ${claseDni}`}
                         placeholder="Ej. 30123456"
                         inputMode="numeric"
+                        maxLength={8}
                         pattern="[0-9]{7,8}"
                         title="Ingresá 7 u 8 números sin puntos"
+                        aria-invalid={claseDni === styles.inputError}
                         value={form.dni}
                         onChange={cambiar}
+                        onBlur={() => marcarTocado("dni")}
                         required
                         />
 
                         <small className="text-secondary">
                             7 u 8 números, sin puntos.
                         </small>
+                        {(camposTocados.dni || intentoGuardar) && !dniFormatoValido && (
+                        <small className={styles.campoError}>
+                            Ingresá 7 u 8 números, sin puntos.
+                        </small>
+                        )}
+                        {estadoDni === "verificando" && (
+                        <small className="text-secondary d-block">
+                            Verificando DNI...
+                        </small>
+                        )}
+                        {estadoDni === "disponible" && (
+                        <small className={styles.dniDisponible}>
+                            DNI disponible.
+                        </small>
+                        )}
+                        {estadoDni === "duplicado" && (
+                        <small className={styles.confirmacionError}>
+                            Ya existe un empleado con ese DNI.
+                        </small>
+                        )}
                     </div>
 
                     <div className="col-12 col-md-6">
@@ -228,16 +367,23 @@ export default function EmpleadoModal({
                             id="telefonoEmpleado"
                             type="tel"
                             name="telefono"
-                            className={`form-control ${styles.input}`}
+                            className={`form-control ${styles.input} ${claseTelefono}`}
                             placeholder="Ej. 3871234567"
                             inputMode="numeric"
                             maxLength={16}
+                            aria-invalid={claseTelefono === styles.inputError}
                             value={form.telefono}
                             onChange={cambiar}
+                            onBlur={() => marcarTocado("telefono")}
                         />
                         <small className="text-secondary">
-                            Solo números, hasta 16 dígitos.
+                            Solo números, entre 7 y 16 dígitos.
                         </small>
+                        {claseTelefono === styles.inputError && (
+                        <small className={styles.campoError}>
+                            Ingresá entre 7 y 16 dígitos.
+                        </small>
+                        )}
                     </div>
 
                     <div className="col-12 col-md-6">

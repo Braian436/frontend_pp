@@ -28,6 +28,34 @@ export const validarCatalogo = (item) => {
         : "Completá el nombre y un precio válido.";
 };
 
+export const LIMITE_NOMBRE_EMPLEADO = 99;
+export const LIMITE_DNI_EMPLEADO = 8;
+
+/** Quita números y recorta el texto para nombre y apellido del empleado. */
+export const limpiarNombreEmpleado = (valor) =>
+    String(valor ?? "")
+        .replace(/\d/g, "")
+        .slice(0, LIMITE_NOMBRE_EMPLEADO);
+
+/** Deja solo números y recorta el DNI a 8 caracteres. */
+export const limpiarDniEmpleado = (valor) =>
+    String(valor ?? "")
+        .replace(/\D/g, "")
+        .slice(0, LIMITE_DNI_EMPLEADO);
+
+export const esNombreValido = (valor) => {
+    const texto = String(valor ?? "").trim();
+    return texto.length > 0 && texto.length <= LIMITE_NOMBRE_EMPLEADO && !/\d/.test(texto);
+};
+
+export const esDniValido = (valor) => /^\d{7,8}$/.test(String(valor ?? "").trim());
+
+/** El teléfono es opcional: vacío es neutro, si se completa debe tener 7 a 16 dígitos. */
+export const esTelefonoValido = (valor) => {
+    const texto = String(valor ?? "").trim();
+    return texto === "" || (/^\d+$/.test(texto) && texto.length >= 7 && texto.length <= 16);
+};
+
 export const validarCuentaEmpleado = (datos, tieneCuenta = false) => {
     const usuario = datos.usuario?.trim() ?? "";
     const contrasena = datos.contrasena ?? "";
