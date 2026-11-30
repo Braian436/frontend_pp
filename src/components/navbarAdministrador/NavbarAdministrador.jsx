@@ -4,6 +4,7 @@ import { LuBell, LuCircleAlert, LuDollarSign, LuHouse, LuLogOut, LuPackage, LuSc
 import styles from "./NavbarAdministrador.module.css";
 import Logo from "../../assets/LOGO-BARBER.png";
 import { cargarProductosApi } from "../../api/productosApi.js";
+import RelojHeader from "../relojHeader/RelojHeader.jsx";
 import { obtenerAvisosStock } from "./stockNotifications.js";
 import { useAuth } from "../../auth/useAuth.js";
 
@@ -23,6 +24,7 @@ const menuAdministrador = [
     { type: "link", label: "Compras", to: "/admin/compras", icon: "ticket" },
     { type: "link", label: "Servicios", to: "/admin/servicios", icon: "scissors" },
     { type: "link", label: "Clientes", to: "/admin/clientes", icon: "userSearch" },
+    { type: "link", label: "Clientela", to: "/admin/clientela", icon: "users" },
 ];
 
 const menuCajero = [
@@ -30,12 +32,15 @@ const menuCajero = [
     { type: "link", label: "Caja", to: "/cajero/caja", icon: "wallet" },
     { type: "link", label: "Tickets", to: "/cajero/tickets", icon: "ticket" },
     { type: "link", label: "Servicios", to: "/cajero/servicios", icon: "scissors" },
+    { type: "link", label: "Productos", to: "/cajero/productos", icon: "package" },
     { type: "link", label: "Asistencias", to: "/cajero/asistencias", icon: "users" },
 ];
 
 const menuBarbero = [
     { type: "link", label: "Inicio", to: "/home-barbero", icon: "home", end: true },
     { type: "link", label: "Agenda", to: "/home-barbero/agenda", icon: "wallet" },
+    { type: "link", label: "Servicios", to: "/home-barbero/servicios", icon: "scissors" },
+    { type: "link", label: "Clientela", to: "/home-barbero/clientela", icon: "users" },
 ];
 
 const iconos = {
@@ -70,8 +75,6 @@ export default function NavbarAdministrador() {
     const ariaLogo = esCajero ? "Inicio de caja" : esBarbero ? "Inicio de barbero" : "Inicio de administración";
 
     useEffect(() => {
-        if (esCajero || esBarbero) return undefined;
-
         const controller = new AbortController();
         const actualizarAvisos = () => {
             cargarProductosApi(controller.signal)
@@ -167,7 +170,7 @@ export default function NavbarAdministrador() {
                     )}
                 </p>
                 <div className="ms-auto d-flex align-items-center gap-2">
-                {!esCajero && !esBarbero && (
+                    <RelojHeader />
                     <div className="position-relative">
                         <button
                             type="button"
@@ -200,7 +203,6 @@ export default function NavbarAdministrador() {
                             </div>
                         )}
                     </div>
-                )}
                 </div>
             </header>
         </>

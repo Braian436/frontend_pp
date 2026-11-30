@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { apiRequest } from "../../api/apiRequest.js";
+import { urlArchivo } from "../../api/media.js";
 import { useAuth } from "../../auth/useAuth.js";
 import CardTurno from "../cardCardTurnoAgenda/CardTurno";
-import FormularioTurno from "../cardFormularioTurno/FormularioTurno";
+import ReservaTurnoModal from "../reservaTurnoModal/ReservaTurnoModal.jsx";
 import {
   claveFecha,
   listarTurnosBarbero,
@@ -28,8 +29,8 @@ export default function ListaTurno() {
   const [fecha, setFecha] = useState(() => new Date());
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [cargando, setCargando] = useState(true);
-  const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [foto, setFoto] = useState({ id: null, url: "" });
 
   const fechaClave = claveFecha(fecha);
 
@@ -37,6 +38,21 @@ export default function ListaTurno() {
     (signal) => listarTurnosBarbero({ empleado, fecha: fechaClave, signal }),
     [empleado, fechaClave]
   );
+
+  useEffect(() => {
+    if (!empleado) return undefined;
+
+    const controller = new AbortController();
+    apiRequest("/barberos/", { signal: controller.signal })
+      .then((datos) => {
+        const filas = Array.isArray(datos) ? datos : datos?.results ?? [];
+        const propio = filas.find((b) => String(b.id_empleado) === String(empleado));
+        setFoto({ id: empleado, url: propio?.foto_empleado ?? "" });
+      })
+      .catch(() => setFoto({ id: empleado, url: "" }));
+
+    return () => controller.abort();
+  }, [empleado]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -88,10 +104,13 @@ export default function ListaTurno() {
     setFecha(nueva);
   };
 
-  const iniciarTurno = async (id) => {
+  const iniciarTurno = async (turno) => {
     setError("");
+    const ruta = turno.origen === "express"
+      ? `/turnos-express/${turno.id}/iniciar/`
+      : `/turnos/${turno.id}/iniciar/`;
     try {
-      await apiRequest(`/turnos/${id}/iniciar/`, { method: "POST" });
+      await apiRequest(ruta, { method: "POST" });
       await recargar();
     } catch (fallo) {
       setError(fallo.message);
@@ -105,32 +124,6 @@ export default function ListaTurno() {
       await recargar();
     } catch (fallo) {
       setError(fallo.message);
-    }
-  };
-
-  // Crea el turno en el backend y recarga el día
-  const reservarTurno = async (datos) => {
-    if (!empleado) return;
-    setGuardando(true);
-    setError("");
-    try {
-      await apiRequest("/turnos/reservas/", {
-        method: "POST",
-        body: {
-          empleado,
-          fecha: fechaClave,
-          hora: datos.hora,
-          nombre: datos.nombre,
-          apellido: datos.apellido,
-          telefono: datos.telefono,
-        },
-      });
-      setMostrarFormulario(false);
-      await recargar();
-    } catch (fallo) {
-      setError(fallo.message);
-    } finally {
-      setGuardando(false);
     }
   };
 
@@ -167,7 +160,11 @@ export default function ListaTurno() {
       {/* Encabezado del profesional */}
       <div className={styles.encabezado}>
         <div className={styles.perfil}>
-          <div className={styles.avatar}>{inicial}</div>
+          <div className={styles.avatar}>
+            {String(foto.id) === String(empleado) && foto.url
+              ? <img src={urlArchivo(foto.url)} alt={nombreProfesional} />
+              : inicial}
+          </div>
           <div className="d-flex flex-column">
             <strong className={styles.nombre}>{nombreProfesional}</strong>
             <span className={styles.rol}>{etiquetaRol}</span>
@@ -223,20 +220,24 @@ export default function ListaTurno() {
               cliente={turno.cliente}
               servicio={turno.servicio}
               estado={turno.estado}
-              onIniciar={() => iniciarTurno(turno.id)}
-              onFinalizar={() => finalizarTurno(turno.id)}
+              onIniciar={() => iniciarTurno(turno)}
+              onFinalizar={turno.origen === "express" ? undefined : () => finalizarTurno(turno.id)}
             />
           ))
         )}
       </div>
 
       {/* Formulario para reservar (solo se ve si está abierto) */}
-      {mostrarFormulario && (
-        <FormularioTurno
+      {mostrarFormulario && empleado && (
+        <ReservaTurnoModal
+          empleado={empleado}
+          fecha={fechaClave}
           fechaTexto={fechaTexto}
-          guardando={guardando}
-          onGuardar={reservarTurno}
           onCerrar={() => setMostrarFormulario(false)}
+          onReservado={() => {
+            setMostrarFormulario(false);
+            void recargar();
+          }}
         />
       )}
     </section>

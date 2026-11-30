@@ -2,11 +2,19 @@ import { useState } from "react";
 import { urlArchivo } from "../../api/media.js";
 import styles from "./CardServicio.module.css";
 
+const monto = (valor) => new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+    maximumFractionDigits: 0,
+}).format(Number(valor) || 0);
+
 export default function CardServicio({
     nombre,
     descripcion,
     precio,
     foto,
+    comision = null,
+    className = "",
     barberos = [],
     barberosDisponibles = [],
     administracion,
@@ -15,6 +23,8 @@ export default function CardServicio({
     onAgregarBarbero,
 }) {
     const [barberoId, setBarberoId] = useState("");
+    const porcentaje = Number(comision) || 0;
+    const recibe = comision == null ? null : (Number(precio) || 0) * porcentaje / 100;
 
     const asignar = (e) => {
         e.preventDefault();
@@ -24,7 +34,7 @@ export default function CardServicio({
     };
 
     return (
-        <div className={styles.card}>
+        <div className={`${styles.card} ${className}`.trim()}>
             <div className={styles.imagen}>
                 {foto ? (
                     <img src={urlArchivo(foto)} alt={nombre || "Servicio"} className={styles.imagenFoto} />
@@ -36,6 +46,13 @@ export default function CardServicio({
             <div className={styles.contenido}>
                 <h3 className={styles.nombre}>{nombre}</h3>
                 <p className={styles.descripcion}>{descripcion}</p>
+
+                {recibe != null && (
+                    <p className={styles.recibe}>
+                        Recibís <strong>{monto(recibe)}</strong> por servicio
+                        {porcentaje > 0 ? ` (${porcentaje.toLocaleString("es-AR")}% comisión)` : ""}
+                    </p>
+                )}
 
                 {(barberos.length > 0 || administracion) && (
                     <div className={styles.barberosBloque}>
@@ -73,7 +90,7 @@ export default function CardServicio({
                 )}
 
                 <div className={`${styles.footer} ${administracion ? "" : styles.footerSoloPrecio}`}>
-                    <span className={styles.precio}>${precio}</span>
+                    <span className={styles.precio}>{monto(precio)}</span>
 
                     {administracion && (
                         <div className={styles.adminAcciones}>

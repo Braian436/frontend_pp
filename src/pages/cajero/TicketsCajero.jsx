@@ -78,7 +78,7 @@ export default function TicketsCajero({ rol = "cajero" }) {
             header={
                 <PageHeader
                     eyebrow="Panel de caja"
-                    title="Tickets"
+                    title="Tickets de atención"
                     description="Cobrá los servicios pendientes y revisá el historial del turno."
                     image={IMAGENES[rol].tickets}
                     actions={

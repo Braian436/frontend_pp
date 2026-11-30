@@ -146,20 +146,27 @@ export const normalizarMovimiento = (fila) => {
 
 export const normalizarTicket = (fila) => {
     const cliente =
-        nombrePersona(fila?.cliente ?? fila?.id_cliente) ||
-        texto(fila?.cliente_nombre ?? fila?.nombre_cliente);
+        texto(fila?.cliente_nombre ?? fila?.nombre_cliente) ||
+        nombrePersona(fila?.cliente);
     const barbero =
+        texto(fila?.barbero_nombre ?? fila?.nombre_barbero) ||
         nombrePersona(fila?.barbero ?? fila?.empleado) ||
         nombrePersona(fila?.turno?.id_empleado) ||
-        nombrePersona(fila?.id_turno?.id_empleado) ||
-        texto(fila?.barbero_nombre ?? fila?.nombre_barbero);
-    const detalles = fila?.detalles_servicios ?? fila?.detallesServicios ?? fila?.detalles ?? [];
-    const servicios = Array.isArray(detalles) && detalles.length
-        ? detalles
-              .map((detalle) => detalle?.servicio?.nombre ?? detalle?.nombre ?? detalle?.id_servicio)
-              .filter(Boolean)
-              .join(", ")
-        : texto(fila?.servicios) || "Servicio";
+        nombrePersona(fila?.id_turno?.id_empleado);
+    const detallesServicios =
+        fila?.detalles_servicios ?? fila?.detallesServicios ?? fila?.detalles ?? [];
+    const detallesProductos = fila?.detalles_productos ?? fila?.detallesProductos ?? [];
+    const nombresItems = [
+        ...(Array.isArray(detallesServicios) ? detallesServicios : []).map(
+            (detalle) => detalle?.servicio_nombre ?? detalle?.servicio?.nombre ?? detalle?.nombre ?? detalle?.id_servicio
+        ),
+        ...(Array.isArray(detallesProductos) ? detallesProductos : []).map(
+            (detalle) => detalle?.producto_nombre ?? detalle?.producto?.nombre ?? detalle?.nombre ?? detalle?.id_producto
+        ),
+    ].filter(Boolean);
+    const servicios = nombresItems.length
+        ? nombresItems.join(", ")
+        : texto(fila?.servicios) || "Sin ítems";
     const estadoCrudo = String(fila?.estado ?? "").toLowerCase();
     const cobrado =
         fila?.estado === true ||
@@ -184,6 +191,7 @@ export const normalizarTicket = (fila) => {
     return {
         id: fila?.id_venta ?? fila?.id ?? fila?.pk ?? Date.now(),
         idTurno: fila?.id_turno ?? fila?.idTurno ?? null,
+        idBarbero: fila?.barbero_id ?? fila?.idBarbero ?? null,
         hora: horaDe(fila?.fecha_venta ?? fila?.fecha ?? fila?.hora),
         cliente: cliente || `Cliente ${fila?.id_cliente ?? ""}`.trim(),
         barbero: barbero || "Sin barbero",

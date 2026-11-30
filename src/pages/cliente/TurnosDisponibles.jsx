@@ -2,14 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FaCheckCircle, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { apiRequest } from "../../api/apiRequest.js";
+import ReservaTurnoModal from "../../components/reservaTurnoModal/ReservaTurnoModal.jsx";
 import fondo from "../../assets/facha1.png";
 import logo from "../../assets/logo_barber.png";
 import { HORAS_POR_PAGINA, diasSinDomingo, horasReservables } from "./horariosDisponibles.js";
 import styles from "./TurnosDisponibles.module.css";
 
 const horas = Array.from({ length: 13 }, (_, i) => `${String(i + 10).padStart(2, "0")}:00`);
-const campos = [["nombre", "NOMBRE"], ["apellido", "APELLIDO"], ["telefono", "TEL/CELULAR"]];
-const formularioInicial = { nombre: "", apellido: "", telefono: "", fecha_nacimiento: "", id_servicio: "" };
 const fechaLocal = (fecha) => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(fecha.getDate()).padStart(2, "0")}`;
 
 export default function TurnosDisponibles() {
@@ -21,17 +20,11 @@ export default function TurnosDisponibles() {
     const [indices, setIndices] = useState({});
     const [formAbierto, setFormAbierto] = useState(false);
     const [confirmado, setConfirmado] = useState(false);
-    const [formulario, setFormulario] = useState(formularioInicial);
     const [disponibilidad, setDisponibilidad] = useState({});
     const [servicios, setServicios] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [errorDisponibilidad, setErrorDisponibilidad] = useState("");
-    const [errorReserva, setErrorReserva] = useState("");
-    const [reservando, setReservando] = useState(false);
     const [actualizar, setActualizar] = useState(0);
-    const [esCliente, setEsCliente] = useState(false);
-    const [clienteEncontrado, setClienteEncontrado] = useState(false);
-    const [buscandoCliente, setBuscandoCliente] = useState(false);
     const empleado = params.get("barbero");
     const barbero = params.get("nombre") || "Barbero";
     const servicioParam = params.get("servicio") || "";
@@ -84,7 +77,7 @@ export default function TurnosDisponibles() {
 
     useEffect(() => {
         if (!confirmado) return;
-        const timer = setTimeout(() => { setConfirmado(false); setFormAbierto(false); setSeleccion(null); setFormulario(formularioInicial); setEsCliente(false); setClienteEncontrado(false); }, 5000);
+        const timer = setTimeout(() => { setConfirmado(false); setFormAbierto(false); setSeleccion(null); }, 5000);
         return () => clearTimeout(timer);
     }, [confirmado]);
 
@@ -93,43 +86,6 @@ export default function TurnosDisponibles() {
         const timer = setInterval(() => setAhora(new Date()), 60_000);
         return () => clearInterval(timer);
     }, []);
-
-    // Al marcar "Ya soy cliente", busca automáticamente por teléfono.
-    useEffect(() => {
-        if (!esCliente) return undefined;
-
-        const tel = formulario.telefono.trim();
-        if (tel.replace(/\D/g, "").length < 6) return undefined;
-
-        let activo = true;
-        const timer = setTimeout(async () => {
-            try {
-                const data = await request(`/clientes/?telefono=${encodeURIComponent(tel)}`);
-                const filas = Array.isArray(data) ? data : data?.results ?? [];
-                if (!activo) return;
-                if (!filas.length) {
-                    setClienteEncontrado(false);
-                    return;
-                }
-                const c = filas[0];
-                setFormulario((prev) => ({
-                    ...prev,
-                    nombre: c.nombre ?? prev.nombre,
-                    apellido: c.apellido ?? prev.apellido,
-                    telefono: c.telefono ?? prev.telefono,
-                    fecha_nacimiento: c.fecha_nacimiento ?? prev.fecha_nacimiento,
-                }));
-                setClienteEncontrado(true);
-            } catch {
-                if (activo) setClienteEncontrado(false);
-            }
-        }, 600);
-
-        return () => {
-            activo = false;
-            clearTimeout(timer);
-        };
-    }, [esCliente, formulario.telefono, request]);
 
     const seleccionValida = Boolean(seleccion)
         && (horasPorDia[seleccion.clave] ?? []).includes(seleccion.hora);
@@ -146,83 +102,15 @@ export default function TurnosDisponibles() {
         const hoy = new Date(); hoy.setHours(12, 0, 0, 0);
         if (fechaLocal(nueva) < fechaLocal(hoy)) return;
         if (fechaLocal(nueva) > fechaLocal(limiteInicio)) return;
-        setInicio(nueva); setSeleccion(null); setFormAbierto(false); setErrorReserva("");
+        setInicio(nueva); setSeleccion(null); setFormAbierto(false);
     };
     const moverHorarios = (clave, cantidad, total) => setIndices((prev) => ({
         ...prev,
         [clave]: Math.max(0, Math.min(Math.max(0, total - HORAS_POR_PAGINA), (prev[clave] || 0) + cantidad)),
     }));
-    const cerrar = () => { setFormAbierto(false); setConfirmado(false); setErrorReserva(""); setEsCliente(false); setClienteEncontrado(false); };
     const abrirReserva = (dia, hora) => {
         setSeleccion({ ...dia, hora });
-        setErrorReserva("");
-        setFormulario((prev) => {
-            if (prev.id_servicio) return prev;
-            const valido = servicios.some((s) => String(s.id_servicio ?? s.id) === String(servicioParam));
-            return valido ? { ...prev, id_servicio: String(servicioParam) } : prev;
-        });
         setFormAbierto(true);
-    };
-    const cambiarCampo = ({ target: { name, value } }) => {
-        setFormulario((prev) => ({ ...prev, [name]: value }));
-        if (name === "telefono" && esCliente) setClienteEncontrado(false);
-    };
-    const buscarCliente = async () => {
-        const tel = formulario.telefono.trim();
-        if (!tel) { setErrorReserva("Ingresá tu teléfono para buscarte."); return; }
-        setBuscandoCliente(true); setErrorReserva("");
-        try {
-            const data = await request(`/clientes/?telefono=${encodeURIComponent(tel)}`);
-            const filas = Array.isArray(data) ? data : data?.results ?? [];
-            if (!filas.length) {
-                setClienteEncontrado(false);
-                setErrorReserva("No encontramos un cliente con ese teléfono. Podés registrarte.");
-                return;
-            }
-            const c = filas[0];
-            setFormulario((prev) => ({
-                ...prev,
-                nombre: c.nombre ?? prev.nombre,
-                apellido: c.apellido ?? prev.apellido,
-                telefono: c.telefono ?? prev.telefono,
-                fecha_nacimiento: c.fecha_nacimiento ?? prev.fecha_nacimiento,
-            }));
-            setClienteEncontrado(true);
-        } catch (error) {
-            setErrorReserva(error.message);
-        } finally { setBuscandoCliente(false); }
-    };
-
-    const confirmar = async (e) => {
-        e.preventDefault(); if (!seleccion || reservando) return;
-        if (!(horasPorDia[seleccion.clave] ?? []).includes(seleccion.hora)) {
-            setErrorReserva("Ese horario ya no está disponible. Elegí otro.");
-            setActualizar((n) => n + 1);
-            return;
-        }
-        if (!formulario.id_servicio) {
-            setErrorReserva("Seleccioná un servicio.");
-            return;
-        }
-        setReservando(true); setErrorReserva("");
-        try {
-            await request("/turnos/reservas/", {
-                method: "POST",
-                body: { empleado, fecha: fechaLocal(seleccion.fecha), hora: seleccion.hora, nombre: formulario.nombre, apellido: formulario.apellido, telefono: formulario.telefono, fecha_nacimiento: formulario.fecha_nacimiento || null, id_servicio: Number(formulario.id_servicio) },
-            });
-            setActualizar((n) => n + 1); setConfirmado(true);
-        } catch (error) {
-            if (error.data?.error?.code === "hora_no_disponible") {
-                setErrorReserva("Ese horario ya pasó o está a menos de 5 minutos. Elegí otro.");
-                setActualizar((n) => n + 1);
-            } else if (error.status === 409 || error.data?.error?.code === "slot_unavailable") {
-                setErrorReserva("Ese horario ya no está disponible. Elegí otro.");
-                setActualizar((n) => n + 1);
-            } else {
-                setErrorReserva(error.message);
-            }
-        }
-        finally { setReservando(false); }
     };
     const hoy = new Date(); hoy.setHours(12, 0, 0, 0);
     const semanaActual = fechaLocal(inicio) === fechaLocal(hoy);
@@ -264,57 +152,22 @@ export default function TurnosDisponibles() {
                     })}
                 </div>
             </div>
-            {formAbierto && seleccionValida && <div className={`modal show d-block ${styles.modalOverlay}`} role="dialog" aria-modal="true" aria-labelledby="tituloReserva">
-                <div className={`modal-dialog modal-dialog-centered ${styles.modalDialog}`}>
-                    <form className={`modal-content scrollbar-app ${styles.modalContent}`} onSubmit={confirmar}>
-                        <div className="modal-header border-0 pb-2"><h2 id="tituloReserva" className="modal-title fs-6">Para confirmar tu turno completá los siguientes campos</h2><button type="button" className="btn-close btn-close-white" onClick={cerrar} aria-label="Cerrar" /></div>
-                        <div className="modal-body pt-2">
-                            <label className={styles.checkCliente}>
-                                <input type="checkbox" checked={esCliente} onChange={(e) => { const activo = e.target.checked; setEsCliente(activo); if (!activo) setClienteEncontrado(false); setErrorReserva(""); }} />
-                                Ya soy cliente
-                            </label>
-                            {esCliente && <div className={styles.buscarCliente}><button type="button" className={`btn ${styles.botonConfirmar}`} onClick={buscarCliente} disabled={buscandoCliente}>{buscandoCliente ? "Buscando..." : "Buscar por teléfono"}</button></div>}
-                            {campos.map(([name, label]) => {
-                                const bloqueado = esCliente && clienteEncontrado && (name === "nombre" || name === "apellido");
-                                return (
-                                    <input
-                                        key={name}
-                                        className={`form-control mb-3 ${styles.campo} ${bloqueado ? styles.campoBloqueado : ""}`}
-                                        type="text"
-                                        name={name}
-                                        aria-label={label}
-                                        placeholder={`${label}:`}
-                                        value={formulario[name]}
-                                        onChange={cambiarCampo}
-                                        readOnly={bloqueado}
-                                        aria-readonly={bloqueado}
-                                        required
-                                    />
-                                );
-                            })}
-                            <label className={styles.campoFecha} htmlFor="fechaNacimiento">
-                                <span>FECHA DE NACIMIENTO</span>
-                                <input
-                                    id="fechaNacimiento"
-                                    className={`form-control mb-3 ${styles.campo} ${styles.campoCalendario}`}
-                                    type="date"
-                                    name="fecha_nacimiento"
-                                    aria-label="Fecha de nacimiento"
-                                    value={formulario.fecha_nacimiento}
-                                    onChange={cambiarCampo}
-                                    max={fechaLocal(new Date())}
-                                />
-                            </label>
-                            <select className={`form-select mb-3 ${styles.campo} ${styles.selectServicio}`} name="id_servicio" aria-label="Servicio" value={formulario.id_servicio} onChange={cambiarCampo} required>
-                                <option value="">SERVICIO:</option>
-                                {servicios.map((s) => <option key={s.id_servicio ?? s.id} value={s.id_servicio ?? s.id}>{s.nombre} - ${Number(s.precio || 0).toLocaleString("es-AR")}</option>)}
-                            </select>
-                            {errorReserva && <p role="alert" className="text-warning mb-0">{errorReserva}</p>}
-                        </div>
-                        <div className="modal-footer border-0 justify-content-center pt-0"><button type="submit" className={`btn ${styles.botonConfirmar}`} disabled={reservando}>{reservando ? "ENVIANDO..." : "CONFIRMAR"}</button></div>
-                    </form>
-                </div>
-            </div>}
+            {formAbierto && seleccionValida && empleado && (
+                <ReservaTurnoModal
+                    empleado={empleado}
+                    fecha={fechaLocal(seleccion.fecha)}
+                    hora={seleccion.hora}
+                    servicios={servicios}
+                    servicioInicial={servicioParam}
+                    onCerrar={() => setFormAbierto(false)}
+                    onReservado={() => {
+                        setActualizar((n) => n + 1);
+                        setFormAbierto(false);
+                        setConfirmado(true);
+                    }}
+                    onConflicto={() => setActualizar((n) => n + 1)}
+                />
+            )}
             {confirmado && <div className={`modal show d-block ${styles.modalExito}`} role="dialog" aria-modal="true" aria-labelledby="tituloConfirmado">
                 <div className={`modal-dialog modal-dialog-centered ${styles.dialogoExito}`}><div className={`modal-content ${styles.modalContent} p-3`}>
                     <h2 id="tituloConfirmado" className={`d-flex align-items-center justify-content-between fs-6 fw-bold ${styles.tituloExito}`}>TURNO CONFIRMADO <FaCheckCircle /></h2>

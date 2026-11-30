@@ -2,6 +2,13 @@ import { useState } from "react";
 import { urlArchivo } from "../../api/media.js";
 import styles from "./CardProducto.module.css";
 
+const formatearPorcentaje = (valor) => {
+    const numero = Number(valor) || 0;
+    if (numero <= 0) return "Sin descuento";
+    const porcentaje = numero > 1 ? numero : numero * 100;
+    return `${porcentaje.toLocaleString("es-AR")}%`;
+};
+
 export default function CardProducto({
     producto,
     servicio,
@@ -20,7 +27,7 @@ export default function CardProducto({
             ? [
                 ["Marca", producto.marca_nombre],
                 ["Categoría", `${producto.categoria_nombre ?? ""}${producto.categoria_descripcion ? ` · ${producto.categoria_descripcion}` : ""}`],
-                ["Descuento", `${producto.descuento_nombre ?? ""} · ${producto.descuento_mayorista == null ? "Tipo sin definir" : producto.descuento_mayorista ? "Mayorista" : "Minorista"} · ${producto.descuento_cantidad ?? "Sin cantidad"}`],
+                ["Descuento", `${producto.descuento_nombre ?? ""} · ${producto.descuento_mayorista == null ? "Tipo sin definir" : producto.descuento_mayorista ? "Mayorista" : "Minorista"} · ${formatearPorcentaje(producto.descuento_cantidad)}`],
                 ["Stock actual", producto.stock_actual],
                 ["Stock mínimo", producto.stock_minimo ?? "Sin definir"],
             ]
@@ -32,6 +39,7 @@ export default function CardProducto({
         ? (tarjeta.precios ?? [])
         : producto
             ? [
+                ["Precio de venta", producto.precio_venta == null ? "Sin configurar" : `$${producto.precio_venta}`],
                 ["Último costo unitario", producto.costo_ultima_compra == null ? "Sin compras" : `$${producto.costo_ultima_compra}`],
                 ["Último precio de venta", producto.precio_ultima_venta == null ? "Sin ventas" : `$${producto.precio_ultima_venta}`],
             ]
@@ -104,11 +112,13 @@ export default function CardProducto({
                 )}
 
                 <div className={styles.acciones}>
-                    <div className={styles.botones}>
-                        <button type="button" className={`${styles.boton} ${styles.botonEditar}`} onClick={onEditar}>
-                            Editar
-                        </button>
-                    </div>
+                    {onEditar && (
+                        <div className={styles.botones}>
+                            <button type="button" className={`${styles.boton} ${styles.botonEditar}`} onClick={onEditar}>
+                                Editar
+                            </button>
+                        </div>
+                    )}
 
                     {onCambioEstado && (
                         <div className={styles.estado}>

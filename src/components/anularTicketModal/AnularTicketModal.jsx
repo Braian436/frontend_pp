@@ -78,7 +78,7 @@ export default function AnularTicketModal({
             </div>
 
             <label className={styles.campo} htmlFor="motivoAnulacion">
-                <span className={styles.etiqueta}>Motivo *</span>
+                <span className={styles.etiqueta}>Motivo <span className="obligatorio">*</span></span>
                 <textarea
                     id="motivoAnulacion"
                     className={styles.textarea}
@@ -100,7 +100,7 @@ export default function AnularTicketModal({
                 <>
                     <label className={styles.campo} htmlFor="usuarioAnulacion">
                         <span className={styles.etiqueta}>
-                            Usuario del cajero *
+                            Usuario del cajero <span className="obligatorio">*</span>
                         </span>
                         <input
                             id="usuarioAnulacion"
@@ -119,7 +119,7 @@ export default function AnularTicketModal({
                         className={styles.campo}
                         htmlFor="contrasenaAnulacion"
                     >
-                        <span className={styles.etiqueta}>Contraseña *</span>
+                        <span className={styles.etiqueta}>Contraseña <span className="obligatorio">*</span></span>
                         <div className={styles.clave}>
                             <input
                                 id="contrasenaAnulacion"

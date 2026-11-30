@@ -11,6 +11,8 @@ import GestionProductos from "./pages/administrador/GestionProductos.jsx";
 import CatalogoProductos from "./pages/administrador/CatalogoProductos.jsx";
 import HomeAdministrador from "./pages/administrador/HomeAdministrador.jsx";
 import HomeBarber from "./pages/barbero/HomeBarber.jsx";
+import ServiciosBarbero from "./pages/barbero/ServiciosBarbero.jsx";
+import Clientela from "./pages/barbero/Clientela.jsx";
 import ApiDataPage from "./pages/apiData/ApiDataPage.jsx";
 import Navbar from "./components/navbar/Navbar.jsx";
 import NavbarAdministrador from "./components/navbarAdministrador/NavbarAdministrador.jsx";
@@ -113,10 +115,13 @@ function App() {
                 <Route path="/admin/compras" element={<RutaProtegida roles={ROLES_ADMIN}><Compras /></RutaProtegida>} />
                 <Route path="/admin/servicios" element={<RutaProtegida roles={ROLES_ADMIN}><Servicios administracion /></RutaProtegida>} />
                 <Route path="/admin/clientes" element={<RutaProtegida roles={ROLES_ADMIN}><Clientes /></RutaProtegida>} />
+                <Route path="/admin/clientela" element={<RutaProtegida roles={ROLES_ADMIN}><Clientela /></RutaProtegida>} />
 
                 {/* Barbero */}
                 <Route path="/home-barbero" element={<RutaProtegida roles={ROLES_BARBERO}><HomeBarber /></RutaProtegida>} />
                 <Route path="/home-barbero/agenda" element={<RutaProtegida roles={ROLES_BARBERO}><AgendaBarbero /></RutaProtegida>} />
+                <Route path="/home-barbero/servicios" element={<RutaProtegida roles={ROLES_BARBERO}><ServiciosBarbero /></RutaProtegida>} />
+                <Route path="/home-barbero/clientela" element={<RutaProtegida roles={ROLES_BARBERO}><Clientela /></RutaProtegida>} />
 
                 {/* Cajero */}
                 <Route path="/cajero" element={<RutaProtegida roles={ROLES_CAJERO}><HomeCajero /></RutaProtegida>} />
@@ -141,6 +146,14 @@ function App() {
                     element={
                         <RutaProtegida roles={ROLES_CAJERO}>
                             <CajaRequerida><ServiciosCajero /></CajaRequerida>
+                        </RutaProtegida>
+                    }
+                />
+                <Route
+                    path="/cajero/productos"
+                    element={
+                        <RutaProtegida roles={ROLES_CAJERO}>
+                            <GestionProductos soloLectura />
                         </RutaProtegida>
                     }
                 />

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../../api/apiRequest.js";
 import { extraerFilas, obtenerId, rutaDetalle } from "./adminCrudHelpers.js";
 
-export { construirEmpleado, construirFormData, construirProducto, construirServicio, extraerFilas, normalizarActivo, normalizarEmpleado, obtenerId, obtenerTexto, rutaDetalle, validarCatalogo } from "./adminCrudHelpers.js";
+export { construirEmpleado, construirFormData, construirProducto, construirServicio, extraerFilas, formatearPorcentaje, normalizarActivo, normalizarEmpleado, obtenerId, obtenerTexto, rutaDetalle, validarCatalogo } from "./adminCrudHelpers.js";
 
 export function useCrudApi(endpoint, clave) {
     const request = apiRequest;

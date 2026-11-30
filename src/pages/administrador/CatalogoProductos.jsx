@@ -7,7 +7,7 @@ import { IMAGENES } from "../../datos.js";
 import CardProducto from "../../components/cardProducto/CardProducto";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import styles from "./Administrador.module.css";
-import { extraerFilas } from "./adminCrud";
+import { extraerFilas, formatearPorcentaje } from "./adminCrud";
 
 const CONFIGS = {
     marcas: {
@@ -43,11 +43,11 @@ const CONFIGS = {
         campos: [
             { name: "nombre", label: "Nombre", required: true, value: "" },
             { name: "mayorista", label: "Tipo", options: [{ value: "false", label: "Minorista" }, { value: "true", label: "Mayorista" }], value: "false" },
-            { name: "cantidad", label: "Cantidad", type: "number", min: 0, step: "0.01", required: true, value: "" },
+            { name: "cantidad", label: "Porcentaje de descuento", type: "number", min: 0, step: "0.01", required: true, value: "", help: "0.50 = 50%. Si el descuento es 2x1, se aplica solo con cantidades pares." },
             { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
         ],
         payload: (b) => ({ nombre: b.nombre.trim(), mayorista: b.mayorista === "true" || b.mayorista === true, cantidad: Number(b.cantidad), estado: b.estado === "true" || b.estado === true }),
-        tarjeta: (x) => ({ nombre: x.nombre, descripcion: x.mayorista ? "Mayorista" : "Minorista", precios: [["Cantidad", x.cantidad]], estado: x.estado }),
+        tarjeta: (x) => ({ nombre: x.nombre, descripcion: x.mayorista ? "Mayorista" : "Minorista", precios: [["Descuento", formatearPorcentaje(x.cantidad)]], estado: x.estado }),
     },
 };
 

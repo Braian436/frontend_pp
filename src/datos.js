@@ -37,6 +37,7 @@ export const IMAGENES = {
         caja: facha1,
         tickets: slide3,
         asistencias: footerImagen,
+        clientela: slide1,
     },
     cajero: {
         home: facha4,
@@ -48,6 +49,8 @@ export const IMAGENES = {
     barbero: {
         home: corte,
         agenda: barba,
+        servicios: fondoServicio,
+        clientela: slide2,
     },
 };
 

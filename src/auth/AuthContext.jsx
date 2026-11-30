@@ -54,6 +54,33 @@ export function AuthProvider({ children }) {
         return () => window.removeEventListener("barberia:sesion-expirada", expirar);
     }, []);
 
+    // Refresca la sesión guardada para incorporar datos nuevos (ej. comisión).
+    useEffect(() => {
+        const token = sesion?.token;
+        if (!token) return undefined;
+
+        const controller = new AbortController();
+        apiRequest("/auth/me/", { signal: controller.signal })
+            .then((datos) => {
+                setSesion((actual) => {
+                    if (!actual?.token) return actual;
+                    const actualizada = {
+                        ...actual,
+                        ...datos,
+                        token: actual.token,
+                        username: datos.usuario ?? actual.username,
+                    };
+                    guardarSesion(actualizada);
+                    return actualizada;
+                });
+            })
+            .catch(() => {});
+
+        return () => controller.abort();
+        // Solo al montar: evita refrescos repetidos por cada cambio de sesión.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     const valor = useMemo(() => ({
         sesion,
         autenticado: Boolean(sesion?.token),
@@ -61,6 +88,7 @@ export function AuthProvider({ children }) {
         nombre: sesion?.nombre ?? sesion?.usuario ?? "",
         rol: sesion?.rol ?? "",
         idEmpleado: sesion?.id_empleado ?? null,
+        comision: Number(sesion?.porcentaje_comision ?? 0),
         cargando,
         login,
         logout,

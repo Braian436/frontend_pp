@@ -25,14 +25,14 @@ export default function ListCardStats({ resumen, cargando = false, error = "" })
         {
             titulo: "Servicios realizados por semana",
             valor: valor(formatearCantidad, "servicios_semana"),
-            detalle: "Últimos 7 días",
+            detalle: "Semana actual (lunes a domingo)",
             icono: LuCalendarPlus,
             color: "verde",
         },
         {
             titulo: "Total semanal acumulado",
             valor: valor(formatearMonto, "total_semanal"),
-            detalle: "Ventas de los últimos 7 días",
+            detalle: "Suma de comisiones (lunes a domingo)",
             icono: LuUsers,
             color: "verde",
         },

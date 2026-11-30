@@ -14,7 +14,7 @@ export default function Navbar() {
                 <NavLink to="/" className="navbar-brand">
                     <img src={Logo} alt="Barbería Clase A" className={styles.logoRedondo} />
                 </NavLink>
-                <button className="navbar-toggler border-secondary" type="button" aria-label="Abrir navegación" aria-controls="navegacion-principal" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
+                <button className="navbar-toggler border-secondary ms-auto" type="button" aria-label="Abrir navegación" aria-controls="navegacion-principal" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
                     <span className="navbar-toggler-icon" />
                 </button>
                 <div id="navegacion-principal" className={`collapse navbar-collapse ${abierto ? "show" : ""}`}>

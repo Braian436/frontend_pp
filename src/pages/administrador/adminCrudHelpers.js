@@ -32,12 +32,19 @@ export const validarCuentaEmpleado = (datos, tieneCuenta = false) => {
     const usuario = datos.usuario?.trim() ?? "";
     const contrasena = datos.contrasena ?? "";
     const grupo = datos.grupoUsuario?.trim() ?? "";
-    const algunoInformado = Boolean(usuario || contrasena || grupo);
-    const completa = Boolean(usuario && contrasena && grupo);
 
-    return !tieneCuenta && algunoInformado && !completa
-        ? "Completá usuario, contraseña y grupo para crear la cuenta."
-        : "";
+    if (tieneCuenta) return "";
+
+    const tieneUsuario = Boolean(usuario);
+    const tieneContrasena = Boolean(contrasena);
+
+    if (tieneUsuario !== tieneContrasena) {
+        return "Completá usuario y contraseña, o dejá ambos vacíos.";
+    }
+    if (tieneUsuario && !grupo) {
+        return "Seleccioná un grupo para crear la cuenta.";
+    }
+    return "";
 };
 
 export const construirEmpleado = (datos) => {
@@ -45,6 +52,7 @@ export const construirEmpleado = (datos) => {
         nombre: datos.nombre?.trim(),
         apellido: datos.apellido?.trim(),
         dni: datos.dni?.trim(),
+        telefono: datos.telefono?.trim() ?? "",
         porcentaje_comision: Number(datos.comision),
         estado: datos.estado || "activo",
     };
@@ -67,7 +75,8 @@ export const construirProducto = (datos) => ({
     nombre: datos.nombre?.trim(),
     descripcion: datos.descripcion?.trim() ?? "",
     stock_actual: Number(datos.stock_actual),
-    stock_minimo: datos.stock_minimo === "" ? null : Number(datos.stock_minimo),
+    stock_minimo: datos.stock_minimo === "" || datos.stock_minimo == null ? null : Number(datos.stock_minimo),
+    precio_venta: datos.precio_venta === "" || datos.precio_venta == null ? null : Number(datos.precio_venta),
     estado: datos.estado === "true" || datos.estado === true,
     id_marca: Number(datos.id_marca),
     id_categoria: Number(datos.id_categoria),
@@ -98,6 +107,13 @@ export const construirFormData = (payload, { archivo, campo, quitar } = {}) => {
     return formData;
 };
 
+export const formatearPorcentaje = (valor) => {
+    const numero = Number(valor) || 0;
+    if (numero <= 0) return "Sin descuento";
+    const porcentaje = numero > 1 ? numero : numero * 100;
+    return `${porcentaje.toLocaleString("es-AR")}%`;
+};
+
 export const normalizarActivo = (valor) =>
     valor === true || valor === "true" || valor === 1 || valor === "1";
 
@@ -124,6 +140,7 @@ export const normalizarEmpleado = (empleado) => {
         nombre: nombre || nombreCompleto || "Empleado",
         apellido,
         dni: textoObjeto(empleado?.dni ?? empleado?.documento ?? usuario?.dni),
+        telefono: textoObjeto(empleado?.telefono ?? usuario?.telefono),
         estado: String(estado).toLowerCase(),
         comision: Number(empleado?.porcentaje_comision ?? empleado?.comision ?? empleado?.commission ?? 15),
         fechaAlta: textoObjeto(empleado?.fechaAlta ?? empleado?.fecha_alta ?? empleado?.date_joined) || "Automática al crear",

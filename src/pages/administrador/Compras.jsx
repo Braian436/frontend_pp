@@ -147,18 +147,18 @@ export default function Compras() {
                         {lineas.map((linea, indice) => (
                             <div className="row g-2 align-items-end mb-3" key={indice}>
                                 <div className="col-12 col-md-5">
-                                    <label className="form-label" htmlFor={`producto-${indice}`}>Producto</label>
+                                    <label className="form-label" htmlFor={`producto-${indice}`}>Producto <span className="obligatorio">*</span></label>
                                     <select id={`producto-${indice}`} className="form-select" value={linea.id_producto} onChange={(evento) => actualizarLinea(indice, "id_producto", evento.target.value)} required>
                                         <option value="">Seleccionar producto...</option>
                                         {productos.map((producto) => <option key={producto.id_producto} value={producto.id_producto}>{producto.nombre}</option>)}
                                     </select>
                                 </div>
                                 <div className="col-6 col-md-2">
-                                    <label className="form-label" htmlFor={`cantidad-${indice}`}>Cantidad</label>
+                                    <label className="form-label" htmlFor={`cantidad-${indice}`}>Cantidad <span className="obligatorio">*</span></label>
                                     <input id={`cantidad-${indice}`} className="form-control" type="number" min="1" value={linea.cantidad} onChange={(evento) => actualizarLinea(indice, "cantidad", evento.target.value)} required />
                                 </div>
                                 <div className="col-6 col-md-3">
-                                    <label className="form-label" htmlFor={`precio-${indice}`}>Costo unitario</label>
+                                    <label className="form-label" htmlFor={`precio-${indice}`}>Costo unitario <span className="obligatorio">*</span></label>
                                     <input id={`precio-${indice}`} className="form-control" type="number" min="0" step="0.01" value={linea.precio_unitario} onChange={(evento) => actualizarLinea(indice, "precio_unitario", evento.target.value)} required />
                                 </div>
                                 <div className="col-12 col-md-2">

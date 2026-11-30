@@ -16,10 +16,12 @@ export default function EmpleadoModal({
         nombre: empleado?.nombre || "",
         apellido: empleado?.apellido || "",
         dni: empleado?.dni || "",
+        telefono: empleado?.telefono || "",
         estado: empleado?.estado || "activo",
         comision: empleado?.comision ?? 15,
         usuario: "",
         contrasena: "",
+        confirmarContrasena: "",
         grupoUsuario: "",
     });
 
@@ -35,7 +37,10 @@ export default function EmpleadoModal({
     };
 
     const cambiar = (e) => {
-        const { name, value } = e.target;
+        const { name } = e.target;
+        const value = name === "telefono"
+            ? e.target.value.replace(/\D/g, "").slice(0, 16)
+            : e.target.value;
         setErrorFormulario("");
 
         setForm((anterior) => ({
@@ -44,11 +49,38 @@ export default function EmpleadoModal({
         }));
     };
 
+    const requisitosContrasena = [
+        { texto: "Mínimo 8 caracteres", cumple: form.contrasena.length >= 8 },
+        { texto: "Una letra mayúscula", cumple: /[A-Z]/.test(form.contrasena) },
+        { texto: "Un número", cumple: /\d/.test(form.contrasena) },
+        {
+            texto: "Un carácter especial",
+            cumple: /[^\p{L}\p{N}\s]/u.test(form.contrasena),
+        },
+    ];
+    const contrasenaCompleta = requisitosContrasena.every((requisito) => requisito.cumple);
+    const confirmacionValida = !form.contrasena || form.confirmarContrasena === form.contrasena;
+
     const enviar = (e) => {
         e.preventDefault();
         if (!empleado && !form.nombre.trim()) {
             setErrorFormulario("Completá el nombre del empleado.");
             return;
+        }
+
+        if (form.contrasena || form.confirmarContrasena) {
+            if (!contrasenaCompleta) {
+                setErrorFormulario("La contraseña no cumple todos los requisitos.");
+                return;
+            }
+            if (!form.confirmarContrasena) {
+                setErrorFormulario("Confirmá la contraseña.");
+                return;
+            }
+            if (!confirmacionValida) {
+                setErrorFormulario("Las contraseñas no coinciden.");
+                return;
+            }
         }
 
         const errorCuenta = validarCuentaEmpleado(form, empleado?.tieneCuenta);
@@ -64,10 +96,6 @@ export default function EmpleadoModal({
         fotoQuitar,
         });
     };
-
-    const requiereCuenta = Boolean(
-        form.usuario.trim() || form.contrasena || form.grupoUsuario.trim()
-    );
 
     return (
         <div className={styles.overlay}>
@@ -129,7 +157,7 @@ export default function EmpleadoModal({
                         htmlFor="nombreEmpleado"
                         className="form-label"
                         >
-                        Nombre *
+                        Nombre <span className="obligatorio">*</span>
                         </label>
 
                         <input
@@ -149,7 +177,7 @@ export default function EmpleadoModal({
                         htmlFor="apellidoEmpleado"
                         className="form-label"
                         >
-                        Apellido *
+                        Apellido <span className="obligatorio">*</span>
                         </label>
 
                         <input
@@ -170,7 +198,7 @@ export default function EmpleadoModal({
                         htmlFor="dniEmpleado"
                         className="form-label"
                         >
-                            DNI *
+                            DNI <span className="obligatorio">*</span>
                         </label>
 
                         <input
@@ -193,6 +221,26 @@ export default function EmpleadoModal({
                     </div>
 
                     <div className="col-12 col-md-6">
+                        <label htmlFor="telefonoEmpleado" className="form-label">
+                            Teléfono (opcional)
+                        </label>
+                        <input
+                            id="telefonoEmpleado"
+                            type="tel"
+                            name="telefono"
+                            className={`form-control ${styles.input}`}
+                            placeholder="Ej. 3871234567"
+                            inputMode="numeric"
+                            maxLength={16}
+                            value={form.telefono}
+                            onChange={cambiar}
+                        />
+                        <small className="text-secondary">
+                            Solo números, hasta 16 dígitos.
+                        </small>
+                    </div>
+
+                    <div className="col-12 col-md-6">
                         <label htmlFor="grupoUsuarioEmpleado" className="form-label">
                             Grupo de acceso
                         </label>
@@ -202,7 +250,6 @@ export default function EmpleadoModal({
                             className={`form-select ${styles.input}`}
                             value={form.grupoUsuario}
                             onChange={cambiar}
-                            required={requiereCuenta && !empleado?.tieneCuenta}
                         >
                             <option value="">
                                 {empleado?.tieneCuenta ? "Sin cambios" : "Seleccioná un grupo"}
@@ -236,7 +283,7 @@ export default function EmpleadoModal({
                             <p className={styles.cuentaAyuda}>
                                 {empleado?.tieneCuenta
                                     ? "Completá solo los campos que quieras cambiar; dejalos vacíos para no modificar la cuenta."
-                                    : "Dejá estos campos vacíos si el empleado no necesita una cuenta."}
+                                    : "Usuario y contraseña son opcionales. Si los completás, elegí también un grupo."}
                             </p>
                         </div>
 
@@ -254,7 +301,6 @@ export default function EmpleadoModal({
                                     value={form.usuario}
                                     placeholder={empleado?.tieneCuenta ? "Dejar vacío para conservarlo" : ""}
                                     onChange={cambiar}
-                                    required={requiereCuenta && !empleado?.tieneCuenta}
                                 />
                             </div>
 
@@ -271,8 +317,38 @@ export default function EmpleadoModal({
                                     placeholder={empleado?.tieneCuenta ? "Dejar vacía para conservarla" : ""}
                                     value={form.contrasena}
                                     onChange={cambiar}
-                                    required={requiereCuenta && !empleado?.tieneCuenta}
                                 />
+                                <ul className={styles.requisitos}>
+                                    {requisitosContrasena.map((requisito) => (
+                                        <li
+                                            key={requisito.texto}
+                                            className={requisito.cumple ? styles.requisitoOk : styles.requisitoError}
+                                        >
+                                            {requisito.cumple ? "✓" : "•"} {requisito.texto}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div className="col-12 col-md-6">
+                                <label htmlFor="confirmarContrasenaEmpleado" className="form-label">
+                                    Confirmar contraseña
+                                </label>
+                                <input
+                                    id="confirmarContrasenaEmpleado"
+                                    type="password"
+                                    name="confirmarContrasena"
+                                    autoComplete="new-password"
+                                    className={`form-control ${styles.input} ${form.confirmarContrasena && !confirmacionValida ? styles.inputError : ""}`}
+                                    placeholder={empleado?.tieneCuenta ? "Repetí la nueva contraseña" : "Repetí la contraseña"}
+                                    value={form.confirmarContrasena}
+                                    onChange={cambiar}
+                                />
+                                {form.confirmarContrasena && !confirmacionValida && (
+                                    <small className={styles.confirmacionError}>
+                                        Las contraseñas no coinciden.
+                                    </small>
+                                )}
                             </div>
 
                         </div>
@@ -322,7 +398,7 @@ export default function EmpleadoModal({
 
                     <div className="col-12 col-md-6">
                         <label htmlFor="comisionEmpleado" className="form-label">
-                            Porcentaje de comisión *
+                            Porcentaje de comisión <span className="obligatorio">*</span>
                         </label>
 
                         <div className="d-flex align-items-center gap-3">

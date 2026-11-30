@@ -60,6 +60,12 @@ export default function EmpleadoCard( { empleado, onEditar } ) {
                     </div>
                     <div className="col-12">
                         <div className={styles.dato}>
+                            <small>TELÉFONO</small>
+                            <strong>{empleado.telefono || "Sin teléfono"}</strong>
+                        </div>
+                    </div>
+                    <div className="col-12">
+                        <div className={styles.dato}>
                             <small>ACCESO</small>
                             <strong>
                                 {empleado.tieneCuenta

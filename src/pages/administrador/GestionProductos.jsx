@@ -8,9 +8,9 @@ import { IMAGENES } from "../../datos.js";
 import CardProducto from "../../components/cardProducto/CardProducto";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import styles from "./Administrador.module.css";
-import { construirFormData, construirProducto } from "./adminCrud";
+import { construirFormData, construirProducto, formatearPorcentaje } from "./adminCrud";
 
-export default function GestionProductos() {
+export default function GestionProductos({ soloLectura = false }) {
     const [datos, setDatos] = useState({ productos: [], marcas: [], categorias: [], descuentos: [], precios: [] });
     const [producto, setProducto] = useState(null);
     const [abierto, setAbierto] = useState(false);
@@ -20,7 +20,10 @@ export default function GestionProductos() {
 
     const cargar = useCallback(async () => {
         try {
-            const respuesta = await cargarDatosProductos(undefined, { include_inactive: 1 });
+            const respuesta = await cargarDatosProductos(
+                undefined,
+                soloLectura ? {} : { include_inactive: 1 },
+            );
             setDatos(respuesta);
             setError("");
         } catch (fallo) {
@@ -28,10 +31,10 @@ export default function GestionProductos() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [soloLectura]);
 
     useEffect(() => {
-        cargarDatosProductos(undefined, { include_inactive: 1 }).then((respuesta) => {
+        cargarDatosProductos(undefined, soloLectura ? {} : { include_inactive: 1 }).then((respuesta) => {
             setDatos(respuesta);
             setError("");
         }).catch((fallo) => {
@@ -39,7 +42,7 @@ export default function GestionProductos() {
         }).finally(() => {
             setLoading(false);
         });
-    }, []);
+    }, [soloLectura]);
 
     const precios = new Map(datos.precios.map((item) => [item.id_producto, item]));
     const productos = datos.productos.map((item) => ({
@@ -58,10 +61,11 @@ export default function GestionProductos() {
         { name: "descripcion", label: "Descripción", value: "" },
         { name: "stock_actual", label: "Stock actual", type: "number", min: 0, required: true, value: "" },
         { name: "stock_minimo", label: "Stock mínimo", type: "number", min: 0, value: "" },
+        { name: "precio_venta", label: "Precio de venta", type: "number", min: 0, step: "0.01", value: "" },
         { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
         { name: "id_marca", label: "Marca", required: true, options: datos.marcas.map((m) => opcionCatalogo(m, m.id_marca, m.nombre, producto?.id_marca)).filter(Boolean), value: "" },
         { name: "id_categoria", label: "Categoría", required: true, options: datos.categorias.map((c) => opcionCatalogo(c, c.id_categoria, c.nombre, producto?.id_categoria)).filter(Boolean), value: "" },
-        { name: "id_descuento", label: "Descuento", required: true, options: datos.descuentos.map((d) => opcionCatalogo(d, d.id_descuento, `${d.nombre} · ${d.mayorista ? "Mayorista" : "Minorista"} · ${d.cantidad ?? "Sin cantidad"}`, producto?.id_descuento)).filter(Boolean), value: "" },
+        { name: "id_descuento", label: "Descuento", required: true, options: datos.descuentos.map((d) => opcionCatalogo(d, d.id_descuento, `${d.nombre} · ${d.mayorista ? "Mayorista" : "Minorista"} · ${formatearPorcentaje(d.cantidad)}`, producto?.id_descuento)).filter(Boolean), value: "" },
     ];
     const guardar = async (entrada) => {
         const { fotoArchivo, fotoQuitar, ...body } = entrada;
@@ -99,14 +103,14 @@ export default function GestionProductos() {
         <PageShell
             header={
                 <PageHeader
-                    eyebrow="— PANEL DE ADMINISTRACIÓN"
+                    eyebrow={soloLectura ? "— PANEL DE CAJA" : "— PANEL DE ADMINISTRACIÓN"}
                     title="Productos"
                     image={IMAGENES.admin.productos}
-                    actions={
+                    actions={soloLectura ? undefined : (
                         <button className={`btn ${styles.botonNuevo}`} onClick={() => { setProducto(null); setAbierto(true); }}>
                             + Nuevo Producto
                         </button>
-                    }
+                    )}
                 />
             }
         >
@@ -118,8 +122,8 @@ export default function GestionProductos() {
                     <div className="col-12 col-md-6 col-lg-4" key={prod.id_producto}>
                         <CardProducto
                             producto={prod}
-                            onEditar={() => { setProducto(prod); setAbierto(true); }}
-                            onCambioEstado={(estado) => cambiarEstado(prod, estado)}
+                            onEditar={soloLectura ? undefined : () => { setProducto(prod); setAbierto(true); }}
+                            onCambioEstado={soloLectura ? undefined : (estado) => cambiarEstado(prod, estado)}
                         />
                     </div>
                 ))}

@@ -244,7 +244,7 @@ export default function Liquidaciones() {
                                 </div>
                                 <div className={`modal-body scrollbar-app ${modalStyles.cuerpo}`}>
                                     <div className="mb-3">
-                                        <label className="form-label" htmlFor="liq-empleado">Empleado</label>
+                                        <label className="form-label" htmlFor="liq-empleado">Empleado <span className="obligatorio">*</span></label>
                                         <select id="liq-empleado" className={`form-select ${modalStyles.input}`} value={form.id_empleado} onChange={(e) => setForm({ ...form, id_empleado: e.target.value })} required>
                                             <option value="">Seleccionar...</option>
                                             {empleados.map((emp) => (
@@ -256,11 +256,11 @@ export default function Liquidaciones() {
                                     </div>
                                     <div className="row">
                                         <div className="col-md-6 mb-3">
-                                            <label className="form-label" htmlFor="liq-inicio">Fecha inicio</label>
+                                            <label className="form-label" htmlFor="liq-inicio">Fecha inicio <span className="obligatorio">*</span></label>
                                             <input id="liq-inicio" type="date" className={`form-control ${modalStyles.input}`} value={form.fecha_inicio} onChange={(e) => setForm({ ...form, fecha_inicio: e.target.value })} required />
                                         </div>
                                         <div className="col-md-6 mb-3">
-                                            <label className="form-label" htmlFor="liq-fin">Fecha fin</label>
+                                            <label className="form-label" htmlFor="liq-fin">Fecha fin <span className="obligatorio">*</span></label>
                                             <input id="liq-fin" type="date" className={`form-control ${modalStyles.input}`} value={form.fecha_fin} onChange={(e) => setForm({ ...form, fecha_fin: e.target.value })} required />
                                         </div>
                                     </div>
@@ -270,11 +270,11 @@ export default function Liquidaciones() {
                                     </div>
                                     <div className="row">
                                         <div className="col-md-6 mb-3">
-                                            <label className="form-label" htmlFor="liq-comision">Total comisión</label>
+                                            <label className="form-label" htmlFor="liq-comision">Total comisión <span className="obligatorio">*</span></label>
                                             <input id="liq-comision" type="number" min="0" step="0.01" className={`form-control ${modalStyles.input}`} value={form.total_comision} onChange={(e) => setForm({ ...form, total_comision: e.target.value })} required />
                                         </div>
                                         <div className="col-md-6 mb-3">
-                                            <label className="form-label" htmlFor="liq-pagar">Total a pagar</label>
+                                            <label className="form-label" htmlFor="liq-pagar">Total a pagar <span className="obligatorio">*</span></label>
                                             <input id="liq-pagar" type="number" min="0" step="0.01" className={`form-control ${modalStyles.input}`} value={form.total_a_pagar} onChange={(e) => setForm({ ...form, total_a_pagar: e.target.value })} required />
                                         </div>
                                     </div>

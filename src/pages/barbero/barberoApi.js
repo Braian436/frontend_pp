@@ -60,8 +60,10 @@ function horaCorta(valor) {
 }
 
 export function normalizarTurno(turno) {
+    const origen = turno.origen ?? (turno.id_express ? "express" : "turno");
     return {
-        id: turno.id_turno ?? turno.id,
+        id: turno.id_express ?? turno.id_turno ?? turno.id,
+        origen,
         fecha: turno.fecha,
         horaInicio: horaCorta(turno.hora ?? turno.hora_inicio),
         horaFin: turno.hora_fin ? horaCorta(turno.hora_fin) : null,
@@ -79,10 +81,31 @@ export async function obtenerResumenBarbero({ empleado, fecha, signal } = {}) {
     return apiRequest(`/dashboard/barbero/${query ? `?${query}` : ""}`, { signal });
 }
 
+export async function obtenerClientela({ empleado, signal } = {}) {
+    const consulta = new URLSearchParams();
+    if (empleado) consulta.set("empleado", empleado);
+    const datos = await apiRequest(`/turnos/clientela/?${consulta}`, { signal });
+    return extraerFilas(datos);
+}
+
+export async function listarServiciosBarbero({ empleado, signal } = {}) {
+    if (!empleado) return [];
+    const datos = await apiRequest(
+        `/servicios/?id_empleado=${encodeURIComponent(empleado)}`,
+        { signal }
+    );
+    return extraerFilas(datos);
+}
+
 export async function listarTurnosBarbero({ empleado, fecha, signal } = {}) {
     const consulta = new URLSearchParams();
     if (empleado) consulta.set("empleado", empleado);
     if (fecha) consulta.set("fecha", fecha);
-    const datos = await apiRequest(`/turnos/?${consulta}`, { signal });
-    return extraerFilas(datos).map(normalizarTurno);
+    const [datos, expresos] = await Promise.all([
+        apiRequest(`/turnos/?${consulta}`, { signal }),
+        apiRequest(`/turnos-express/?${consulta}`, { signal }).catch(() => []),
+    ]);
+    return [...extraerFilas(datos), ...extraerFilas(expresos)]
+        .map(normalizarTurno)
+        .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
 }

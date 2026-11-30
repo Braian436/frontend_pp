@@ -16,7 +16,7 @@ export default function AdminCatalogModal({
     const [form, setForm] = useState(() => Object.fromEntries(campos.map(({ name, value, options, multiple }) => {
         const inicial = item?.[name] ?? item?.[value] ?? value;
         if (multiple) return [name, Array.isArray(inicial) ? inicial.map(String) : []];
-        return [name, options ? String(inicial) : inicial];
+        return [name, options ? String(inicial) : (inicial ?? "")];
     })));
     const [error, setError] = useState("");
     const [fotoUrl, setFotoUrl] = useState(fotoActual || "");
@@ -72,7 +72,10 @@ export default function AdminCatalogModal({
                             )}
                             {campos.map((campo) => (
                                 <div className="mb-3" key={campo.name}>
-                                    <label className="form-label" htmlFor={`catalogo-${campo.name}`}>{campo.label}</label>
+                                    <label className="form-label" htmlFor={`catalogo-${campo.name}`}>
+                                        {campo.label}
+                                        {campo.required && <span className="obligatorio"> *</span>}
+                                    </label>
                                     {campo.multiple ? (
                                         <div className={styles.multiLista}>
                                             {campo.options.length ? campo.options.map((option) => {
@@ -103,6 +106,7 @@ export default function AdminCatalogModal({
                                     ) : (
                                         <input id={`catalogo-${campo.name}`} className={`form-control ${styles.input}`} type={campo.type || "text"} min={campo.min} step={campo.step} value={form[campo.name]} onChange={(e) => setForm({ ...form, [campo.name]: e.target.value })} required={campo.required} />
                                     )}
+                                    {campo.help && <small className={styles.ayuda}>{campo.help}</small>}
                                 </div>
                             ))}
                             {error && <p className={styles.error} role="alert">{error}</p>}

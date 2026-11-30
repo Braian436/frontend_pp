@@ -86,9 +86,54 @@
     font-size: 14.4px;
 }
 
+.itemServicio {
+    width: 100%;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.itemServicio:hover,
+.itemServicio:focus-visible {
+    border-color: #d9c493;
+}
+
+.itemSeleccionado {
+    border-color: #d9c493;
+    background: rgba(217, 196, 147, 0.12);
+}
+
+.seleccion {
+    color: #d9c493 !important;
+    font-size: 11px !important;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
 .item span {
     color: #8f897e;
     font-size: 12.48px;
+}
+
+.accionesProducto {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.precioItem {
+    width: 96px;
+    padding: 6.4px;
+    border: 1px solid #383838;
+    border-radius: 10px;
+    background: #0e0d0d;
+    color: #fff;
+    text-align: right;
+    color-scheme: dark;
 }
 
 .cantidad {

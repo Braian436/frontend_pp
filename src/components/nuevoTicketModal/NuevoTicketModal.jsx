@@ -7,6 +7,15 @@ import styles from "./NuevoTicketModal.module.css";
 
 const idDe = (fila) => String(fila?.id_servicio ?? fila?.id_producto ?? fila?.id ?? "");
 
+const descuentoDe = (producto, cantidad) => {
+    const valor = Number(producto?.descuento_cantidad ?? 0);
+    if (!valor) return 0;
+    const porcentaje = valor > 1 ? valor / 100 : valor;
+    const nombre = String(producto?.descuento_nombre ?? "").replace(/\s/g, "").toLowerCase();
+    if (nombre.includes("2x1") && cantidad % 2 !== 0) return 0;
+    return Math.min(porcentaje, 1);
+};
+
 export default function NuevoTicketModal({
     onCerrar,
     onConfirmar,
@@ -17,6 +26,9 @@ export default function NuevoTicketModal({
     const [clientes, setClientes] = useState([]);
     const [servicios, setServicios] = useState([]);
     const [productos, setProductos] = useState([]);
+    const [barberos, setBarberos] = useState([]);
+    const [asignaciones, setAsignaciones] = useState([]);
+    const [barbero, setBarbero] = useState("");
     const [errorLocal, setErrorLocal] = useState("");
 
     const [modoCliente, setModoCliente] = useState("existente");
@@ -27,9 +39,9 @@ export default function NuevoTicketModal({
         apellido: "",
         telefono: "",
     });
-    const [cantServicios, setCantServicios] = useState({});
+    const [serviciosSeleccionados, setServiciosSeleccionados] = useState({});
     const [cantProductos, setCantProductos] = useState({});
-    const [descuento, setDescuento] = useState("");
+    const [preciosProductos, setPreciosProductos] = useState({});
 
     useEffect(() => {
         const controller = new AbortController();
@@ -39,30 +51,36 @@ export default function NuevoTicketModal({
             const pedir = (ruta) =>
                 apiRequest(ruta, { signal: controller.signal }).catch(() => null);
 
-            const [clientesData, serviciosData, productosData, preciosData] =
+            const [clientesData, serviciosData, productosData, preciosData, barberosData, asignacionesData] =
                 await Promise.all([
                     pedir("/clientes/"),
                     pedir("/servicios/"),
                     pedir("/productos/"),
                     pedir("/productos/precios/"),
+                    pedir("/barberos/"),
+                    pedir("/empleados-servicios/"),
                 ]);
 
             if (!activo) return;
 
             setClientes(normalizarFilas(clientesData ?? [], ["clientes"]));
             setServicios(normalizarFilas(serviciosData ?? [], ["servicios"]));
+            setBarberos(normalizarFilas(barberosData ?? [], ["barberos"]));
+            setAsignaciones(normalizarFilas(asignacionesData ?? [], ["asignaciones"]));
 
             const filasProductos = normalizarFilas(productosData ?? [], ["productos"]);
             const filasPrecios = normalizarFilas(preciosData ?? [], ["precios"]);
             const precios = new Map(
                 filasPrecios.map((p) => [String(p.id_producto), p.precio_ultima_venta])
             );
-            setProductos(
-                filasProductos.map((p) => ({
-                    ...p,
-                    precio: precios.get(String(p.id_producto ?? p.id)) ?? null,
-                }))
-            );
+            const productosMapeados = filasProductos.map((p) => {
+                const precio = p.precio_venta ?? precios.get(String(p.id_producto ?? p.id)) ?? null;
+                return { ...p, precio };
+            });
+            setProductos(productosMapeados);
+            setPreciosProductos(Object.fromEntries(
+                productosMapeados.map((p) => [idDe(p), p.precio != null ? String(p.precio) : ""])
+            ));
 
             setCargando(false);
         };
@@ -82,29 +100,45 @@ export default function NuevoTicketModal({
         return completo.includes(texto) || String(c.telefono ?? "").includes(texto);
     });
 
-    const serviciosElegidos = servicios.filter(
-        (s) => (cantServicios[idDe(s)] ?? 0) > 0
+    const serviciosDelBarbero = barbero
+        ? servicios.filter((s) => asignaciones.some(
+            (a) => String(a.id_empleado) === String(barbero) &&
+                String(a.id_servicio) === String(idDe(s))
+        ))
+        : [];
+
+    const serviciosElegidos = serviciosDelBarbero.filter(
+        (s) => Boolean(serviciosSeleccionados[idDe(s)])
     );
     const productosElegidos = productos.filter(
-        (p) => p.precio != null && (cantProductos[idDe(p)] ?? 0) > 0
+        (p) => (cantProductos[idDe(p)] ?? 0) > 0
     );
 
     const totalServicios = serviciosElegidos.reduce(
-        (suma, s) => suma + Number(s.precio) * (cantServicios[idDe(s)] ?? 0),
+        (suma, s) => suma + Number(s.precio),
         0
     );
-    const totalProductos = productosElegidos.reduce(
-        (suma, p) => suma + Number(p.precio) * (cantProductos[idDe(p)] ?? 0),
-        0
-    );
+    const totalProductos = productosElegidos.reduce((suma, p) => {
+        const cantidad = cantProductos[idDe(p)] ?? 0;
+        const precio = Number(preciosProductos[idDe(p)]) || 0;
+        return suma + precio * cantidad * (1 - descuentoDe(p, cantidad));
+    }, 0);
     const subtotal = totalServicios + totalProductos;
-    const total = subtotal - (Number(descuento) || 0);
+    const total = subtotal;
 
     const cambiarCantidad = (setCantidades, id, cantidad) => {
         setCantidades((previas) => ({
             ...previas,
             [id]: Math.max(0, Math.floor(Number(cantidad) || 0)),
         }));
+    };
+
+    const alternarServicio = (id) => {
+        setServiciosSeleccionados((previos) => ({
+            ...previos,
+            [id]: !previos[id],
+        }));
+        setErrorLocal("");
     };
 
     const confirmar = () => {
@@ -132,11 +166,20 @@ export default function NuevoTicketModal({
 
         const listaServicios = serviciosElegidos.map((s) => ({
             id_servicio: Number(s.id_servicio ?? s.id),
-            cantidad: cantServicios[idDe(s)],
+            cantidad: 1,
         }));
+        const sinPrecio = productosElegidos.filter((p) => {
+            const valor = preciosProductos[idDe(p)];
+            return valor === "" || valor == null || Number.isNaN(Number(valor)) || Number(valor) < 0;
+        });
+        if (sinPrecio.length) {
+            setErrorLocal(`Indicá el precio de venta de: ${sinPrecio.map((p) => p.nombre).join(", ")}.`);
+            return;
+        }
         const listaProductos = productosElegidos.map((p) => ({
             id_producto: Number(p.id_producto ?? p.id),
             cantidad: cantProductos[idDe(p)],
+            precio_unitario: Number(preciosProductos[idDe(p)]),
         }));
 
         if (!listaServicios.length && !listaProductos.length) {
@@ -144,12 +187,17 @@ export default function NuevoTicketModal({
             return;
         }
 
+        if (listaServicios.length && !barbero) {
+            setErrorLocal("Elegí el barbero que va a realizar el servicio.");
+            return;
+        }
+
         setErrorLocal("");
         onConfirmar({
             ...datosCliente,
+            ...(barbero ? { id_empleado: Number(barbero) } : {}),
             servicios: listaServicios,
             productos: listaProductos,
-            descuento: Number(descuento) || 0,
         });
     };
 
@@ -259,32 +307,62 @@ export default function NuevoTicketModal({
                     </div>
 
                     <div className={styles.seccion}>
+                        <label className={styles.etiqueta} htmlFor="ticket-barbero">
+                            Barbero {serviciosElegidos.length > 0
+                                ? <span className="obligatorio">*</span>
+                                : "(opcional)"}
+                        </label>
+                        <select
+                            id="ticket-barbero"
+                            className={styles.input}
+                            value={barbero}
+                            onChange={(e) => {
+                                setBarbero(e.target.value);
+                                setServiciosSeleccionados({});
+                                setErrorLocal("");
+                            }}
+                        >
+                            <option value="">
+                                {serviciosElegidos.length > 0
+                                    ? "Elegí un barbero"
+                                    : "Sin barbero (solo productos)"}
+                            </option>
+                            {barberos.map((b) => (
+                                <option key={b.id_empleado ?? b.id} value={b.id_empleado ?? b.id}>
+                                    {[b.nombre, b.apellido].filter(Boolean).join(" ")}
+                                </option>
+                            ))}
+                        </select>
+                        {serviciosElegidos.length > 0 && (
+                            <p className={styles.aviso}>Obligatorio para tickets con servicios.</p>
+                        )}
+                    </div>
+
+                    <div className={styles.seccion}>
                         <div className={styles.etiqueta}>Servicios</div>
-                        {servicios.length === 0 ? (
-                            <p className={styles.aviso}>No hay servicios cargados.</p>
+                        {!barbero ? (
+                            <p className={styles.aviso}>Elegí un barbero para ver los servicios que realiza.</p>
+                        ) : serviciosDelBarbero.length === 0 ? (
+                            <p className={styles.aviso}>Este barbero no tiene servicios asignados.</p>
                         ) : (
                             <ul className={`${styles.lista} scrollbar-app`}>
-                                {servicios.map((s) => {
+                                {serviciosDelBarbero.map((s) => {
                                     const id = idDe(s);
+                                    const seleccionado = Boolean(serviciosSeleccionados[id]);
                                     return (
-                                        <li key={id} className={styles.item}>
-                                            <div>
-                                                <strong>{s.nombre}</strong>
-                                                <span>{dinero(s.precio)}</span>
-                                            </div>
-                                            <input
-                                                className={styles.cantidad}
-                                                type="number"
-                                                min="0"
-                                                value={cantServicios[id] ?? 0}
-                                                onChange={(e) =>
-                                                    cambiarCantidad(
-                                                        setCantServicios,
-                                                        id,
-                                                        e.target.value
-                                                    )
-                                                }
-                                            />
+                                        <li key={id}>
+                                            <button
+                                                type="button"
+                                                className={`${styles.item} ${styles.itemServicio} ${seleccionado ? styles.itemSeleccionado : ""}`}
+                                                aria-pressed={seleccionado}
+                                                onClick={() => alternarServicio(id)}
+                                            >
+                                                <div>
+                                                    <strong>{s.nombre}</strong>
+                                                    <span>{dinero(s.precio)}</span>
+                                                </div>
+                                                {seleccionado && <span className={styles.seleccion}>Seleccionado</span>}
+                                            </button>
                                         </li>
                                     );
                                 })}
@@ -300,53 +378,51 @@ export default function NuevoTicketModal({
                             <ul className={`${styles.lista} scrollbar-app`}>
                                 {productos.map((p) => {
                                     const id = idDe(p);
-                                    const sinPrecio = p.precio == null;
                                     const sinStock = Number(p.stock_actual) <= 0;
                                     return (
                                         <li key={id} className={styles.item}>
                                             <div>
                                                 <strong>{p.nombre}</strong>
-                                                <span>
-                                                    {sinPrecio
-                                                        ? "Sin precio"
-                                                        : dinero(p.precio)}
-                                                    {!sinPrecio &&
-                                                        ` · stock ${p.stock_actual}`}
-                                                </span>
+                                                <span>Stock {p.stock_actual}</span>
                                             </div>
-                                            <input
-                                                className={styles.cantidad}
-                                                type="number"
-                                                min="0"
-                                                disabled={sinPrecio || sinStock}
-                                                value={cantProductos[id] ?? 0}
-                                                onChange={(e) =>
-                                                    cambiarCantidad(
-                                                        setCantProductos,
-                                                        id,
-                                                        e.target.value
-                                                    )
-                                                }
-                                            />
+                                            <div className={styles.accionesProducto}>
+                                                <input
+                                                    className={styles.precioItem}
+                                                    type="number"
+                                                    min="0"
+                                                    step="0.01"
+                                                    inputMode="decimal"
+                                                    placeholder="Precio"
+                                                    aria-label={`Precio de venta de ${p.nombre}`}
+                                                    value={preciosProductos[id] ?? ""}
+                                                    onChange={(e) =>
+                                                        setPreciosProductos((previos) => ({
+                                                            ...previos,
+                                                            [id]: e.target.value,
+                                                        }))
+                                                    }
+                                                />
+                                                <input
+                                                    className={styles.cantidad}
+                                                    type="number"
+                                                    min="0"
+                                                    disabled={sinStock}
+                                                    aria-label={`Cantidad de ${p.nombre}`}
+                                                    value={cantProductos[id] ?? 0}
+                                                    onChange={(e) =>
+                                                        cambiarCantidad(
+                                                            setCantProductos,
+                                                            id,
+                                                            e.target.value
+                                                        )
+                                                    }
+                                                />
+                                            </div>
                                         </li>
                                     );
                                 })}
                             </ul>
                         )}
-                    </div>
-
-                    <div className={styles.descuento}>
-                        <label htmlFor="ticket-descuento">Descuento (opcional)</label>
-                        <input
-                            id="ticket-descuento"
-                            className={styles.input}
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            placeholder="0"
-                            value={descuento}
-                            onChange={(e) => setDescuento(e.target.value)}
-                        />
                     </div>
 
                     <p className={styles.total}>

@@ -46,7 +46,7 @@ export default function LoginForm({ onIngresar }) {
                     className={`form-label ${styles.etiqueta}`}
                     htmlFor={`${id}-usuario`}
                 >
-                    Usuario
+                    Usuario <span className="obligatorio">*</span>
                 </label>
                 <input
                     id={`${id}-usuario`}
@@ -65,7 +65,7 @@ export default function LoginForm({ onIngresar }) {
                     className={`form-label ${styles.etiqueta}`}
                     htmlFor={`${id}-password`}
                 >
-                    Contraseña
+                    Contraseña <span className="obligatorio">*</span>
                 </label>
                 <div className={styles.grupoPassword}>
                     <input

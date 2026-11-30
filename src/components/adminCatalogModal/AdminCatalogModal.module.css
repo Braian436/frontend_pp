@@ -7,6 +7,7 @@
 .input { background: #0e0d0d; border: 1px solid #383838; color: #fff; color-scheme: dark; }
 .input:focus { background: #0e0d0d; border-color: #d9c493; color: #fff; box-shadow: none; }
 .error { color: #d8897d; margin: 0; }
+.ayuda { display: block; margin-top: 4px; color: #8f897b; font-size: 11.52px; }
 .cancelar { border: 1px solid #555; color: #ddd; }
 .cancelar:hover { background: #333; color: #fff; }
 .guardar { background: #d9c493; border: 1px solid #d9c493; color: #111; font-weight: 700; }
