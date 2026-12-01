@@ -248,13 +248,14 @@ export default function MovimientoCajaModal({
 
             {esIngreso && !esEfectivo && (
                 <p className={styles.nota}>
-                    Se cobra el total exacto con {METODOS[metodo].toLowerCase()}.
+                    Se registra como {METODOS[metodo].toLowerCase()}. No suma al
+                    saldo esperado en efectivo, pero sí al total en caja.
                 </p>
             )}
 
             {esEgreso && metodo !== "efectivo" && (
                 <p className={styles.nota}>
-                    Se descuenta por {METODOS[metodo].toLowerCase()}; no afecta el
+                    Se descuenta del saldo en transferencia; no afecta el
                     efectivo del cajón.
                 </p>
             )}
