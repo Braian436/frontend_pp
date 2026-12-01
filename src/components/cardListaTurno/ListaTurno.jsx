@@ -152,6 +152,8 @@ export default function ListaTurno() {
   const nombreProfesional = nombre || usuario || "Profesional";
   const inicial = nombreProfesional.trim().charAt(0).toUpperCase() || "P";
   const etiquetaRol = rol === "Administrador" ? "Administrador" : "Barbero profesional";
+  // El barbero inicia el turno; el cajero lo finaliza al cobrar el ticket.
+  const puedeFinalizar = rol !== "Barbero";
 
   return (
     <section className={styles.contenedor}>
@@ -219,7 +221,11 @@ export default function ListaTurno() {
               servicio={turno.servicio}
               estado={turno.estado}
               onIniciar={() => iniciarTurno(turno)}
-              onFinalizar={turno.origen === "express" ? undefined : () => finalizarTurno(turno.id)}
+              onFinalizar={
+                puedeFinalizar && turno.origen !== "express"
+                  ? () => finalizarTurno(turno.id)
+                  : undefined
+              }
             />
           ))
         )}

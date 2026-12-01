@@ -10,7 +10,7 @@ export default function AgendaBarbero() {
         <PageHeader
           eyebrow="PANEL DEL BARBERO"
           title="MI AGENDA"
-          description="Consultá tus turnos"
+          description="Iniciá tus turnos. El cajero los finaliza al cobrar."
           image={IMAGENES.barbero.agenda}
         />
       }
