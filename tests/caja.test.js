@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
     calcularResumen,
+    normalizarMetodo,
     normalizarTicket,
 } from "../src/pages/cajero/cajaData.js";
 
@@ -28,6 +29,30 @@ test("clasifica tickets anulados y cancelados", () => {
     assert.equal(anulada.motivoAnulacion, "Cobro duplicado");
     assert.equal(anulada.anuladaPor, "Gabicajero");
     assert.equal(cancelada.estado, "cancelada");
+});
+
+test("separa el saldo esperado en efectivo y en transferencia", () => {
+    const resumen = calcularResumen(
+        { saldoInicial: 10000 },
+        [
+            { tipo: "ingreso", monto: 5000, metodo: "efectivo" },
+            { tipo: "ingreso", monto: 4000, metodo: "transferencia" },
+            { tipo: "egreso", monto: 2000, metodo: "efectivo" },
+            { tipo: "egreso", monto: 3000, metodo: "transferencia" },
+        ],
+        []
+    );
+
+    assert.equal(resumen.saldoEsperadoEfectivo, 13000);
+    assert.equal(resumen.saldoEsperadoTransferencia, 1000);
+    assert.equal(resumen.totalCaja, 14000);
+    assert.equal(resumen.saldoEsperado, 13000);
+});
+
+test("unifica tarjeta con transferencia", () => {
+    assert.equal(normalizarMetodo("Tarjeta"), "transferencia");
+    assert.equal(normalizarMetodo("transferencia"), "transferencia");
+    assert.equal(normalizarMetodo("efectivo"), "efectivo");
 });
 
 test("el resumen descuenta las anulaciones de la caja", () => {

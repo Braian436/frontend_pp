@@ -109,14 +109,14 @@ export const ETIQUETAS = {
 
 export const METODOS = {
     efectivo: "Efectivo",
-    tarjeta: "Tarjeta",
     transferencia: "Transferencia",
 };
 
 export const normalizarMetodo = (valor) => {
     const texto = String(valor ?? "").toLowerCase();
-    if (texto.includes("tarj")) return "tarjeta";
-    if (texto.includes("transf")) return "transferencia";
+    // "Tarjeta" se unificó con transferencia: ambos son cobros electrónicos
+    // y no forman parte del efectivo del cajón.
+    if (texto.includes("tarj") || texto.includes("transf")) return "transferencia";
     return "efectivo";
 };
 
@@ -302,6 +302,10 @@ export const calcularResumen = (caja, movimientos, tickets) => {
     );
     const efectivoEnCajon =
         apertura + ingresosEfectivo + propinas - egresosEfectivo;
+    const saldoEsperadoEfectivo = efectivoEnCajon;
+    const saldoEsperadoTransferencia =
+        ingresosElectronicos - egresosElectronicos;
+    const totalCaja = saldoEsperadoEfectivo + saldoEsperadoTransferencia;
 
     return {
         apertura,
@@ -316,6 +320,9 @@ export const calcularResumen = (caja, movimientos, tickets) => {
         egresosElectronicos,
         propinas,
         efectivoEnCajon,
+        saldoEsperadoEfectivo,
+        saldoEsperadoTransferencia,
+        totalCaja,
         saldoEsperado: efectivoEnCajon,
         cajaDelDia: apertura + ingresos - egresos,
         pendientes,

@@ -82,16 +82,18 @@ export default function CierreCajaModal({
                     </dd>
                 </div>
                 <div>
-                    <dt>Tarjeta / transferencia</dt>
+                    <dt>Ingresos por transferencia</dt>
                     <dd>{dinero(resumen.ingresosElectronicos)}</dd>
-                </div>
-                <div>
-                    <dt>Egresos</dt>
-                    <dd className={styles.rojo}>- {dinero(resumen.egresos)}</dd>
                 </div>
                 <div>
                     <dt>Egresos en efectivo</dt>
                     <dd className={styles.rojo}>- {dinero(resumen.egresosEfectivo)}</dd>
+                </div>
+                <div>
+                    <dt>Egresos por transferencia</dt>
+                    <dd className={styles.rojo}>
+                        - {dinero(resumen.egresosElectronicos)}
+                    </dd>
                 </div>
                 <div>
                     <dt>Anulaciones</dt>
@@ -99,15 +101,23 @@ export default function CierreCajaModal({
                         - {dinero(resumen.anulaciones)}
                     </dd>
                 </div>
-                <div>
-                    <dt>Propinas</dt>
-                    <dd>{dinero(resumen.propinas)}</dd>
+                <div className={styles.esperado}>
+                    <dt>Saldo esperado en efectivo</dt>
+                    <dd>{dinero(resumen.saldoEsperadoEfectivo)}</dd>
                 </div>
                 <div className={styles.esperado}>
-                    <dt>Saldo esperado</dt>
-                    <dd>{dinero(resumen.saldoEsperado)}</dd>
+                    <dt>Saldo esperado en transferencia</dt>
+                    <dd>{dinero(resumen.saldoEsperadoTransferencia)}</dd>
+                </div>
+                <div className={`${styles.esperado} ${styles.totalCaja}`}>
+                    <dt>Total en caja</dt>
+                    <dd>{dinero(resumen.totalCaja)}</dd>
                 </div>
             </dl>
+            <p className={styles.nota}>
+                La diferencia se calcula sobre el efectivo contado. Las
+                transferencias se informan aparte y no forman parte del cajón.
+            </p>
 
             {resumen.ventasAnuladas?.length > 0 && (
                 <div className={styles.anuladas}>
@@ -198,7 +208,7 @@ export default function CierreCajaModal({
                           : styles.rojo
                 }`}
             >
-                Diferencia: <strong>{dinero(diferencia)}</strong>
+                Diferencia de efectivo: <strong>{dinero(diferencia)}</strong>
                 {diferencia > 0 && " (sobrante)"}
                 {diferencia < 0 && " (faltante)"}
             </p>
