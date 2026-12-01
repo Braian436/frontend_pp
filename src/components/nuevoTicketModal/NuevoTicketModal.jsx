@@ -3,6 +3,14 @@ import { LuTicket } from "react-icons/lu";
 import CajaModal from "../cajaModal/CajaModal.jsx";
 import { apiRequest } from "../../api/apiRequest.js";
 import { dinero, normalizarFilas } from "../../pages/cajero/cajaData.js";
+import {
+    MENSAJES,
+    esNombrePersona,
+    esTelefono,
+    limpiarDecimal,
+    limpiarNombrePersona,
+    limpiarTelefono,
+} from "../../validacion/campos.js";
 import styles from "./NuevoTicketModal.module.css";
 
 const idDe = (fila) => String(fila?.id_servicio ?? fila?.id_producto ?? fila?.id ?? "");
@@ -41,6 +49,7 @@ export default function NuevoTicketModal({
         apellido: "",
         telefono: "",
     });
+    const [intentoCliente, setIntentoCliente] = useState(false);
     const [serviciosSeleccionados, setServiciosSeleccionados] = useState({});
     const [cantProductos, setCantProductos] = useState({});
     const [preciosProductos, setPreciosProductos] = useState({});
@@ -135,8 +144,16 @@ export default function NuevoTicketModal({
     const cambiarCantidad = (setCantidades, id, cantidad) => {
         setCantidades((previas) => ({
             ...previas,
-            [id]: Math.max(0, Math.floor(Number(cantidad) || 0)),
+            [id]: Math.max(0, Math.min(999, Math.floor(Number(cantidad) || 0))),
         }));
+    };
+
+    const errorCliente = (campo) => {
+        if (!intentoCliente || modoCliente !== "nuevo") return "";
+        if (campo === "nombre" && !esNombrePersona(clienteNuevo.nombre, 80)) return MENSAJES.nombre;
+        if (campo === "apellido" && !esNombrePersona(clienteNuevo.apellido, 50)) return MENSAJES.apellido;
+        if (campo === "telefono" && !esTelefono(clienteNuevo.telefono, { obligatorio: true })) return MENSAJES.telefono;
+        return "";
     };
 
     const alternarServicio = (id) => {
@@ -156,9 +173,18 @@ export default function NuevoTicketModal({
             }
             datosCliente = { id_cliente: Number(clienteSeleccionado) };
         } else {
+            setIntentoCliente(true);
             const { nombre, apellido, telefono } = clienteNuevo;
-            if (!nombre.trim() || !apellido.trim() || !telefono.trim()) {
-                setErrorLocal("Completá nombre, apellido y teléfono del cliente.");
+            if (!esNombrePersona(nombre, 80)) {
+                setErrorLocal(MENSAJES.nombre);
+                return;
+            }
+            if (!esNombrePersona(apellido, 50)) {
+                setErrorLocal(MENSAJES.apellido);
+                return;
+            }
+            if (!esTelefono(telefono, { obligatorio: true })) {
+                setErrorLocal(MENSAJES.telefono);
                 return;
             }
             datosCliente = {
@@ -279,39 +305,55 @@ export default function NuevoTicketModal({
                             </>
                         ) : (
                             <div className={styles.gridCliente}>
-                                <input
-                                    className={styles.input}
-                                    placeholder="Nombre"
-                                    value={clienteNuevo.nombre}
-                                    onChange={(e) =>
-                                        setClienteNuevo((v) => ({
-                                            ...v,
-                                            nombre: e.target.value,
-                                        }))
-                                    }
-                                />
-                                <input
-                                    className={styles.input}
-                                    placeholder="Apellido"
-                                    value={clienteNuevo.apellido}
-                                    onChange={(e) =>
-                                        setClienteNuevo((v) => ({
-                                            ...v,
-                                            apellido: e.target.value,
-                                        }))
-                                    }
-                                />
-                                <input
-                                    className={styles.input}
-                                    placeholder="Teléfono"
-                                    value={clienteNuevo.telefono}
-                                    onChange={(e) =>
-                                        setClienteNuevo((v) => ({
-                                            ...v,
-                                            telefono: e.target.value,
-                                        }))
-                                    }
-                                />
+                                <div>
+                                    <input
+                                        className={`${styles.input} ${errorCliente("nombre") ? "is-invalid" : ""}`}
+                                        placeholder="Nombre"
+                                        maxLength={80}
+                                        aria-invalid={Boolean(errorCliente("nombre"))}
+                                        value={clienteNuevo.nombre}
+                                        onChange={(e) =>
+                                            setClienteNuevo((v) => ({
+                                                ...v,
+                                                nombre: limpiarNombrePersona(e.target.value, 80),
+                                            }))
+                                        }
+                                    />
+                                    {errorCliente("nombre") && <small className="text-danger d-block">{errorCliente("nombre")}</small>}
+                                </div>
+                                <div>
+                                    <input
+                                        className={`${styles.input} ${errorCliente("apellido") ? "is-invalid" : ""}`}
+                                        placeholder="Apellido"
+                                        maxLength={50}
+                                        aria-invalid={Boolean(errorCliente("apellido"))}
+                                        value={clienteNuevo.apellido}
+                                        onChange={(e) =>
+                                            setClienteNuevo((v) => ({
+                                                ...v,
+                                                apellido: limpiarNombrePersona(e.target.value, 50),
+                                            }))
+                                        }
+                                    />
+                                    {errorCliente("apellido") && <small className="text-danger d-block">{errorCliente("apellido")}</small>}
+                                </div>
+                                <div>
+                                    <input
+                                        className={`${styles.input} ${errorCliente("telefono") ? "is-invalid" : ""}`}
+                                        placeholder="Teléfono"
+                                        maxLength={16}
+                                        inputMode="numeric"
+                                        aria-invalid={Boolean(errorCliente("telefono"))}
+                                        value={clienteNuevo.telefono}
+                                        onChange={(e) =>
+                                            setClienteNuevo((v) => ({
+                                                ...v,
+                                                telefono: limpiarTelefono(e.target.value),
+                                            }))
+                                        }
+                                    />
+                                    {errorCliente("telefono") && <small className="text-danger d-block">{errorCliente("telefono")}</small>}
+                                </div>
                             </div>
                         )}
                     </div>
@@ -408,7 +450,7 @@ export default function NuevoTicketModal({
                                                     onChange={(e) =>
                                                         setPreciosProductos((previos) => ({
                                                             ...previos,
-                                                            [id]: e.target.value,
+                                                            [id]: limpiarDecimal(e.target.value),
                                                         }))
                                                     }
                                                 />

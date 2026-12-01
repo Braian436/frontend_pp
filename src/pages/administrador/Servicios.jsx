@@ -11,6 +11,12 @@ import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogMo
 import fondo from "../../assets/fondoservicio1.jpg";
 import styles from "./Administrador.module.css";
 import { construirFormData, construirServicio, extraerFilas } from "./adminCrud";
+import {
+    MENSAJES,
+    esDecimalNoNegativo,
+    limpiarDecimal,
+    limpiarTexto,
+} from "../../validacion/campos.js";
 
 export default function Servicios({ administracion = false }) {
     const [datos, setDatos] = useState({ servicios: [], barberos: [], asignaciones: [] });
@@ -75,9 +81,34 @@ export default function Servicios({ administracion = false }) {
     });
 
     const campos = [
-        { name: "nombre", label: "Nombre", required: true, value: "" },
-        { name: "descripcion", label: "Descripción", value: "" },
-        { name: "precio", label: "Precio", type: "number", min: 0, step: "0.01", required: true, value: "" },
+        {
+            name: "nombre",
+            label: "Nombre",
+            required: true,
+            value: "",
+            maxLength: 100,
+            sanitize: (valor) => limpiarTexto(valor, 100),
+            validate: (valor) => String(valor ?? "").trim() ? "" : "Completá el nombre.",
+        },
+        {
+            name: "descripcion",
+            label: "Descripción",
+            value: "",
+            maxLength: 255,
+            sanitize: (valor) => limpiarTexto(valor, 255),
+        },
+        {
+            name: "precio",
+            label: "Precio",
+            type: "number",
+            min: 0,
+            step: "0.01",
+            required: true,
+            value: "",
+            inputMode: "decimal",
+            sanitize: limpiarDecimal,
+            validate: (valor) => esDecimalNoNegativo(valor) ? "" : MENSAJES.decimalNoNegativo,
+        },
         { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
         {
             name: "barberosIds",

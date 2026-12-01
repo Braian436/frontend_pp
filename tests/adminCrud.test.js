@@ -42,7 +42,9 @@ test("crea empleados sin campos de cuenta cuando no se solicitan", () => {
         nombre: "Ana",
         apellido: "Pérez",
         dni: "12345678",
+        telefono: "",
         porcentaje_comision: 15,
+        estado: "activo",
     });
 });
 
@@ -59,7 +61,9 @@ test("incluye solo los datos de cuenta proporcionados en una edición parcial", 
         nombre: "Ana",
         apellido: "Pérez",
         dni: "12345678",
+        telefono: "",
         porcentaje_comision: 15,
+        estado: "activo",
         usuario: "ana",
         grupo_usuario: "Barberos",
     });
@@ -83,7 +87,7 @@ test("omite la cuenta cuando no hay cambios informados", () => {
 
 test("exige el conjunto completo de cuenta solo cuando el empleado aún no tiene cuenta", () => {
     assert.equal(validarCuentaEmpleado({}), "");
-    assert.equal(validarCuentaEmpleado({ usuario: "ana" }), "Completá usuario, contraseña y grupo para crear la cuenta.");
+    assert.equal(validarCuentaEmpleado({ usuario: "ana" }), "Completá usuario y contraseña, o dejá ambos vacíos.");
     assert.equal(validarCuentaEmpleado({
         usuario: "ana",
         contrasena: "Clave!123",
@@ -139,6 +143,7 @@ test("construye payloads de catálogo y rutas detalle REST", () => {
         nombre: "Corte",
         descripcion: "Corte clásico",
         precio: 11000,
+        estado: false,
     });
     assert.equal(rutaDetalle("/productos/", "12"), "/productos/12/");
 });
@@ -158,6 +163,7 @@ test("construye payload de producto con stock, estado y relaciones", () => {
         descripcion: "Fijación",
         stock_actual: 12,
         stock_minimo: null,
+        precio_venta: null,
         estado: true,
         id_marca: 2,
         id_categoria: 4,

@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 
 import { apiRequest } from "../../api/apiRequest.js";
+import {
+    MENSAJES,
+    esFechaNoFutura,
+    esNombrePersona,
+    esTelefono,
+    limpiarNombrePersona,
+    limpiarTelefono,
+} from "../../validacion/campos.js";
 import styles from "./ReservaTurnoModal.module.css";
 
 const campos = [["nombre", "NOMBRE"], ["apellido", "APELLIDO"], ["telefono", "TEL/CELULAR"]];
@@ -35,6 +43,7 @@ export default function ReservaTurnoModal({
     const [buscandoCliente, setBuscandoCliente] = useState(false);
     const [reservando, setReservando] = useState(false);
     const [errorReserva, setErrorReserva] = useState("");
+    const [intento, setIntento] = useState(false);
     const mostrarHora = !hora;
 
     useEffect(() => {
@@ -66,7 +75,7 @@ export default function ReservaTurnoModal({
         if (!esCliente) return undefined;
 
         const telefono = formulario.telefono.trim();
-        if (telefono.replace(/\D/g, "").length < 6) return undefined;
+        if (!esTelefono(telefono, { obligatorio: true })) return undefined;
 
         let activo = true;
         const timer = setTimeout(async () => {
@@ -99,9 +108,16 @@ export default function ReservaTurnoModal({
     }, [esCliente, formulario.telefono]);
 
     const cambiarCampo = ({ target: { name, value } }) => {
+        const limpio = name === "nombre"
+            ? limpiarNombrePersona(value, 80)
+            : name === "apellido"
+                ? limpiarNombrePersona(value, 50)
+                : name === "telefono"
+                    ? limpiarTelefono(value)
+                    : value;
         setFormulario((previo) => ({
             ...previo,
-            [name]: value,
+            [name]: limpio,
             ...(name === "telefono" && esCliente ? { nombre: "", apellido: "" } : {}),
         }));
         if (name === "telefono") {
@@ -110,10 +126,23 @@ export default function ReservaTurnoModal({
         }
     };
 
+    const errorCampo = (name) => {
+        if (!intento) return "";
+        if (name === "nombre" && !esNombrePersona(formulario.nombre, 80)) return MENSAJES.nombre;
+        if (name === "apellido" && !esNombrePersona(formulario.apellido, 50)) return MENSAJES.apellido;
+        if (name === "telefono" && !esTelefono(formulario.telefono, { obligatorio: true })) return MENSAJES.telefono;
+        if (name === "fecha_nacimiento" && formulario.fecha_nacimiento && !esFechaNoFutura(formulario.fecha_nacimiento)) return MENSAJES.fechaFutura;
+        return "";
+    };
+
     const buscarCliente = async () => {
         const telefono = formulario.telefono.trim();
         if (!telefono) {
             setErrorReserva("Ingresá el teléfono para buscarte.");
+            return;
+        }
+        if (!esTelefono(telefono, { obligatorio: true })) {
+            setErrorReserva(MENSAJES.telefono);
             return;
         }
         setBuscandoCliente(true);
@@ -145,6 +174,7 @@ export default function ReservaTurnoModal({
     const confirmar = async (evento) => {
         evento.preventDefault();
         if (reservando) return;
+        setIntento(true);
 
         if (!formulario.id_servicio) {
             setErrorReserva("Seleccioná un servicio.");
@@ -158,8 +188,20 @@ export default function ReservaTurnoModal({
             setErrorReserva("No encontramos un cliente con ese teléfono. Desmarcá “Ya soy cliente” para registrarlo.");
             return;
         }
-        if (!formulario.nombre.trim() || !formulario.apellido.trim() || !formulario.telefono.trim()) {
-            setErrorReserva("Completá nombre, apellido y teléfono.");
+        if (!esNombrePersona(formulario.nombre, 80)) {
+            setErrorReserva(MENSAJES.nombre);
+            return;
+        }
+        if (!esNombrePersona(formulario.apellido, 50)) {
+            setErrorReserva(MENSAJES.apellido);
+            return;
+        }
+        if (!esTelefono(formulario.telefono, { obligatorio: true })) {
+            setErrorReserva(MENSAJES.telefono);
+            return;
+        }
+        if (formulario.fecha_nacimiento && !esFechaNoFutura(formulario.fecha_nacimiento)) {
+            setErrorReserva(MENSAJES.fechaFutura);
             return;
         }
 
@@ -228,20 +270,26 @@ export default function ReservaTurnoModal({
                         )}
                         {campos.map(([name, label]) => {
                             const bloqueado = esCliente && (name === "nombre" || name === "apellido");
+                            const mensaje = errorCampo(name);
                             return (
-                                <input
-                                    key={name}
-                                    className={`form-control mb-3 ${styles.campo} ${bloqueado ? styles.campoBloqueado : ""}`}
-                                    type="text"
-                                    name={name}
-                                    aria-label={label}
-                                    placeholder={`${label}:`}
-                                    value={formulario[name]}
-                                    onChange={cambiarCampo}
-                                    readOnly={bloqueado}
-                                    aria-readonly={bloqueado}
-                                    required
-                                />
+                                <div key={name}>
+                                    <input
+                                        className={`form-control mb-3 ${styles.campo} ${bloqueado ? styles.campoBloqueado : ""} ${mensaje ? "is-invalid" : ""}`}
+                                        type="text"
+                                        name={name}
+                                        aria-label={label}
+                                        placeholder={`${label}:`}
+                                        value={formulario[name]}
+                                        onChange={cambiarCampo}
+                                        readOnly={bloqueado}
+                                        aria-readonly={bloqueado}
+                                        aria-invalid={Boolean(mensaje)}
+                                        maxLength={name === "telefono" ? 16 : name === "nombre" ? 80 : 50}
+                                        inputMode={name === "telefono" ? "numeric" : undefined}
+                                        required
+                                    />
+                                    {mensaje && <small className="text-danger d-block mb-2">{mensaje}</small>}
+                                </div>
                             );
                         })}
                         {!esCliente && (
@@ -249,14 +297,18 @@ export default function ReservaTurnoModal({
                                 <span>FECHA DE NACIMIENTO</span>
                                 <input
                                     id="fechaNacimiento"
-                                    className={`form-control mb-3 ${styles.campo} ${styles.campoCalendario}`}
+                                    className={`form-control mb-3 ${styles.campo} ${styles.campoCalendario} ${errorCampo("fecha_nacimiento") ? "is-invalid" : ""}`}
                                     type="date"
                                     name="fecha_nacimiento"
                                     aria-label="Fecha de nacimiento"
+                                    aria-invalid={Boolean(errorCampo("fecha_nacimiento"))}
                                     value={formulario.fecha_nacimiento}
                                     onChange={cambiarCampo}
                                     max={fechaLocal(new Date())}
                                 />
+                                {errorCampo("fecha_nacimiento") && (
+                                    <small className="text-danger d-block mb-2">{errorCampo("fecha_nacimiento")}</small>
+                                )}
                             </label>
                         )}
                         {mostrarHora && (

@@ -6,6 +6,12 @@ import PageState from "../../components/pageLayout/PageState.jsx";
 import { IMAGENES } from "../../datos.js";
 import { cargarProductosCompraApi, crearCompraApi, listarComprasApi } from "../../api/comprasApi.js";
 import styles from "./Administrador.module.css";
+import {
+    esDecimalNoNegativo,
+    esEnteroPositivo,
+    limpiarDecimal,
+    limpiarEntero,
+} from "../../validacion/campos.js";
 
 const nuevaLinea = () => ({ id_producto: "", cantidad: "1", precio_unitario: "" });
 const dinero = (importe) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" }).format(importe);
@@ -21,6 +27,7 @@ export default function Compras() {
     const [lineas, setLineas] = useState([nuevaLinea()]);
     const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState("");
+    const [intento, setIntento] = useState(false);
 
     const solicitarDatos = useCallback((numeroPagina) => Promise.all([
         cargarProductosCompraApi(),
@@ -59,15 +66,53 @@ export default function Compras() {
         void cargar(numeroPagina);
     };
 
-    const actualizarLinea = (indice, campo, valor) => setLineas((actuales) =>
-        actuales.map((linea, posicion) => posicion === indice ? { ...linea, [campo]: valor } : linea)
-    );
+    const actualizarLinea = (indice, campo, valor) => {
+        const limpiar = campo === "cantidad"
+            ? limpiarEntero
+            : campo === "precio_unitario"
+                ? limpiarDecimal
+                : (dato) => dato;
+        setLineas((actuales) =>
+            actuales.map((linea, posicion) => posicion === indice ? { ...linea, [campo]: limpiar(valor) } : linea)
+        );
+        setError("");
+    };
     const total = lineas.reduce((suma, linea) =>
         suma + Number(linea.cantidad || 0) * Number(linea.precio_unitario || 0), 0
     );
 
+    const errorLinea = (linea) => {
+        if (!intento) return "";
+        if (!linea.id_producto) return "Seleccioná un producto.";
+        if (!esEnteroPositivo(linea.cantidad)) return "La cantidad debe ser un entero mayor a cero.";
+        if (!esDecimalNoNegativo(linea.precio_unitario)) return "Ingresá un costo válido.";
+        return "";
+    };
+
     const registrar = async (evento) => {
         evento.preventDefault();
+        setIntento(true);
+        setError("");
+        if (!lineas.length) {
+            setError("Agregá al menos un producto.");
+            return;
+        }
+        if (lineas.some((linea) => !linea.id_producto)) {
+            setError("Seleccioná un producto en cada línea.");
+            return;
+        }
+        if (new Set(lineas.map((linea) => String(linea.id_producto))).size !== lineas.length) {
+            setError("No repitas el mismo producto en dos líneas.");
+            return;
+        }
+        if (lineas.some((linea) => !esEnteroPositivo(linea.cantidad))) {
+            setError("La cantidad debe ser un entero mayor a cero.");
+            return;
+        }
+        if (lineas.some((linea) => !esDecimalNoNegativo(linea.precio_unitario))) {
+            setError("Ingresá un costo unitario válido.");
+            return;
+        }
         setGuardando(true);
         setError("");
         try {
@@ -97,7 +142,7 @@ export default function Compras() {
                     title="Compras"
                     image={IMAGENES.admin.compras}
                     actions={
-                        <button className={`btn ${styles.botonNuevo}`} onClick={() => { setError(""); setAbierto(true); }}>
+                        <button className={`btn ${styles.botonNuevo}`} onClick={() => { setError(""); setIntento(false); setAbierto(true); }}>
                             + Registrar compra
                         </button>
                     }
@@ -148,22 +193,27 @@ export default function Compras() {
                             <div className="row g-2 align-items-end mb-3" key={indice}>
                                 <div className="col-12 col-md-5">
                                     <label className="form-label" htmlFor={`producto-${indice}`}>Producto <span className="obligatorio">*</span></label>
-                                    <select id={`producto-${indice}`} className="form-select" value={linea.id_producto} onChange={(evento) => actualizarLinea(indice, "id_producto", evento.target.value)} required>
+                                    <select id={`producto-${indice}`} className={`form-select ${intento && !linea.id_producto ? "is-invalid" : ""}`} value={linea.id_producto} onChange={(evento) => actualizarLinea(indice, "id_producto", evento.target.value)} required>
                                         <option value="">Seleccionar producto...</option>
                                         {productos.map((producto) => <option key={producto.id_producto} value={producto.id_producto}>{producto.nombre}</option>)}
                                     </select>
                                 </div>
                                 <div className="col-6 col-md-2">
                                     <label className="form-label" htmlFor={`cantidad-${indice}`}>Cantidad <span className="obligatorio">*</span></label>
-                                    <input id={`cantidad-${indice}`} className="form-control" type="number" min="1" value={linea.cantidad} onChange={(evento) => actualizarLinea(indice, "cantidad", evento.target.value)} required />
+                                    <input id={`cantidad-${indice}`} className={`form-control ${errorLinea(linea) && !esEnteroPositivo(linea.cantidad) ? "is-invalid" : ""}`} type="number" min="1" inputMode="numeric" value={linea.cantidad} onChange={(evento) => actualizarLinea(indice, "cantidad", evento.target.value)} required />
                                 </div>
                                 <div className="col-6 col-md-3">
                                     <label className="form-label" htmlFor={`precio-${indice}`}>Costo unitario <span className="obligatorio">*</span></label>
-                                    <input id={`precio-${indice}`} className="form-control" type="number" min="0" step="0.01" value={linea.precio_unitario} onChange={(evento) => actualizarLinea(indice, "precio_unitario", evento.target.value)} required />
+                                    <input id={`precio-${indice}`} className={`form-control ${errorLinea(linea) && !esDecimalNoNegativo(linea.precio_unitario) ? "is-invalid" : ""}`} type="number" min="0" step="0.01" inputMode="decimal" value={linea.precio_unitario} onChange={(evento) => actualizarLinea(indice, "precio_unitario", evento.target.value)} required />
                                 </div>
                                 <div className="col-12 col-md-2">
                                     <button type="button" className={`btn w-100 ${styles.botonCancelar}`} disabled={lineas.length === 1} onClick={() => setLineas((actuales) => actuales.filter((_, posicion) => posicion !== indice))}>Quitar</button>
                                 </div>
+                                {errorLinea(linea) && (
+                                    <div className="col-12">
+                                        <p className="text-danger small mb-0" role="alert">{errorLinea(linea)}</p>
+                                    </div>
+                                )}
                             </div>
                         ))}
                         <button type="button" className={`btn ${styles.botonSecundario}`} onClick={() => setLineas((actuales) => [...actuales, nuevaLinea()])}>+ Agregar producto</button>

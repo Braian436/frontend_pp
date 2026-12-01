@@ -9,6 +9,14 @@ import CardProducto from "../../components/cardProducto/CardProducto";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import styles from "./Administrador.module.css";
 import { construirFormData, construirProducto, formatearPorcentaje } from "./adminCrud";
+import {
+    MENSAJES,
+    esDecimalNoNegativo,
+    esEnteroPositivo,
+    limpiarDecimal,
+    limpiarEntero,
+    limpiarTexto,
+} from "../../validacion/campos.js";
 
 export default function GestionProductos({ soloLectura = false }) {
     const [datos, setDatos] = useState({ productos: [], marcas: [], categorias: [], descuentos: [], precios: [] });
@@ -57,11 +65,54 @@ export default function GestionProductos({ soloLectura = false }) {
     };
 
     const campos = [
-        { name: "nombre", label: "Nombre", required: true, value: "" },
-        { name: "descripcion", label: "Descripción", value: "" },
-        { name: "stock_actual", label: "Stock actual", type: "number", min: 0, required: true, value: "" },
-        { name: "stock_minimo", label: "Stock mínimo", type: "number", min: 0, value: "" },
-        { name: "precio_venta", label: "Precio de venta", type: "number", min: 0, step: "0.01", value: "" },
+        {
+            name: "nombre",
+            label: "Nombre",
+            required: true,
+            value: "",
+            maxLength: 100,
+            sanitize: (valor) => limpiarTexto(valor, 100),
+            validate: (valor) => String(valor ?? "").trim() ? "" : "Completá el nombre.",
+        },
+        {
+            name: "descripcion",
+            label: "Descripción",
+            value: "",
+            maxLength: 255,
+            sanitize: (valor) => limpiarTexto(valor, 255),
+        },
+        {
+            name: "stock_actual",
+            label: "Stock actual",
+            type: "number",
+            min: 0,
+            required: true,
+            value: "",
+            inputMode: "numeric",
+            sanitize: limpiarEntero,
+            validate: (valor) => esEnteroPositivo(valor, { min: 0 }) ? "" : MENSAJES.entero,
+        },
+        {
+            name: "stock_minimo",
+            label: "Stock mínimo",
+            type: "number",
+            min: 0,
+            value: "",
+            inputMode: "numeric",
+            sanitize: limpiarEntero,
+            validate: (valor) => String(valor ?? "").trim() === "" || esEnteroPositivo(valor, { min: 0 }) ? "" : MENSAJES.entero,
+        },
+        {
+            name: "precio_venta",
+            label: "Precio de venta",
+            type: "number",
+            min: 0,
+            step: "0.01",
+            value: "",
+            inputMode: "decimal",
+            sanitize: limpiarDecimal,
+            validate: (valor) => String(valor ?? "").trim() === "" || esDecimalNoNegativo(valor) ? "" : MENSAJES.decimalNoNegativo,
+        },
         { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
         { name: "id_marca", label: "Marca", required: true, options: datos.marcas.map((m) => opcionCatalogo(m, m.id_marca, m.nombre, producto?.id_marca)).filter(Boolean), value: "" },
         { name: "id_categoria", label: "Categoría", required: true, options: datos.categorias.map((c) => opcionCatalogo(c, c.id_categoria, c.nombre, producto?.id_categoria)).filter(Boolean), value: "" },

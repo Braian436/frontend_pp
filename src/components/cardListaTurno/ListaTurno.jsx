@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 
 import { apiRequest } from "../../api/apiRequest.js";
 import { urlArchivo } from "../../api/media.js";
@@ -21,8 +20,7 @@ const FILTROS = [
 
 export default function ListaTurno() {
   const { idEmpleado, nombre, usuario, rol } = useAuth();
-  const [params] = useSearchParams();
-  const empleado = params.get("empleado") || idEmpleado || "";
+  const empleado = idEmpleado || "";
 
   const [turnos, setTurnos] = useState([]);
   const [filtro, setFiltro] = useState("todos");

@@ -8,6 +8,12 @@ import CardProducto from "../../components/cardProducto/CardProducto";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import styles from "./Administrador.module.css";
 import { extraerFilas, formatearPorcentaje } from "./adminCrud";
+import {
+    MENSAJES,
+    esPorcentaje,
+    limpiarDecimal,
+    limpiarTexto,
+} from "../../validacion/campos.js";
 
 const CONFIGS = {
     marcas: {
@@ -16,7 +22,15 @@ const CONFIGS = {
         pk: "id_marca",
         conEstado: true,
         campos: [
-            { name: "nombre", label: "Nombre", required: true, value: "" },
+            {
+                name: "nombre",
+                label: "Nombre",
+                required: true,
+                value: "",
+                maxLength: 80,
+                sanitize: (valor) => limpiarTexto(valor, 80),
+                validate: (valor) => String(valor ?? "").trim() ? "" : "Completá el nombre.",
+            },
             { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
         ],
         payload: (b) => ({ nombre: b.nombre.trim(), estado: b.estado === "true" || b.estado === true }),
@@ -28,8 +42,22 @@ const CONFIGS = {
         pk: "id_categoria",
         conEstado: true,
         campos: [
-            { name: "nombre", label: "Nombre", required: true, value: "" },
-            { name: "descripcion", label: "Descripción", value: "" },
+            {
+                name: "nombre",
+                label: "Nombre",
+                required: true,
+                value: "",
+                maxLength: 80,
+                sanitize: (valor) => limpiarTexto(valor, 80),
+                validate: (valor) => String(valor ?? "").trim() ? "" : "Completá el nombre.",
+            },
+            {
+                name: "descripcion",
+                label: "Descripción",
+                value: "",
+                maxLength: 80,
+                sanitize: (valor) => limpiarTexto(valor, 80),
+            },
             { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
         ],
         payload: (b) => ({ nombre: b.nombre.trim(), descripcion: b.descripcion?.trim() ?? "", estado: b.estado === "true" || b.estado === true }),
@@ -41,9 +69,30 @@ const CONFIGS = {
         pk: "id_descuento",
         conEstado: true,
         campos: [
-            { name: "nombre", label: "Nombre", required: true, value: "" },
+            {
+                name: "nombre",
+                label: "Nombre",
+                required: true,
+                value: "",
+                maxLength: 80,
+                sanitize: (valor) => limpiarTexto(valor, 80),
+                validate: (valor) => String(valor ?? "").trim() ? "" : "Completá el nombre.",
+            },
             { name: "mayorista", label: "Tipo", options: [{ value: "false", label: "Minorista" }, { value: "true", label: "Mayorista" }], value: "false" },
-            { name: "cantidad", label: "Porcentaje de descuento", type: "number", min: 0, step: "0.01", required: true, value: "", help: "0.50 = 50%. Si el descuento es 2x1, se aplica solo con cantidades pares." },
+            {
+                name: "cantidad",
+                label: "Porcentaje de descuento",
+                type: "number",
+                min: 0,
+                max: 100,
+                step: "0.01",
+                required: true,
+                value: "",
+                inputMode: "decimal",
+                sanitize: limpiarDecimal,
+                validate: (valor) => esPorcentaje(valor) ? "" : MENSAJES.porcentaje,
+                help: "0.50 = 50%. Si el descuento es 2x1, se aplica solo con cantidades pares.",
+            },
             { name: "estado", label: "Estado", options: [{ value: "true", label: "Activo" }, { value: "false", label: "Inactivo" }], value: "true" },
         ],
         payload: (b) => ({ nombre: b.nombre.trim(), mayorista: b.mayorista === "true" || b.mayorista === true, cantidad: Number(b.cantidad), estado: b.estado === "true" || b.estado === true }),

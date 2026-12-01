@@ -1,4 +1,13 @@
 import { urlArchivo } from "../../api/media.js";
+import {
+    LIMITE_DNI,
+    LIMITE_NOMBRE_PERSONA,
+    esDocumento,
+    esNombrePersona,
+    esTelefono,
+    limpiarDocumento,
+    limpiarNombrePersona,
+} from "../../validacion/campos.js";
 
 export const extraerFilas = (data, clave) => {
     if (Array.isArray(data)) return data;
@@ -28,33 +37,23 @@ export const validarCatalogo = (item) => {
         : "Completá el nombre y un precio válido.";
 };
 
-export const LIMITE_NOMBRE_EMPLEADO = 99;
-export const LIMITE_DNI_EMPLEADO = 8;
+export const LIMITE_NOMBRE_EMPLEADO = LIMITE_NOMBRE_PERSONA;
+export const LIMITE_DNI_EMPLEADO = LIMITE_DNI;
 
 /** Quita números y recorta el texto para nombre y apellido del empleado. */
 export const limpiarNombreEmpleado = (valor) =>
-    String(valor ?? "")
-        .replace(/\d/g, "")
-        .slice(0, LIMITE_NOMBRE_EMPLEADO);
+    limpiarNombrePersona(valor, LIMITE_NOMBRE_EMPLEADO);
 
 /** Deja solo números y recorta el DNI a 8 caracteres. */
-export const limpiarDniEmpleado = (valor) =>
-    String(valor ?? "")
-        .replace(/\D/g, "")
-        .slice(0, LIMITE_DNI_EMPLEADO);
+export const limpiarDniEmpleado = (valor) => limpiarDocumento(valor);
 
-export const esNombreValido = (valor) => {
-    const texto = String(valor ?? "").trim();
-    return texto.length > 0 && texto.length <= LIMITE_NOMBRE_EMPLEADO && !/\d/.test(texto);
-};
+export const esNombreValido = (valor) =>
+    esNombrePersona(valor, LIMITE_NOMBRE_EMPLEADO);
 
-export const esDniValido = (valor) => /^\d{7,8}$/.test(String(valor ?? "").trim());
+export const esDniValido = (valor) => esDocumento(valor);
 
 /** El teléfono es opcional: vacío es neutro, si se completa debe tener 7 a 16 dígitos. */
-export const esTelefonoValido = (valor) => {
-    const texto = String(valor ?? "").trim();
-    return texto === "" || (/^\d+$/.test(texto) && texto.length >= 7 && texto.length <= 16);
-};
+export const esTelefonoValido = (valor) => esTelefono(valor);
 
 export const validarCuentaEmpleado = (datos, tieneCuenta = false) => {
     const usuario = datos.usuario?.trim() ?? "";

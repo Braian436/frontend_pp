@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { FaCheckCircle, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { apiRequest } from "../../api/apiRequest.js";
 import ReservaTurnoModal from "../../components/reservaTurnoModal/ReservaTurnoModal.jsx";
@@ -13,7 +13,7 @@ const fechaLocal = (fecha) => `${fecha.getFullYear()}-${String(fecha.getMonth() 
 
 export default function TurnosDisponibles() {
     const request = apiRequest;
-    const [params] = useSearchParams();
+    const { state } = useLocation();
     const [inicio, setInicio] = useState(() => { const hoy = new Date(); hoy.setHours(12, 0, 0, 0); return hoy; });
     const [ahora, setAhora] = useState(() => new Date());
     const [seleccion, setSeleccion] = useState(null);
@@ -25,9 +25,9 @@ export default function TurnosDisponibles() {
     const [cargando, setCargando] = useState(true);
     const [errorDisponibilidad, setErrorDisponibilidad] = useState("");
     const [actualizar, setActualizar] = useState(0);
-    const empleado = params.get("barbero");
-    const barbero = params.get("nombre") || "Barbero";
-    const servicioParam = params.get("servicio") || "";
+    const empleado = state?.barberoId || "";
+    const barbero = state?.barberoNombre || "Barbero";
+    const servicioParam = state?.servicioId || "";
 
     const dias = useMemo(() => diasSinDomingo(inicio).map((fecha) => ({
         fecha,
@@ -115,6 +115,8 @@ export default function TurnosDisponibles() {
     const hoy = new Date(); hoy.setHours(12, 0, 0, 0);
     const semanaActual = fechaLocal(inicio) === fechaLocal(hoy);
     const semanaLimite = fechaLocal(inicio) >= fechaLocal(limiteInicio);
+
+    if (!empleado) return <Navigate to="/registrar-turno" replace />;
 
     return (
         <section className={styles.seccion} style={{ "--fondo-turnos": `url(${fondo})` }}>

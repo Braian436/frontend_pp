@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import ImagePicker from "../imagePicker/ImagePicker";
+import { useValidacionFormulario } from "../../validacion/useValidacionFormulario.js";
 import styles from "./AdminCatalogModal.module.css";
 
 export default function AdminCatalogModal({
@@ -13,11 +14,38 @@ export default function AdminCatalogModal({
     conFoto = false,
     fotoActual = "",
 }) {
-    const [form, setForm] = useState(() => Object.fromEntries(campos.map(({ name, value, options, multiple }) => {
-        const inicial = item?.[name] ?? item?.[value] ?? value;
-        if (multiple) return [name, Array.isArray(inicial) ? inicial.map(String) : []];
-        return [name, options ? String(inicial) : (inicial ?? "")];
-    })));
+    const inicial = useMemo(() => Object.fromEntries(campos.map(({ name, value, options, multiple }) => {
+        const valorInicial = item?.[name] ?? item?.[value] ?? value;
+        if (multiple) return [name, Array.isArray(valorInicial) ? valorInicial.map(String) : []];
+        return [name, options ? String(valorInicial) : (valorInicial ?? "")];
+    })), [campos, item]);
+
+    const reglas = useMemo(() => Object.fromEntries(campos.map((campo) => {
+        const validate = (valor) => {
+            const texto = String(valor ?? "").trim();
+            if (campo.required && (campo.multiple ? !valor?.length : texto === "")) {
+                return `Completá ${campo.label.toLowerCase()}.`;
+            }
+            if (campo.min !== undefined && texto !== "" && (Number.isNaN(Number(texto)) || Number(texto) < campo.min)) {
+                return `${campo.label} debe ser válido.`;
+            }
+            return campo.validate ? campo.validate(valor) : "";
+        };
+        return [campo.name, { sanitize: campo.sanitize, validate }];
+    })), [campos]);
+
+    const {
+        valores,
+        setValores,
+        setCampo,
+        tocarCampo,
+        marcarIntento,
+        errores,
+        valido,
+        primerError,
+        claseCampo,
+    } = useValidacionFormulario({ inicial, reglas });
+
     const [error, setError] = useState("");
     const [fotoUrl, setFotoUrl] = useState(fotoActual || "");
     const [fotoArchivo, setFotoArchivo] = useState(null);
@@ -29,25 +57,25 @@ export default function AdminCatalogModal({
         setFotoQuitar(!file && Boolean(fotoActual));
     };
 
-    const toggleMulti = (name, val) => setForm((prev) => {
+    const cambiarCampo = (name, valor) => {
+        setError("");
+        setCampo(name, valor);
+    };
+
+    const toggleMulti = (name, val) => setValores((prev) => {
         const actuales = prev[name] ?? [];
         return { ...prev, [name]: actuales.includes(val) ? actuales.filter((x) => x !== val) : [...actuales, val] };
     });
 
     const submit = (evento) => {
         evento.preventDefault();
-        for (const campo of campos) {
-            if (campo.required && (campo.multiple ? !form[campo.name]?.length : String(form[campo.name] ?? "").trim() === "")) {
-                setError(`Completá ${campo.label.toLowerCase()}.`);
-                return;
-            }
-            if (campo.min !== undefined && (Number.isNaN(Number(form[campo.name])) || Number(form[campo.name]) < campo.min)) {
-                setError(`${campo.label} debe ser válido.`);
-                return;
-            }
+        marcarIntento();
+        if (!valido) {
+            setError(primerError || "Revisá los campos marcados.");
+            return;
         }
         setError("");
-        guardar({ ...form, fotoArchivo, fotoQuitar });
+        guardar({ ...valores, fotoArchivo, fotoQuitar });
     };
 
     return (
@@ -70,45 +98,71 @@ export default function AdminCatalogModal({
                                     />
                                 </div>
                             )}
-                            {campos.map((campo) => (
-                                <div className="mb-3" key={campo.name}>
-                                    <label className="form-label" htmlFor={`catalogo-${campo.name}`}>
-                                        {campo.label}
-                                        {campo.required && <span className="obligatorio"> *</span>}
-                                    </label>
-                                    {campo.multiple ? (
-                                        <div className={styles.multiLista}>
-                                            {campo.options.length ? campo.options.map((option) => {
-                                                const val = String(typeof option === "object" ? option.value : option);
-                                                const lbl = typeof option === "object" ? option.label : option;
-                                                const activo = form[campo.name]?.includes(val);
-                                                return (
-                                                    <label key={val} className={`${styles.multiItem} ${activo ? styles.multiItemActivo : ""}`}>
-                                                        <input type="checkbox" checked={activo} onChange={() => toggleMulti(campo.name, val)} />
-                                                        <span>{lbl}</span>
-                                                    </label>
-                                                );
-                                            }) : <span className={styles.vacio}>Sin opciones disponibles</span>}
-                                        </div>
-                                    ) : campo.options ? (
-                                        <select id={`catalogo-${campo.name}`} className={`form-select ${styles.input}`} value={form[campo.name]} onChange={(e) => setForm({ ...form, [campo.name]: e.target.value })}>
-                                            <option value="">Seleccionar...</option>
-                                            {campo.options.map((option) => (
-                                                <option
-                                                    key={typeof option === "object" ? option.value : option}
-                                                    value={typeof option === "object" ? option.value : option}
-                                                    disabled={typeof option === "object" ? Boolean(option.disabled) : false}
-                                                >
-                                                    {typeof option === "object" ? option.label : option}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    ) : (
-                                        <input id={`catalogo-${campo.name}`} className={`form-control ${styles.input}`} type={campo.type || "text"} min={campo.min} step={campo.step} value={form[campo.name]} onChange={(e) => setForm({ ...form, [campo.name]: e.target.value })} required={campo.required} />
-                                    )}
-                                    {campo.help && <small className={styles.ayuda}>{campo.help}</small>}
-                                </div>
-                            ))}
+                            {campos.map((campo) => {
+                                const mensaje = errores[campo.name];
+                                const clase = claseCampo(campo.name);
+                                return (
+                                    <div className="mb-3" key={campo.name}>
+                                        <label className="form-label" htmlFor={`catalogo-${campo.name}`}>
+                                            {campo.label}
+                                            {campo.required && <span className="obligatorio"> *</span>}
+                                        </label>
+                                        {campo.multiple ? (
+                                            <div className={styles.multiLista}>
+                                                {campo.options.length ? campo.options.map((option) => {
+                                                    const val = String(typeof option === "object" ? option.value : option);
+                                                    const lbl = typeof option === "object" ? option.label : option;
+                                                    const activo = valores[campo.name]?.includes(val);
+                                                    return (
+                                                        <label key={val} className={`${styles.multiItem} ${activo ? styles.multiItemActivo : ""}`}>
+                                                            <input type="checkbox" checked={activo} onChange={() => toggleMulti(campo.name, val)} />
+                                                            <span>{lbl}</span>
+                                                        </label>
+                                                    );
+                                                }) : <span className={styles.vacio}>Sin opciones disponibles</span>}
+                                            </div>
+                                        ) : campo.options ? (
+                                            <select
+                                                id={`catalogo-${campo.name}`}
+                                                className={`form-select ${styles.input} ${clase}`}
+                                                value={valores[campo.name]}
+                                                onChange={(e) => cambiarCampo(campo.name, e.target.value)}
+                                                onBlur={() => tocarCampo(campo.name)}
+                                                required={campo.required}
+                                                aria-invalid={clase === "is-invalid"}
+                                            >
+                                                <option value="">Seleccionar...</option>
+                                                {campo.options.map((option) => (
+                                                    <option
+                                                        key={typeof option === "object" ? option.value : option}
+                                                        value={typeof option === "object" ? option.value : option}
+                                                        disabled={typeof option === "object" ? Boolean(option.disabled) : false}
+                                                    >
+                                                        {typeof option === "object" ? option.label : option}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        ) : (
+                                            <input
+                                                id={`catalogo-${campo.name}`}
+                                                className={`form-control ${styles.input} ${clase}`}
+                                                type={campo.type || "text"}
+                                                min={campo.min}
+                                                step={campo.step}
+                                                maxLength={campo.maxLength}
+                                                inputMode={campo.inputMode}
+                                                value={valores[campo.name]}
+                                                onChange={(e) => cambiarCampo(campo.name, e.target.value)}
+                                                onBlur={() => tocarCampo(campo.name)}
+                                                required={campo.required}
+                                                aria-invalid={clase === "is-invalid"}
+                                            />
+                                        )}
+                                        {campo.help && <small className={styles.ayuda}>{campo.help}</small>}
+                                        {mensaje && <small className="text-danger d-block">{mensaje}</small>}
+                                    </div>
+                                );
+                            })}
                             {error && <p className={styles.error} role="alert">{error}</p>}
                             {apiError && <p className={styles.error} role="alert">{apiError}</p>}
                         </div>

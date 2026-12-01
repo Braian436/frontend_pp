@@ -2,6 +2,7 @@ import { useState } from "react";
 import { LuBan, LuCircleX, LuEye, LuEyeOff } from "react-icons/lu";
 
 import CajaModal from "../cajaModal/CajaModal.jsx";
+import { limpiarTexto } from "../../validacion/campos.js";
 import styles from "./AnularTicketModal.module.css";
 
 const dinero = (valor) =>
@@ -85,7 +86,7 @@ export default function AnularTicketModal({
                     value={motivo}
                     maxLength={200}
                     onChange={(evento) => {
-                        setMotivo(evento.target.value);
+                        setMotivo(limpiarTexto(evento.target.value, 200));
                         setErrorLocal("");
                     }}
                     placeholder={

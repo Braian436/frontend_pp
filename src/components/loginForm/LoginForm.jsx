@@ -12,6 +12,16 @@ export default function LoginForm({ onIngresar }) {
     const enviar = async (evento) => {
         evento.preventDefault();
         setError("");
+
+        if (!usuario.trim()) {
+            setError("Ingresá tu usuario.");
+            return;
+        }
+        if (!password) {
+            setError("Ingresá tu contraseña.");
+            return;
+        }
+
         setCargando(true);
 
         try {
@@ -56,6 +66,7 @@ export default function LoginForm({ onIngresar }) {
                     onChange={(evento) => setUsuario(evento.target.value)}
                     placeholder="Tu usuario"
                     autoComplete="username"
+                    maxLength={150}
                     required
                 />
             </div>
@@ -76,6 +87,7 @@ export default function LoginForm({ onIngresar }) {
                         onChange={(evento) => setPassword(evento.target.value)}
                         placeholder="Tu contraseña"
                         autoComplete="current-password"
+                        maxLength={128}
                         required
                     />
                     <button

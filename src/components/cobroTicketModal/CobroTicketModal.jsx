@@ -3,6 +3,10 @@ import { LuTicket } from "react-icons/lu";
 import CajaModal from "../cajaModal/CajaModal.jsx";
 import SelectorMetodo from "../selectorMetodo/SelectorMetodo.jsx";
 import { METODOS } from "../../pages/cajero/cajaData.js";
+import {
+    esDecimalNoNegativo,
+    limpiarDecimal,
+} from "../../validacion/campos.js";
 import styles from "./CobroTicketModal.module.css";
 
 const dinero = (valor) =>
@@ -26,6 +30,10 @@ export default function CobroTicketModal({
     const vuelto = (Number(montoRecibido) || 0) - ticket.monto;
 
     const confirmar = () => {
+        if (esEfectivo && !esDecimalNoNegativo(montoRecibido)) {
+            setErrorLocal("Ingresá un monto recibido válido.");
+            return;
+        }
         if (esEfectivo && Number(montoRecibido) < ticket.monto) {
             setErrorLocal("El monto recibido debe ser igual o mayor al total.");
             return;
@@ -76,9 +84,12 @@ export default function CobroTicketModal({
                             step="0.01"
                             inputMode="decimal"
                             value={montoRecibido}
-                            onChange={(evento) =>
-                                setMontoRecibido(evento.target.value)
-                            }
+                            onChange={(evento) => {
+                                setMontoRecibido(
+                                    limpiarDecimal(evento.target.value)
+                                );
+                                setErrorLocal("");
+                            }}
                         />
                     </label>
 

@@ -9,6 +9,11 @@ import {
 import CajaModal from "../cajaModal/CajaModal.jsx";
 import SelectorMetodo from "../selectorMetodo/SelectorMetodo.jsx";
 import { METODOS } from "../../pages/cajero/cajaData.js";
+import {
+    esDecimalNoNegativo,
+    limpiarDecimal,
+    limpiarTexto,
+} from "../../validacion/campos.js";
 import styles from "./MovimientoCajaModal.module.css";
 
 const CONFIG = {
@@ -71,15 +76,17 @@ export default function MovimientoCajaModal({
     const vuelto = (Number(montoRecibido) || 0) - total;
 
     const confirmar = () => {
-        if (!total || total <= 0) {
+        if (!esDecimalNoNegativo(monto) || total <= 0) {
             setErrorLocal("Ingresá un monto mayor a cero.");
             return;
         }
 
-        if (
-            esEfectivo &&
-            (montoRecibido === "" || Number(montoRecibido) < total)
-        ) {
+        if (esEfectivo && !esDecimalNoNegativo(montoRecibido)) {
+            setErrorLocal("Ingresá un monto recibido válido.");
+            return;
+        }
+
+        if (esEfectivo && Number(montoRecibido) < total) {
             setErrorLocal(
                 "El monto recibido debe ser igual o mayor al monto a cobrar."
             );
@@ -100,7 +107,7 @@ export default function MovimientoCajaModal({
         setErrorLocal("");
         onRegistrar({
             monto: total,
-            concepto,
+            concepto: concepto.trim(),
             metodo: esMovimiento ? metodo : "efectivo",
             montoRecibido: esEfectivo ? Number(montoRecibido) : null,
             usuario: esApertura ? usuario.trim() : undefined,
@@ -133,7 +140,10 @@ export default function MovimientoCajaModal({
                         inputMode="decimal"
                         placeholder="0"
                         value={monto}
-                        onChange={(evento) => setMonto(evento.target.value)}
+                        onChange={(evento) => {
+                            setMonto(limpiarDecimal(evento.target.value));
+                            setErrorLocal("");
+                        }}
                         autoFocus
                     />
                 </div>
@@ -212,9 +222,12 @@ export default function MovimientoCajaModal({
                             inputMode="decimal"
                             placeholder="0"
                             value={montoRecibido}
-                            onChange={(evento) =>
-                                setMontoRecibido(evento.target.value)
-                            }
+                            onChange={(evento) => {
+                                setMontoRecibido(
+                                    limpiarDecimal(evento.target.value)
+                                );
+                                setErrorLocal("");
+                            }}
                         />
                     </label>
 
@@ -254,7 +267,10 @@ export default function MovimientoCajaModal({
                     type="text"
                     maxLength={120}
                     value={concepto}
-                    onChange={(evento) => setConcepto(evento.target.value)}
+                    onChange={(evento) => {
+                        setConcepto(limpiarTexto(evento.target.value, 120));
+                        setErrorLocal("");
+                    }}
                 />
             </label>
 

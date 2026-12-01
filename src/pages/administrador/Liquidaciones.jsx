@@ -15,6 +15,11 @@ import {
 import { extraerFilas, obtenerId } from "./adminCrud.js";
 import styles from "./Administrador.module.css";
 import modalStyles from "../../components/adminCatalogModal/AdminCatalogModal.module.css";
+import {
+    esDecimalNoNegativo,
+    esRangoFechas,
+    limpiarDecimal,
+} from "../../validacion/campos.js";
 
 const vacio = () => {
     const hoy = new Date();
@@ -109,6 +114,10 @@ export default function Liquidaciones() {
             setError("Seleccioná empleado y periodo para calcular.");
             return;
         }
+        if (!esRangoFechas(form.fecha_inicio, form.fecha_fin)) {
+            setError("La fecha fin debe ser igual o posterior a la fecha inicio.");
+            return;
+        }
         setSaving(true);
         setError("");
         try {
@@ -134,6 +143,14 @@ export default function Liquidaciones() {
         e.preventDefault();
         if (!form.id_empleado || !form.fecha_inicio || !form.fecha_fin) {
             setError("Completá empleado y periodo.");
+            return;
+        }
+        if (!esRangoFechas(form.fecha_inicio, form.fecha_fin)) {
+            setError("La fecha fin debe ser igual o posterior a la fecha inicio.");
+            return;
+        }
+        if (!esDecimalNoNegativo(form.total_comision) || !esDecimalNoNegativo(form.total_a_pagar)) {
+            setError("Ingresá totales válidos, sin negativos.");
             return;
         }
         setSaving(true);
@@ -271,11 +288,11 @@ export default function Liquidaciones() {
                                     <div className="row">
                                         <div className="col-md-6 mb-3">
                                             <label className="form-label" htmlFor="liq-comision">Total comisión <span className="obligatorio">*</span></label>
-                                            <input id="liq-comision" type="number" min="0" step="0.01" className={`form-control ${modalStyles.input}`} value={form.total_comision} onChange={(e) => setForm({ ...form, total_comision: e.target.value })} required />
+                                            <input id="liq-comision" type="number" min="0" step="0.01" inputMode="decimal" className={`form-control ${modalStyles.input}`} value={form.total_comision} onChange={(e) => setForm({ ...form, total_comision: limpiarDecimal(e.target.value) })} required />
                                         </div>
                                         <div className="col-md-6 mb-3">
                                             <label className="form-label" htmlFor="liq-pagar">Total a pagar <span className="obligatorio">*</span></label>
-                                            <input id="liq-pagar" type="number" min="0" step="0.01" className={`form-control ${modalStyles.input}`} value={form.total_a_pagar} onChange={(e) => setForm({ ...form, total_a_pagar: e.target.value })} required />
+                                            <input id="liq-pagar" type="number" min="0" step="0.01" inputMode="decimal" className={`form-control ${modalStyles.input}`} value={form.total_a_pagar} onChange={(e) => setForm({ ...form, total_a_pagar: limpiarDecimal(e.target.value) })} required />
                                         </div>
                                     </div>
                                     <div className="mb-3">

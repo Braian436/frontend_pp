@@ -14,7 +14,6 @@ function inicialesDe(nombre) {
 }
 
 export default function CardBarbero( {id, nombre, foto, servicioId} ) {
-    const servicio = servicioId ? `&servicio=${encodeURIComponent(servicioId)}` : "";
     const imagen = urlArchivo(foto);
     return (
         <article className={`card d-flex flex-column flex-sm-row align-items-center gap-3 p-3 w-100 ${styles.card}`}>
@@ -28,7 +27,15 @@ export default function CardBarbero( {id, nombre, foto, servicioId} ) {
                 <h3 className={styles.nombre}>{nombre}</h3>
             </div>
 
-            <Link to={`/turnos-disponibles?barbero=${encodeURIComponent(id)}&nombre=${encodeURIComponent(nombre)}${servicio}`} className={`btn ${styles.botonReservar}`}>
+            <Link
+                to="/turnos-disponibles"
+                state={{
+                    barberoId: String(id),
+                    barberoNombre: nombre,
+                    servicioId: servicioId ? String(servicioId) : "",
+                }}
+                className={`btn ${styles.botonReservar}`}
+            >
                 Reservar Turno
             </Link>
         </article>

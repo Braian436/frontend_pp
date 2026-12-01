@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../auth/useAuth.js";
 import PageHeader from "../../components/pageLayout/PageHeader.jsx";
@@ -13,10 +12,7 @@ const SIN_EMPLEADO = "Tu usuario no tiene un barbero vinculado. Pedile al admini
 
 export default function HomeBarber() {
     const { idEmpleado, nombre, usuario } = useAuth();
-    const [params] = useSearchParams();
-
-    const empleadoUrl = params.get("empleado");
-    const empleado = empleadoUrl || idEmpleado || "";
+    const empleado = idEmpleado || "";
     const fecha = claveFecha(new Date());
 
     const [resumen, setResumen] = useState(null);

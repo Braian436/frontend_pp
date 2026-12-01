@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { LuEye, LuEyeOff, LuLock } from "react-icons/lu";
 import CajaModal from "../cajaModal/CajaModal.jsx";
+import {
+    esDecimalNoNegativo,
+    limpiarDecimal,
+    limpiarTexto,
+} from "../../validacion/campos.js";
 import styles from "./CierreCajaModal.module.css";
 
 const dinero = (valor) =>
@@ -30,7 +35,7 @@ export default function CierreCajaModal({
     const diferencia = (Number(saldoReal) || 0) - resumen.saldoEsperado;
 
     const confirmar = () => {
-        if (saldoReal === "" || Number.isNaN(Number(saldoReal))) {
+        if (!esDecimalNoNegativo(saldoReal)) {
             setErrorLocal("Ingresá el saldo real contado en el cajón.");
             return;
         }
@@ -47,7 +52,7 @@ export default function CierreCajaModal({
         setErrorLocal("");
         onConfirmar({
             saldoReal: Number(saldoReal),
-            observacion,
+            observacion: observacion.trim(),
             usuario: usuario.trim(),
             contrasena,
         });
@@ -133,7 +138,10 @@ export default function CierreCajaModal({
                     step="0.01"
                     inputMode="decimal"
                     value={saldoReal}
-                    onChange={(evento) => setSaldoReal(evento.target.value)}
+                    onChange={(evento) => {
+                        setSaldoReal(limpiarDecimal(evento.target.value));
+                        setErrorLocal("");
+                    }}
                 />
             </label>
 
@@ -204,7 +212,9 @@ export default function CierreCajaModal({
                     maxLength={240}
                     placeholder="Ej.: faltó cambio, se pagó un insumo..."
                     value={observacion}
-                    onChange={(evento) => setObservacion(evento.target.value)}
+                    onChange={(evento) =>
+                        setObservacion(limpiarTexto(evento.target.value, 240))
+                    }
                 />
             </label>
         </CajaModal>

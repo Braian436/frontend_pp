@@ -3,6 +3,12 @@ import { LuPlus } from "react-icons/lu";
 import CajaModal from "../cajaModal/CajaModal.jsx";
 import { apiRequest } from "../../api/apiRequest.js";
 import { normalizarFilas } from "../../pages/cajero/cajaData.js";
+import {
+    esDecimalNoNegativo,
+    esEnteroPositivo,
+    limpiarDecimal,
+    limpiarEntero,
+} from "../../validacion/campos.js";
 import styles from "./NuevoTicketModal.module.css";
 
 export default function AgregarItemTicketModal({ ticket, onCerrar, onConfirmar, procesando = false, error = "" }) {
@@ -56,8 +62,11 @@ export default function AgregarItemTicketModal({ ticket, onCerrar, onConfirmar, 
 
     const confirmar = () => {
         if (!idItem) { setLocalError("Seleccioná un ítem."); return; }
-        const cant = Math.max(1, Number(cantidad) || 1);
-        if (tipo === "producto" && (precio === "" || Number(precio) < 0 || Number.isNaN(Number(precio)))) {
+        if (!esEnteroPositivo(cantidad, { min: 1, max: 999 })) {
+            setLocalError("La cantidad debe ser un entero entre 1 y 999.");
+            return;
+        }
+        if (tipo === "producto" && !esDecimalNoNegativo(precio)) {
             setLocalError("Indicá el precio de venta del producto.");
             return;
         }
@@ -65,7 +74,7 @@ export default function AgregarItemTicketModal({ ticket, onCerrar, onConfirmar, 
         onConfirmar({
             tipo,
             id_item: Number(idItem),
-            cantidad: cant,
+            cantidad: Number(cantidad),
             ...(tipo === "producto" ? { precio_unitario: Number(precio) } : {}),
         });
     };
@@ -109,12 +118,12 @@ export default function AgregarItemTicketModal({ ticket, onCerrar, onConfirmar, 
                     {tipo === "producto" && (
                         <div className={styles.seccion}>
                             <label className={styles.etiqueta} htmlFor="agregar-precio">Precio unitario</label>
-                            <input id="agregar-precio" className={styles.input} type="number" min="0" step="0.01" inputMode="decimal" value={precio} onChange={(e) => setPrecio(e.target.value)} placeholder="Precio de venta" />
+                            <input id="agregar-precio" className={styles.input} type="number" min="0" step="0.01" inputMode="decimal" value={precio} onChange={(e) => { setPrecio(limpiarDecimal(e.target.value)); setLocalError(""); }} placeholder="Precio de venta" />
                         </div>
                     )}
                     <div className={styles.seccion}>
                         <label className={styles.etiqueta} htmlFor="agregar-cantidad">Cantidad</label>
-                        <input id="agregar-cantidad" className={styles.input} type="number" min="1" value={cantidad} onChange={(e) => setCantidad(e.target.value)} />
+                        <input id="agregar-cantidad" className={styles.input} type="number" min="1" max="999" inputMode="numeric" value={cantidad} onChange={(e) => { setCantidad(limpiarEntero(e.target.value, 3)); setLocalError(""); }} />
                     </div>
                 </>
             )}

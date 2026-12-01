@@ -7,6 +7,14 @@ import { IMAGENES } from "../../datos.js";
 import AdminCatalogModal from "../../components/adminCatalogModal/AdminCatalogModal";
 import styles from "./Administrador.module.css";
 import { extraerFilas } from "./adminCrud";
+import {
+    MENSAJES,
+    esFechaNoFutura,
+    esNombrePersona,
+    esTelefono,
+    limpiarNombrePersona,
+    limpiarTelefono,
+} from "../../validacion/campos.js";
 
 export default function Clientes() {
     const [clientes, setClientes] = useState([]);
@@ -52,10 +60,41 @@ export default function Clientes() {
     });
 
     const campos = [
-        { name: "nombre", label: "Nombre", required: true, value: "" },
-        { name: "apellido", label: "Apellido", required: true, value: "" },
-        { name: "telefono", label: "Teléfono", required: true, value: "" },
-        { name: "fecha_nacimiento", label: "Fecha de nacimiento", type: "date", value: "" },
+        {
+            name: "nombre",
+            label: "Nombre",
+            required: true,
+            value: "",
+            maxLength: 80,
+            sanitize: (valor) => limpiarNombrePersona(valor, 80),
+            validate: (valor) => esNombrePersona(valor, 80) ? "" : MENSAJES.nombre,
+        },
+        {
+            name: "apellido",
+            label: "Apellido",
+            required: true,
+            value: "",
+            maxLength: 50,
+            sanitize: (valor) => limpiarNombrePersona(valor, 50),
+            validate: (valor) => esNombrePersona(valor, 50) ? "" : MENSAJES.apellido,
+        },
+        {
+            name: "telefono",
+            label: "Teléfono",
+            required: true,
+            value: "",
+            maxLength: 16,
+            inputMode: "numeric",
+            sanitize: limpiarTelefono,
+            validate: (valor) => esTelefono(valor, { obligatorio: true }) ? "" : MENSAJES.telefono,
+        },
+        {
+            name: "fecha_nacimiento",
+            label: "Fecha de nacimiento",
+            type: "date",
+            value: "",
+            validate: (valor) => !valor || esFechaNoFutura(valor) ? "" : MENSAJES.fechaFutura,
+        },
     ];
 
     const guardar = async (body) => {
