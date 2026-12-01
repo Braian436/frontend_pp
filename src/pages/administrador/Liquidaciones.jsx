@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../../api/apiRequest.js";
-import ConfirmarEliminacionModal from "../../components/confirmarEliminacionModal/ConfirmarEliminacionModal.jsx";
 import PageHeader from "../../components/pageLayout/PageHeader.jsx";
 import PageShell from "../../components/pageLayout/PageShell.jsx";
 import PageState from "../../components/pageLayout/PageState.jsx";
@@ -9,7 +8,6 @@ import {
     calcularLiquidacionApi,
     crearLiquidacionApi,
     editarLiquidacionApi,
-    eliminarLiquidacionApi,
     listarLiquidacionesApi,
 } from "../../api/liquidacionesApi.js";
 import { extraerFilas, obtenerId } from "./adminCrud.js";
@@ -55,9 +53,8 @@ export default function Liquidaciones() {
     const [error, setError] = useState("");
     const [abierto, setAbierto] = useState(false);
     const [editando, setEditando] = useState(null);
-    const [liquidacionAEliminar, setLiquidacionAEliminar] = useState(null);
-    const [eliminando, setEliminando] = useState(false);
-    const [errorEliminar, setErrorEliminar] = useState("");
+    const [fechaDesde, setFechaDesde] = useState("");
+    const [fechaHasta, setFechaHasta] = useState("");
     const [form, setForm] = useState(vacio());
     const [calc, setCalc] = useState(null);
 
@@ -176,28 +173,16 @@ export default function Liquidaciones() {
         }
     };
 
-    const abrirEliminar = (item) => {
-        setErrorEliminar("");
-        setLiquidacionAEliminar(item);
-    };
-
-    const confirmarEliminar = async () => {
-        if (!liquidacionAEliminar) return;
-        setEliminando(true);
-        setErrorEliminar("");
-        try {
-            await eliminarLiquidacionApi(obtenerId(liquidacionAEliminar));
-            setLiquidacionAEliminar(null);
-            await cargar();
-        } catch (e) {
-            setErrorEliminar(e.message);
-        } finally {
-            setEliminando(false);
-        }
-    };
-
     const nombreEmpleado = (item) =>
         `${item.empleado_nombre ?? ""} ${item.empleado_apellido ?? ""}`.trim() || `Empleado #${item.id_empleado}`;
+
+    const filtradas = items.filter((item) => {
+        const inicio = aInputDate(item.fecha_inicio);
+        const fin = aInputDate(item.fecha_fin);
+        if (fechaDesde && fin < fechaDesde) return false;
+        if (fechaHasta && inicio > fechaHasta) return false;
+        return true;
+    });
 
     return (
         <PageShell
@@ -212,42 +197,83 @@ export default function Liquidaciones() {
         >
             {loading && <PageState tipo="loading" mensaje="Cargando liquidaciones..." />}
             {error && !abierto && <PageState tipo="error" mensaje={error} />}
-            <div className="row g-4">
-                    {items.map((item) => (
-                        <div className="col-12 col-md-6 col-lg-4" key={obtenerId(item)}>
-                            <div className={`card h-100 ${styles.tarjetaOscura}`}>
-                                <div className="card-body d-flex flex-column gap-2">
-                                    <div className="d-flex justify-content-between align-items-start gap-2">
-                                        <h2 className="h5 mb-0">{nombreEmpleado(item)}</h2>
-                                        <span className={`badge ${item.estado ? "text-bg-success" : "text-bg-warning"}`}>
-                                            {item.estado ? "Pagada" : "Pendiente"}
-                                        </span>
+
+            <div className={styles.filtrosFecha}>
+                <div className={styles.fechaFiltro}>
+                    <label htmlFor="liq-desde">Desde</label>
+                    <input
+                        id="liq-desde"
+                        type="date"
+                        value={fechaDesde}
+                        max={fechaHasta || undefined}
+                        onChange={(e) => setFechaDesde(e.target.value)}
+                    />
+                </div>
+                <div className={styles.fechaFiltro}>
+                    <label htmlFor="liq-hasta">Hasta</label>
+                    <input
+                        id="liq-hasta"
+                        type="date"
+                        value={fechaHasta}
+                        min={fechaDesde || undefined}
+                        onChange={(e) => setFechaHasta(e.target.value)}
+                    />
+                </div>
+                {(fechaDesde || fechaHasta) && (
+                    <button
+                        type="button"
+                        className={styles.limpiarFecha}
+                        onClick={() => {
+                            setFechaDesde("");
+                            setFechaHasta("");
+                        }}
+                    >
+                        Limpiar
+                    </button>
+                )}
+                {!loading && items.length > 0 && (
+                    <span className={styles.fechaResultado}>
+                        {filtradas.length} de {items.length} liquidaciones
+                    </span>
+                )}
+            </div>
+
+            <div className="row g-3">
+                {filtradas.map((item) => (
+                    <div className="col-12 col-lg-6" key={obtenerId(item)}>
+                        <article className={`card h-100 ${styles.compra}`}>
+                            <div className="card-body">
+                                <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
+                                    <h2 className={styles.tituloCompra}>{nombreEmpleado(item)}</h2>
+                                    <span className={`badge ${item.estado ? "text-bg-success" : "text-bg-warning"}`}>
+                                        {item.estado ? "Pagada" : "Pendiente"}
+                                    </span>
+                                </div>
+                                <p className={styles.fecha}>
+                                    {aInputDate(item.fecha_inicio)} al {aInputDate(item.fecha_fin)}
+                                </p>
+                                <div className="d-grid gap-2">
+                                    <div className={styles.detalle}>
+                                        <span>Comisión</span>
+                                        <strong>${Number(item.total_comision ?? 0).toFixed(2)}</strong>
                                     </div>
-                                    <div className="small text-secondary">
-                                        {aInputDate(item.fecha_inicio)} al {aInputDate(item.fecha_fin)}
-                                    </div>
-                                    <div>Comisión: <strong>${Number(item.total_comision ?? 0).toFixed(2)}</strong></div>
-                                    <div>A pagar: <strong>${Number(item.total_a_pagar ?? 0).toFixed(2)}</strong></div>
-                                    <div className="mt-auto d-flex gap-2">
-                                        <button className="btn btn-sm btn-outline-light" onClick={() => abrirEditar(item)}>Editar</button>
-                                        <button className="btn btn-sm btn-outline-danger" onClick={() => abrirEliminar(item)}>Eliminar</button>
+                                    <div className={styles.detalle}>
+                                        <span>A pagar</span>
+                                        <strong>${Number(item.total_a_pagar ?? 0).toFixed(2)}</strong>
                                     </div>
                                 </div>
+                                <div className="mt-3 d-flex gap-2">
+                                    <button className="btn btn-sm btn-outline-light" onClick={() => abrirEditar(item)}>Editar</button>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        </article>
+                    </div>
+                ))}
             </div>
-            {!loading && !items.length && <PageState tipo="empty" mensaje="No hay liquidaciones." />}
 
-            {liquidacionAEliminar && (
-                <ConfirmarEliminacionModal
-                    titulo="Eliminar liquidación"
-                    entidad={`${nombreEmpleado(liquidacionAEliminar)} · ${aInputDate(liquidacionAEliminar.fecha_inicio)} al ${aInputDate(liquidacionAEliminar.fecha_fin)}`}
-                    onCancelar={() => setLiquidacionAEliminar(null)}
-                    onConfirmar={confirmarEliminar}
-                    procesando={eliminando}
-                    error={errorEliminar}
-                />
+            {!loading && !items.length && <PageState tipo="empty" mensaje="No hay liquidaciones." />}
+            {!loading && items.length > 0 && !filtradas.length && (
+                <PageState tipo="empty" mensaje="No hay liquidaciones en ese rango de fechas." />
             )}
 
             {abierto && (
