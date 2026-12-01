@@ -4,6 +4,7 @@ import { apiRequest } from "../../api/apiRequest.js";
 import { useCajaContext } from "./cajaContexto.js";
 import {
     calcularResumen,
+    fechaISODe,
     normalizarCaja,
     normalizarFilas,
     normalizarMetodo,
@@ -49,7 +50,7 @@ function cajaVacia() {
     };
 }
 
-export function useCajaApi() {
+export function useCajaApi({ fechaFiltro = "" } = {}) {
     const [caja, setCaja] = useState(() => cajaVacia());
     const [movimientos, setMovimientos] = useState([]);
     const [tickets, setTickets] = useState([]);
@@ -68,7 +69,13 @@ export function useCajaApi() {
         const abierta = filasCaja.find(
             (fila) => !fila?.fecha_cierre && !fila?.fechaCierre
         );
-        const elegida = abierta ?? filasCaja[0] ?? null;
+        const elegida = fechaFiltro
+            ? filasCaja.find(
+                  (fila) =>
+                      fechaISODe(fila?.fecha_inicio ?? fila?.fechaInicio) ===
+                      fechaFiltro
+              ) ?? null
+            : abierta ?? filasCaja[0] ?? null;
 
         if (marcarCajaAbierta) marcarCajaAbierta(Boolean(abierta));
 
@@ -76,7 +83,9 @@ export function useCajaApi() {
 
         const idCaja = elegida?.id_caja ?? elegida?.id ?? null;
         let filas = normalizarFilas(movimientosApi ?? [], ["movimientos"]);
-        if (idCaja != null) {
+        if (fechaFiltro && idCaja == null) {
+            filas = [];
+        } else if (idCaja != null) {
             filas = filas.filter(
                 (fila) => String(fila?.id_caja ?? fila?.idCaja) === String(idCaja)
             );
@@ -86,7 +95,7 @@ export function useCajaApi() {
         setTickets(
             normalizarFilas(ventas ?? [], ["ventas"]).map(normalizarTicket)
         );
-    }, [marcarCajaAbierta]);
+    }, [marcarCajaAbierta, fechaFiltro]);
 
     const recargar = useCallback(async () => {
         const pedir = (ruta) => apiRequest(ruta).catch(() => null);

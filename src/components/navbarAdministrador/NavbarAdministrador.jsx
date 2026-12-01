@@ -75,6 +75,10 @@ export default function NavbarAdministrador() {
     const ariaLogo = esCajero ? "Inicio de caja" : esBarbero ? "Inicio de barbero" : "Inicio de administración";
 
     useEffect(() => {
+        if (esBarbero) {
+            return undefined;
+        }
+
         const controller = new AbortController();
         const actualizarAvisos = () => {
             cargarProductosApi(controller.signal)
@@ -171,38 +175,40 @@ export default function NavbarAdministrador() {
                 </p>
                 <div className="ms-auto d-flex align-items-center gap-2">
                     <RelojHeader />
-                    <div className="position-relative">
-                        <button
-                            type="button"
-                            className={`btn d-inline-flex align-items-center justify-content-center position-relative ${styles.botonAvisos}`}
-                            aria-label={`${avisosStock.length} avisos de bajo stock`}
-                            aria-expanded={avisosAbiertos}
-                            aria-controls="avisos-stock"
-                            onClick={() => setAvisosAbiertos((abiertos) => !abiertos)}
-                        >
-                            <LuBell aria-hidden="true" />
-                            {avisosStock.length > 0 && (
-                                <span className={`position-absolute top-0 start-100 translate-middle badge rounded-pill ${styles.contador}`}>
-                                    {avisosStock.length}
-                                </span>
+                    {!esBarbero && (
+                        <div className="position-relative">
+                            <button
+                                type="button"
+                                className={`btn d-inline-flex align-items-center justify-content-center position-relative ${styles.botonAvisos}`}
+                                aria-label={`${avisosStock.length} avisos de bajo stock`}
+                                aria-expanded={avisosAbiertos}
+                                aria-controls="avisos-stock"
+                                onClick={() => setAvisosAbiertos((abiertos) => !abiertos)}
+                            >
+                                <LuBell aria-hidden="true" />
+                                {avisosStock.length > 0 && (
+                                    <span className={`position-absolute top-0 start-100 translate-middle badge rounded-pill ${styles.contador}`}>
+                                        {avisosStock.length}
+                                    </span>
+                                )}
+                            </button>
+                            {avisosAbiertos && (
+                                <div id="avisos-stock" className={`position-absolute top-100 end-0 mt-2 p-3 shadow scrollbar-app ${styles.panelAvisos}`}>
+                                    <h2 className="mb-3">Avisos de stock</h2>
+                                    {avisosStock.length === 0 && <p className="text-white mb-0">No hay productos con bajo stock.</p>}
+                                    {avisosStock.map((aviso) => (
+                                        <div key={aviso.producto} className={`d-flex align-items-start gap-2 py-2 ${styles.aviso}`}>
+                                            <LuCircleAlert aria-hidden="true" />
+                                            <p className="d-grid gap-1 mb-0">
+                                                <strong>{aviso.producto}</strong>
+                                                <span>{aviso.stock} unidades · mínimo {aviso.minimo}</span>
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
                             )}
-                        </button>
-                        {avisosAbiertos && (
-                            <div id="avisos-stock" className={`position-absolute top-100 end-0 mt-2 p-3 shadow scrollbar-app ${styles.panelAvisos}`}>
-                                <h2 className="mb-3">Avisos de stock</h2>
-                                {avisosStock.length === 0 && <p className="text-white mb-0">No hay productos con bajo stock.</p>}
-                                {avisosStock.map((aviso) => (
-                                    <div key={aviso.producto} className={`d-flex align-items-start gap-2 py-2 ${styles.aviso}`}>
-                                        <LuCircleAlert aria-hidden="true" />
-                                        <p className="d-grid gap-1 mb-0">
-                                            <strong>{aviso.producto}</strong>
-                                            <span>{aviso.stock} unidades · mínimo {aviso.minimo}</span>
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
             </header>
         </>

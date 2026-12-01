@@ -19,6 +19,8 @@ import { dinero } from "./cajaData.js";
 import styles from "./CajaCajero.module.css";
 
 export default function CajaCajero({ rol = "cajero" }) {
+    const esAdmin = rol === "admin";
+    const [fecha, setFecha] = useState("");
     const {
         caja,
         estado,
@@ -32,9 +34,11 @@ export default function CajaCajero({ rol = "cajero" }) {
         usuarioSesion,
         limpiarError,
         cargando,
-    } = useCajaApi();
+    } = useCajaApi(esAdmin ? { fechaFiltro: fecha } : undefined);
     const [modal, setModal] = useState(null);
     const cerrada = estado === "cerrada";
+    const sinCaja = !caja?.id;
+    const soloLectura = esAdmin && Boolean(fecha);
 
     const indicadores = [
         {
@@ -105,7 +109,13 @@ export default function CajaCajero({ rol = "cajero" }) {
                     actions={
                         <span className={`${styles.estado} ${cerrada ? styles.cerrada : ""}`}>
                             <span />{" "}
-                            {cargando ? "Cargando..." : cerrada ? "Caja cerrada" : "Caja abierta"}
+                            {cargando
+                                ? "Cargando..."
+                                : sinCaja
+                                  ? "Sin caja"
+                                  : cerrada
+                                    ? "Caja cerrada"
+                                    : "Caja abierta"}
                         </span>
                     }
                 />
@@ -116,40 +126,80 @@ export default function CajaCajero({ rol = "cajero" }) {
             <IndicadoresCaja indicadores={indicadores} />
 
             <div className={styles.acciones}>
-                {cerrada ? (
-                    <button
-                        type="button"
-                        className={styles.boton}
-                        onClick={() => setModal("apertura")}
-                    >
-                        <LuWallet aria-hidden="true" /> Abrir caja
-                    </button>
-                ) : (
-                    <>
+                <div className={styles.botonesAccion}>
+                    {cerrada ? (
                         <button
                             type="button"
                             className={styles.boton}
-                            onClick={() => setModal("ingreso")}
+                            onClick={() => setModal("apertura")}
+                            disabled={soloLectura}
                         >
-                            <LuArrowUpFromLine aria-hidden="true" /> Nuevo ingreso
+                            <LuWallet aria-hidden="true" /> Abrir caja
                         </button>
-                        <button
-                            type="button"
-                            className={styles.boton}
-                            onClick={() => setModal("egreso")}
-                        >
-                            <LuArrowDownToLine aria-hidden="true" /> Nuevo egreso
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.cerrar}
-                            onClick={() => setModal("cierre")}
-                        >
-                            <LuLock aria-hidden="true" /> Cerrar caja
-                        </button>
-                    </>
+                    ) : (
+                        <>
+                            <button
+                                type="button"
+                                className={styles.boton}
+                                onClick={() => setModal("ingreso")}
+                                disabled={soloLectura}
+                            >
+                                <LuArrowUpFromLine aria-hidden="true" /> Nuevo ingreso
+                            </button>
+                            <button
+                                type="button"
+                                className={styles.boton}
+                                onClick={() => setModal("egreso")}
+                                disabled={soloLectura}
+                            >
+                                <LuArrowDownToLine aria-hidden="true" /> Nuevo egreso
+                            </button>
+                            <button
+                                type="button"
+                                className={styles.cerrar}
+                                onClick={() => setModal("cierre")}
+                                disabled={soloLectura}
+                            >
+                                <LuLock aria-hidden="true" /> Cerrar caja
+                            </button>
+                        </>
+                    )}
+                </div>
+
+                {esAdmin && (
+                    <div className={styles.filtrosCaja}>
+                        <div className={styles.fechaFiltro}>
+                            <label htmlFor="filtro-fecha-caja">Fecha</label>
+                            <input
+                                id="filtro-fecha-caja"
+                                type="date"
+                                value={fecha}
+                                onChange={(evento) => setFecha(evento.target.value)}
+                            />
+                            {fecha && (
+                                <button
+                                    type="button"
+                                    className={styles.limpiarFecha}
+                                    onClick={() => setFecha("")}
+                                >
+                                    Limpiar
+                                </button>
+                            )}
+                        </div>
+                        {fecha && !cargando && sinCaja && (
+                            <span className={styles.sinCaja}>
+                                No hay caja registrada para esa fecha.
+                            </span>
+                        )}
+                    </div>
                 )}
             </div>
+
+            {soloLectura && (
+                <p className={styles.soloLectura}>
+                    Vista por fecha: limpiá el filtro para operar la caja actual.
+                </p>
+            )}
 
             <TablaMovimientosCaja movimientos={movimientos} />
 
