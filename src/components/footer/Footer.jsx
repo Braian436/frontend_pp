@@ -35,10 +35,6 @@ export default function Footer() {
 
                         </div>
 
-                        <div className={styles.correo}>
-                            <a href="mailto:barberiaclasea@gmail.com">barberiaclasea@gmail.com</a>
-                        </div>
-
                         <div className={`d-flex justify-content-center align-items-center gap-4 mt-3 ${styles.redes}`}>
                             <a
                                 href="https://www.facebook.com/"

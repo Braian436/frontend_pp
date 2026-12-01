@@ -1,13 +1,14 @@
 import styles from './EmpleadoCard.module.css'
 
-export default function EmpleadoCard( { empleado, onEditar, onEliminar } ) {
-    const iniciales = empleado.nombre
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((palabra) => palabra[0])
-    .join("")
-    .toUpperCase();
+export default function EmpleadoCard( { empleado, onEditar } ) {
+    const nombreSeguro = String(empleado.nombre ?? "Empleado");
+    const nombreCompleto = `${nombreSeguro} ${empleado.apellido ?? ""}`.trim();
+    const iniciales = nombreCompleto
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((palabra) => palabra[0])
+        .join("")
+        .toUpperCase();
 
     const estadoClase = {
     activo: styles.activo,
@@ -25,7 +26,7 @@ export default function EmpleadoCard( { empleado, onEditar, onEliminar } ) {
 
                 <div className={styles.avatar}>
                 {empleado.foto ? (
-                    <img src={empleado.foto} alt={empleado.nombre} className="w-100 h-100" />
+                    <img src={empleado.foto} alt={nombreCompleto} className="w-100 h-100" />
                 ) : (
                     <span>{iniciales}</span>
                 )}
@@ -39,12 +40,8 @@ export default function EmpleadoCard( { empleado, onEditar, onEliminar } ) {
             <div className="card-body d-flex flex-column">
 
                 <h5 className={styles.nombre}>
-                    {empleado.nombre}
+                    {nombreCompleto}
                 </h5>
-
-                <p className={styles.rol}>
-                    {empleado.rol}
-                </p>
 
                 <div className="row g-2 mt-2 mb-3">
 
@@ -61,6 +58,22 @@ export default function EmpleadoCard( { empleado, onEditar, onEliminar } ) {
                             <strong>{empleado.fechaAlta}</strong>
                         </div>
                     </div>
+                    <div className="col-12">
+                        <div className={styles.dato}>
+                            <small>TELÉFONO</small>
+                            <strong>{empleado.telefono || "Sin teléfono"}</strong>
+                        </div>
+                    </div>
+                    <div className="col-12">
+                        <div className={styles.dato}>
+                            <small>ACCESO</small>
+                            <strong>
+                                {empleado.tieneCuenta
+                                    ? [empleado.usuario, empleado.grupoUsuario].filter(Boolean).join(" · ")
+                                    : "Sin usuario"}
+                            </strong>
+                        </div>
+                    </div>
 
                 </div>
 
@@ -73,15 +86,6 @@ export default function EmpleadoCard( { empleado, onEditar, onEliminar } ) {
                     >
                         Editar
                     </button>
-
-                    <button
-                        type="button"
-                        className={`btn flex-fill ${styles.botonEliminar}`}
-                        onClick={() => onEliminar(empleado)}
-                    >
-                        Eliminar
-                    </button>
-
                 </div>
             </div>
         </div>

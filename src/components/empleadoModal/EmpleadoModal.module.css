@@ -3,22 +3,29 @@
     inset: 0;
     z-index: 2000;
     background-color: rgba(0, 0, 0, 0.85);
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .modal {
     z-index: 2001;
-    overflow-y: auto;
-    padding: 15px 0;
+    padding: 16px 0;
+    min-height: 100%;
+}
+
+.dialogo {
+    margin: auto;
 }
 
 .contenido {
-    background-color: #191919;
+    background: #161515;
     color: white;
+    border: 1px solid #d9c49366;
+    border-right: 3px solid #a4a4a4;
+    border-bottom: 3px solid #a4a4a4;
+    border-radius: 12px;
 
-    border: 1px solid #635740;
-    border-radius: 15px;
-
-    max-height: calc(100dvh - 40px);
+    max-height: calc(100dvh - 32px);
     overflow: hidden;
 
     display: flex;
@@ -46,67 +53,8 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #777 #202020;
 }
 
-.cuerpo::-webkit-scrollbar {
-    width: 7px;
-}
-
-.cuerpo::-webkit-scrollbar-track {
-    background-color: #202020;
-}
-
-.cuerpo::-webkit-scrollbar-thumb {
-    background-color: #777;
-    border-radius: 10px;
-}
-
-
-.fotoZona {
-    background-color: #232220;
-    border: 1px dashed #635740;
-    border-radius: 10px;
-    padding: 18px;
-}
-
-.avatar {
-    width: 85px;
-    height: 85px;
-
-    border: 1px solid #D9C493;
-    border-radius: 50%;
-    overflow: hidden;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    flex-shrink: 0;
-    background-color: #28251f;
-    color: #D9C493;
-    font-size: 32px;
-}
-
-.avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.botonFoto {
-    background-color: #D9C493;
-    color: #111;
-    border: 1px solid #D9C493;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.botonFoto:hover {
-    background-color: #ebd8aa;
-    color: #111;
-}
 
 .input {
     background-color: #111;
@@ -136,6 +84,72 @@
 .input option {
     background-color: #191919;
     color: white;
+}
+
+.cuentaZona {
+    padding: 20px;
+    border: 1px solid #635740;
+    border-radius: 10px;
+    background: #1c1b19;
+}
+
+.cuentaTitulo {
+    margin-bottom: 4px;
+    color: #D9C493;
+    font-weight: 700;
+}
+
+.cuentaAyuda {
+    display: block;
+    margin: 0;
+    color: #aaa49a;
+    font-size: 12.8px;
+}
+
+.requisitos {
+    display: grid;
+    gap: 2px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+}
+
+.requisitoError {
+    color: #ff5252;
+}
+
+.requisitoOk {
+    color: #00e676;
+}
+
+.inputError {
+    border-color: #ff5252 !important;
+}
+
+.inputOk {
+    border-color: #00e676 !important;
+}
+
+.dniDisponible {
+    display: block;
+    margin-top: 4px;
+    color: #00e676;
+    font-size: 12px;
+}
+
+.campoError {
+    display: block;
+    margin-top: 4px;
+    color: #ff5252;
+    font-size: 12px;
+}
+
+.confirmacionError {
+    display: block;
+    margin-top: 4px;
+    color: #ff5252;
+    font-size: 12px;
 }
 
 .botonPassword {
@@ -225,9 +239,9 @@
 
 .botonCancelar {
     background-color: transparent;
-    color: #ddd;
-    border: 1px solid #555;
-    border-radius: 7px;
+    color: #ff0000;
+    border: 1px solid #ff0000;
+    border-radius: 16px;
 
     padding: 10px 20px;
     font-size: 13px;
@@ -235,16 +249,16 @@
 }
 
 .botonCancelar:hover {
-    background-color: #333;
+    background-color: #ff0000;
     border-color: #777;
-    color: white;
+    color: rgb(255, 255, 255);
 }
 
 .botonGuardar {
-    background-color: #D9C493;
-    color: #111;
+    background-color: transparent;
+    color: #ffffff;
     border: 1px solid #D9C493;
-    border-radius: 7px;
+    border-radius: 16px;
 
     padding: 10px 20px;
     font-size: 13px;
@@ -252,7 +266,54 @@
 }
 
 .botonGuardar:hover {
-    background-color: #ebd8aa;
-    border-color: #ebd8aa;
-    color: #111;
+    background-color: #D9C493;
+    color: #000000;
+}
+
+@media (max-width: 575.98px) {
+    .modal {
+        padding: 12px 0;
+    }
+
+    .dialogo {
+        margin: 4px auto;
+        width: calc(100% - 16px);
+    }
+
+    .contenido {
+        max-height: calc(100dvh - 24px);
+        border-radius: 10px;
+    }
+
+    .header {
+        padding: 16px;
+    }
+
+    .cuerpo {
+        padding: 16px !important;
+    }
+
+    .cuentaZona {
+        padding: 16px;
+    }
+
+    .footerBotones {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9.6px;
+        padding: 16px;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .botonCancelar,
+    .botonGuardar {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 380px) {
+    .footerBotones {
+        grid-template-columns: 1fr;
+    }
 }

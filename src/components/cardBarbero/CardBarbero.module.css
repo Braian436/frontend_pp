@@ -1,7 +1,7 @@
 .card {
     background-color: rgba(70, 70, 70, 0.55);
     backdrop-filter: blur(3px);
-    border: 3px solid #b7a47c;
+    border: 1px solid #b7a47c;
     border-radius: 30px;
     transition: all 0.3s ease;
 }
@@ -12,12 +12,30 @@
     transform: translateY(-3px);
 }
 
+.iniciales {
+    display: flex;
+    width: 65px;
+    height: 65px;
+    flex: 0 0 65px;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #b7a47c;
+    border-radius: 50%;
+
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
 .foto {
     width: 65px;
     height: 65px;
-    border-radius: 50%;
+    flex: 0 0 65px;
     object-fit: cover;
-    flex-shrink: 0;
+    border: 1px solid #b7a47c;
+    border-radius: 50%;
 }
 
 .informacion {
@@ -31,13 +49,6 @@
     margin: 0 0 5px;
 }
 
-.especialidad {
-    color: #e0e0e0;
-    font-size: 20px;
-    font-weight: 400;
-    margin: 0;
-}
-
 .botonReservar {
     display: inline-flex;
     align-items: center;
@@ -46,7 +57,7 @@
     padding: 8px 10px;
     min-height: 37px;
 
-    color: #D9C493;
+    color: #ffffff;
     font-size: 16px;
     font-weight: 700;
     text-decoration: none;
@@ -54,7 +65,7 @@
 
     background-color: transparent;
     border: 1px solid #D9C493;
-    border-radius: 9px;
+    border-radius: 20px;
 
     transition: all 0.3s ease;
 }

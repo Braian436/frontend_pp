@@ -1,0 +1,64 @@
+.overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.85); overflow-y: auto; overscroll-behavior: contain; }
+.modal { z-index: 2001; padding: 16px 0; min-height: 100%; }
+.dialogo { margin: auto; }
+.contenido { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); background: #161515; color: #fff; border: 1px solid #d9c49366; border-right: 3px solid #a4a4a4; border-bottom: 3px solid #a4a4a4; border-radius: 12px; overflow: hidden; }
+.cuerpo { overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
+.header, .footer { background: #161515; border-color: #333; flex-shrink: 0; }
+.input { background: #0e0d0d; border: 1px solid #383838; color: #fff; color-scheme: dark; }
+.input:focus { background: #0e0d0d; border-color: #d9c493; color: #fff; box-shadow: none; }
+.error { color: #d8897d; margin: 0; }
+.ayuda { display: block; margin-top: 4px; color: #8f897b; font-size: 11.52px; }
+.cancelar { border: 1px solid #555; color: #ddd; }
+.cancelar:hover { background: #333; color: #fff; }
+.guardar { background: #d9c493; border: 1px solid #d9c493; color: #111; font-weight: 700; }
+.guardar:hover { background: #ebd9af; color: #111; }
+.multiLista { display: flex; flex-wrap: wrap; gap: 8px; }
+.multiItem { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #383838; border-radius: 8px; background: #0e0d0d; color: #b7b1a4; font-size: 13.6px; cursor: pointer; }
+.multiItem input { accent-color: #d9c493; }
+.multiItemActivo { border-color: #d9c493; color: #d9c493; }
+.vacio { color: #b7b1a4; font-size: 13.6px; }
+
+@media (max-width: 575.98px) {
+    .modal {
+        padding: 12px 0;
+    }
+
+    .dialogo {
+        margin: 4px auto;
+        width: calc(100% - 16px);
+    }
+
+    .contenido {
+        max-height: calc(100dvh - 24px);
+        border-radius: 10px;
+    }
+
+    .header,
+    .footer,
+    .cuerpo {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .footer {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .footer > * {
+        margin: 0;
+    }
+
+    .cancelar,
+    .guardar {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 380px) {
+    .footer {
+        grid-template-columns: 1fr;
+    }
+}

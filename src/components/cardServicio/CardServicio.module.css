@@ -1,0 +1,226 @@
+.card {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    background: #161515;
+    border: 1px solid #ffffff26;
+    border-right: 3px solid #a4a4a4;
+    border-bottom: 3px solid #a4a4a4;
+    border-radius: 12px;
+}
+
+.imagen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 41.66%;
+    min-height: 200px;
+    overflow: hidden;
+    background: #0e0d0d;
+}
+
+.imagenFoto {
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    object-fit: cover;
+}
+
+.imagenTexto {
+    color: #aaa49a;
+}
+
+.contenido {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1 1 0;
+    padding: 24px;
+}
+
+.nombre {
+    color: #D9C493;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.descripcion {
+    color: #b7b1a4;
+    line-height: 1.6;
+    margin: 0 0 16px;
+}
+
+.recibe {
+    margin: 0 0 16px;
+    color: #d9c493;
+    font-size: 13.6px;
+}
+
+.recibe strong {
+    color: #ffffff;
+}
+
+.barberosBloque {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 20px;
+}
+
+.barberos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.barberoTag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border: 1px solid #6a4d0966;
+    border-radius: 16px;
+    background: #0e0d0d;
+    color: #d9c493;
+    font-size: 12.48px;
+}
+
+.sinBarberos {
+    color: #b7b1a4;
+    font-size: 12.48px;
+}
+
+.asignarForm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.selectBarbero {
+    border: 1px solid #d9c49366;
+    border-radius: 8px;
+    background: #0e0d0d;
+    color: #fff;
+    padding: 5.6px 9.6px;
+    font-size: 12.8px;
+}
+
+.botonAsignar {
+    border: 1px solid #d9c493;
+    border-radius: 8px;
+    background: transparent;
+    color: #d9c493;
+    padding: 5.6px 12px;
+    font-size: 12.8px;
+    font-weight: 700;
+}
+
+.botonAsignar:hover:not(:disabled) {
+    background: #d9c493;
+    color: #111;
+}
+
+.botonAsignar:disabled {
+    opacity: 0.45;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.footerSoloPrecio {
+    justify-content: center;
+}
+
+.precio {
+    color: #D9C493;
+    font-size: 19.2px;
+    font-weight: 700;
+}
+
+.boton {
+    padding: 6px 24px;
+    color: #000;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    background-color: #D9C493;
+    border-radius: 800px;
+    transition: all 0.3s ease;
+}
+
+.boton:hover {
+    background-color: #b7a47c;
+    color: #000;
+}
+
+.adminAcciones {
+    display: flex;
+    gap: 8px;
+}
+
+.adminAcciones .boton {
+    border: 0;
+}
+
+.botonEliminar {
+    color: #ff7777;
+    background: transparent;
+    border: 1px solid #803030 !important;
+}
+
+/* Variante compacta: una fila por servicio, más baja */
+.compacta {
+    height: 100%;
+}
+
+.compacta .imagen {
+    width: 28%;
+    min-height: 120px;
+}
+
+.compacta .imagenFoto {
+    min-height: 120px;
+}
+
+.compacta .contenido {
+    justify-content: center;
+    padding: 14px 18px;
+}
+
+.compacta .nombre {
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.compacta .descripcion {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+}
+
+.compacta .barberosBloque {
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.compacta .precio {
+    font-size: 17px;
+}
+
+/* En pantallas chicas la imagen ocupa todo el ancho*/
+@media (max-width: 767px) {
+    .imagen {
+        width: 100%;
+    }
+
+    .contenido {
+        flex: 1 1 100%;
+    }
+}

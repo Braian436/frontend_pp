@@ -1,0 +1,168 @@
+.resumen {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 16.8px 18.4px;
+    border: 1px solid #2e2b27;
+    border-radius: 12px;
+    background: #0e0d0d;
+}
+
+.resumen > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.resumen dt {
+    color: #aaa49a;
+    font-size: 13.6px;
+    font-weight: 500;
+}
+
+.resumen dd {
+    margin: 0;
+    font-size: 14.4px;
+    font-weight: 700;
+}
+
+.esperado {
+    margin-top: 4.8px;
+    padding-top: 10.4px;
+    border-top: 1px solid #2e2b27;
+}
+
+.esperado dt,
+.esperado dd {
+    color: #d9c493;
+    font-size: 15.2px;
+}
+
+.campo {
+    display: grid;
+    gap: 8px;
+}
+
+.etiqueta {
+    color: #d9c493;
+    font-size: 11.52px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.input {
+    width: 100%;
+    padding: 12.8px 15.2px;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    outline: 0;
+    background: #0e0d0d;
+    color: #fff;
+    color-scheme: dark;
+    font-size: 15.2px;
+}
+
+.input:focus {
+    border-color: #d9c493;
+}
+
+.input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.input::-webkit-outer-spin-button,
+.input::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.clave {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.clave .input {
+    width: 100%;
+    padding-right: 40px;
+}
+
+.ojo {
+    position: absolute;
+    right: 9.6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: #8f897e;
+    cursor: pointer;
+}
+
+.ojo:hover {
+    color: #d9c493;
+}
+
+.textarea {
+    min-height: 76px;
+    resize: vertical;
+}
+
+.diferencia {
+    margin: 0;
+    padding: 11.2px 15.2px;
+    border: 1px solid #2e2b27;
+    border-radius: 10px;
+    background: #0e0d0d;
+    font-size: 14.4px;
+}
+
+.verde {
+    color: #83b77f;
+}
+
+.anuladas {
+    padding: 13.6px 16px;
+    border: 1px solid rgba(194, 86, 74, 0.35);
+    border-radius: 12px;
+    background: rgba(194, 86, 74, 0.08);
+}
+
+.anuladas p {
+    margin: 0 0 8px;
+    color: #e4897f;
+    font-size: 11.52px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.anuladas ul {
+    display: grid;
+    gap: 5.6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.anuladas li {
+    color: #aaa49a;
+    font-size: 12.8px;
+    line-height: 1.4;
+}
+
+.anuladas li strong {
+    color: #f5f1e8;
+}
+
+.rojo {
+    color: #e4897f;
+}
+
+.neutro {
+    color: #aaa49a;
+}

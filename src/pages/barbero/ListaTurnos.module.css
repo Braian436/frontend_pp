@@ -1,0 +1,25 @@
+.titulo {
+  margin: 0 0 4px;
+  color: #f5f1e8;
+  font-size: 18.4px;
+}
+
+.aviso {
+  text-align: center;
+  color: #a9a49a;
+  padding: 16px;
+}
+
+.error {
+  text-align: center;
+  color: #ffb4b4;
+  padding: 16px;
+}
+
+.vacio {
+  text-align: center;
+  color: #777;
+  padding: 24px;
+  border: 1px dashed #ccc;
+  border-radius: 8px;
+}

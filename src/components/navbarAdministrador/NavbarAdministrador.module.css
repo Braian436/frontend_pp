@@ -1,37 +1,173 @@
+.sidebar {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 24px;
+    z-index: 10;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 48px);
+    margin: 24px 16px;
+    padding: 20px 16px;
+    overflow-y: auto;
+    background: #1e1e1e;
+    border-radius: 30px;
+    width: 225px;
+    min-width: 225px;
+
+}
+
+.enlaces {
+    margin-top: 8px;
+}
+
+.enlace {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 40px;
+    color: #ffffff;
+}
+
+.enlace svg {
+    flex-shrink: 0;
+}
+
+.enlace:hover:not(:disabled),
+.activo {
+    transform: translateY(-2px);
+    background: #d9c493;
+    color: #000000;
+}
+
+.cabecera {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    top: auto;
+    z-index: 20;
+    align-self: start;
+    min-width: 0;
+    margin-top: 20px;
+    height: 72px;;
+    padding: 11.2px 24px;
+    background: #1e1e1e;
+    border-radius: 999px;
+}
+
+.logoCaja {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50px;
+}
+
+.logoCaja img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50px;
+    padding: 4px;
+    object-fit: contain;
+}
+
+.saludo {
+    margin: 0;
+    color: #ffffff;
+}
+
+.saludo strong {
+    color: #d9c493;
+}
+
+.pieSidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgba(217, 196, 147, 0.25);
+}
+
+.usuarioSidebar {
+    overflow: hidden;
+    color: #f5f1e8;
+    font-size: 13.6px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rolSidebar {
+    color: #a9a49a;
+    font-size: 11.52px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.botonSalir {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 9px 12px;
+    border: 1px solid #ff0000;
+    border-radius: 999px;
+    background: transparent;
+    color: #ff0000;
+    font-size: 12.8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.botonSalir:hover,
+.botonSalir:focus-visible {
+    background: #ff0000;
+    color: #ffffff;
+}
+
 .botonAvisos {
-    width: 60px;
-    height: 60px;
-    border-radius: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     background: transparent;
     color: #f5f1e8;
     font-size: 22px;
-    cursor: pointer;
 }
 
 .botonAvisos:hover,
 .botonAvisos:focus-visible {
-    background: #1c1a17;
+    background: #1e1e1e;
     color: #d9c493;
 }
 
 .contador {
-    background: #a94335;
+    background: #ff0000;
     color: #fff;
     font-size: 13px;
     font-weight: 500;
 }
 
 .panelAvisos {
+    z-index: 60;
     width: 300px;
+    max-width: calc(100vw - 32px);
+    max-height: 60vh;
+    overflow-y: auto;
     border: 1px solid #d9c493;
     border-radius: 12px;
-    background: #1c1a17;
+    background: #1e1e1e;
 }
 
 .panelAvisos h2 {
     color: #d9c493;
     font-family: Baskerville, "Palatino Linotype", Georgia, serif;
-    font-size: 22px;
+    font-size: 20px;
 }
 
 .aviso {
@@ -48,19 +184,78 @@
     font-size: 14px;
 }
 
-.cerrarSesion {
-    padding: 0.6rem 1.2rem;
-    border: 1px solid #a94335;
-    border-radius: 25px;
-    color: #e45b4b;
-    font-weight: 800;
-    text-decoration: none;
-    transition: all 0.4s ease;
+.titulo {
+    margin: 16px 0 4px;
+    color: #d9c493;
+    font-size: 16px;
 }
 
-.cerrarSesion:hover,
-.cerrarSesion:focus-visible {
-    border-color: #a94335;
-    background: #a94335;
-    color: #fff;
+.pendiente {
+    color: #aaa49a;
+    cursor: not-allowed;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    opacity: 1;
+}
+
+.pendiente small {
+    margin-left: auto;
+    color: #c9b48a;
+    font-size: 10.4px;
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    .sidebar {
+        grid-column: 1;
+        grid-row: 2;
+        position: relative;
+        top: auto;
+        z-index: 10;
+        justify-self: stretch;
+        width: auto;
+        max-width: none;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        overflow: visible;
+        transform: none;
+        margin: 0 12px;
+        padding: 8px 16px;
+        border-radius: 32px;
+    }
+
+    .enlaces {
+        flex-direction: row !important;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        margin: 0;
+    }
+
+    .enlace {
+        white-space: nowrap;
+    }
+
+    .cabecera {
+        grid-column: 1;
+        grid-row: 1;
+        position: relative;
+        top: auto;
+        height: 64px;
+        margin: 8px 12px 0;
+        padding: 9.6px 16px;
+    }
+
+    .pieSidebar {
+        padding-top: 12px;
+    }
+
+    .botonSalir {
+        padding: 7px 10px;
+        font-size: 12px;
+    }
 }

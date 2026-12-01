@@ -1,0 +1,39 @@
+.campo {
+    display: grid;
+    gap: 8px;
+}
+
+.etiqueta {
+    color: #d9c493;
+    font-size: 11.52px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.opciones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.opcion {
+    padding: 11.2px 8px;
+    border: 1px solid #383838;
+    border-radius: 10px;
+    background: #0e0d0d;
+    color: #aaa49a;
+    font-size: 13.12px;
+    font-weight: 600;
+}
+
+.opcion:hover {
+    border-color: #4a453d;
+    color: #f5f1e8;
+}
+
+.activo {
+    border-color: #d9c493;
+    background: rgba(217, 196, 147, 0.12);
+    color: #d9c493;
+}

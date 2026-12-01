@@ -2,6 +2,21 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## API de backend
+
+La aplicación usa `http://localhost:8000/api` de forma predeterminada. Se puede
+configurar otra URL base con `VITE_API_URL` (por ejemplo,
+`VITE_API_URL=http://localhost:8000/api`).
+
+La aplicación no usa inicio de sesión, sesiones, tokens ni permisos por usuario.
+Las rutas disponibles son públicas y se pueden consultar directamente.
+
+## Verificación
+
+- `npm test`
+- `npm run lint`
+- `npm run build`
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

@@ -1,0 +1,7 @@
+.contenedorPrincipal {
+  display: flex;
+  flex-direction: column;
+  gap: 22.4px;
+  padding: 8px;
+  margin-left: 22px;
+}

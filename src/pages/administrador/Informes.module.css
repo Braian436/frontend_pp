@@ -1,0 +1,212 @@
+.pagina {
+    background: #0e0d0d;
+    color: #f5f1e8;
+}
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid #2e2b27;
+    border-radius: 16px;
+    background: #141312;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 165px;
+}
+
+.campo label {
+    color: #b2a57f;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.campo select,
+.campo input {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #383838;
+    border-radius: 10px;
+    background: #0e0d0d;
+    color: #f5f1e8;
+    font-size: 13.6px;
+}
+
+.campo select:focus,
+.campo input:focus {
+    outline: none;
+    border-color: #d9c493;
+}
+
+.campo input[type="date"] {
+    color-scheme: dark;
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9.6px;
+    margin-left: auto;
+}
+
+.botonPrimario,
+.botonSecundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 13.6px;
+    font-weight: 700;
+}
+
+.botonPrimario {
+    border: 1px solid #d9c493;
+    background: #d9c493;
+    color: #151310;
+}
+
+.botonPrimario:hover:not(:disabled) {
+    background: #c2ac7e;
+}
+
+.botonSecundario {
+    border: 1px solid #d9c493;
+    background: transparent;
+    color: #d9c493;
+}
+
+.botonSecundario:hover:not(:disabled) {
+    background: rgba(217, 196, 147, 0.1);
+}
+
+.botonPrimario:disabled,
+.botonSecundario:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.resumen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.tarjetaResumen {
+    padding: 14px 16px;
+    border: 1px solid #ffffff26;
+    border-right: 3px solid #a4a4a4;
+    border-bottom: 3px solid #a4a4a4;
+    border-radius: 12px;
+    background: #161515;
+}
+
+.tarjetaResumen span {
+    color: #b7b1a4;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.tarjetaResumen strong {
+    display: block;
+    margin-top: 6px;
+    color: #d9c493;
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.panel {
+    overflow: hidden;
+    border: 1px solid #2e2b27;
+    border-radius: 16px;
+    background: #141312;
+}
+
+.panelCabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #2e2b27;
+}
+
+.panelCabecera h2 {
+    margin: 0;
+    color: #f5f1e8;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.panelCabecera span {
+    color: #b2a57f;
+    font-size: 13px;
+}
+
+.tabla {
+    color: #f5f1e8;
+    --bs-table-bg: transparent;
+    --bs-table-color: #f5f1e8;
+    --bs-table-border-color: #2e2b27;
+}
+
+.tabla th {
+    padding: 10px 12px;
+    border-color: #2e2b27;
+    background: #1c1a18;
+    color: #d9c493;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tabla td {
+    padding: 9px 12px;
+    border-color: #2e2b27;
+    color: #d7d2c7;
+    font-size: 12.5px;
+    vertical-align: top;
+}
+
+.tabla tbody tr:nth-child(even) {
+    background: #171615;
+}
+
+.vacio {
+    margin: 0;
+    padding: 36px 20px;
+    color: #aaa49a;
+    font-size: 14px;
+    text-align: center;
+}
+
+@media (max-width: 767.98px) {
+    .acciones {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .acciones button {
+        flex: 1 1 100%;
+    }
+
+    .campo {
+        flex: 1 1 100%;
+    }
+}

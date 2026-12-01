@@ -1,25 +1,70 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import ImagePicker from "../imagePicker/ImagePicker";
+import { apiRequest } from "../../api/apiRequest.js";
+import {
+    esDniValido,
+    esNombreValido,
+    esTelefonoValido,
+    limpiarDniEmpleado,
+    limpiarNombreEmpleado,
+    validarCuentaEmpleado,
+} from "../../pages/administrador/adminCrudHelpers.js";
 import styles from "./EmpleadoModal.module.css";
 
-export default function EmpleadoModal({ empleado, cerrar, guardar }) {
+export default function EmpleadoModal({
+    empleado,
+    cerrar,
+    guardar,
+    saving,
+    error: apiError,
+    grupos = [],
+}) {
     const [form, setForm] = useState({
         nombre: empleado?.nombre || "",
+        apellido: empleado?.apellido || "",
         dni: empleado?.dni || "",
-        rol: empleado?.rol || "Barbero",
-        password: "",
+        telefono: empleado?.telefono || "",
         estado: empleado?.estado || "activo",
         comision: empleado?.comision ?? 15,
-        foto: empleado?.foto || null,
+        usuario: "",
+        contrasena: "",
+        confirmarContrasena: "",
+        grupoUsuario: "",
     });
 
-    const [archivoFoto, setArchivoFoto] = useState(null);
-    const [preview, setPreview] = useState(empleado?.foto || null);
-    const [mostrarPassword, setMostrarPassword] = useState(false);
-    const [errorFoto, setErrorFoto] = useState("");
+    const [errorFormulario, setErrorFormulario] = useState("");
+    const [estadoDni, setEstadoDni] = useState(
+        /^\d{7,8}$/.test(String(empleado?.dni ?? "")) ? "verificando" : "inicial",
+    );
+    const [camposTocados, setCamposTocados] = useState({});
+    const [intentoGuardar, setIntentoGuardar] = useState(false);
+    const [fotoActual, setFotoActual] = useState(empleado?.foto || "");
+    const [fotoArchivo, setFotoArchivo] = useState(null);
+    const [fotoQuitar, setFotoQuitar] = useState(false);
+
+    const cambiarFoto = ({ file, url }) => {
+        setFotoArchivo(file);
+        setFotoActual(file ? url : "");
+        setFotoQuitar(!file && Boolean(empleado?.foto));
+    };
+
+    const marcarTocado = (name) =>
+        setCamposTocados((anterior) => ({ ...anterior, [name]: true }));
 
     const cambiar = (e) => {
-        const { name, value } = e.target;
+        const { name } = e.target;
+        let value = e.target.value;
+        if (name === "nombre" || name === "apellido") {
+            value = limpiarNombreEmpleado(value);
+        } else if (name === "dni") {
+            value = limpiarDniEmpleado(value);
+            setEstadoDni(/^\d{7,8}$/.test(value) ? "verificando" : "inicial");
+        } else if (name === "telefono") {
+            value = value.replace(/\D/g, "").slice(0, 16);
+        }
+        setErrorFormulario("");
+        marcarTocado(name);
 
         setForm((anterior) => ({
         ...anterior,
@@ -27,46 +72,122 @@ export default function EmpleadoModal({ empleado, cerrar, guardar }) {
         }));
     };
 
-    const subirFoto = (e) => {
-        const archivo = e.target.files?.[0];
+    useEffect(() => {
+        const dni = form.dni.trim();
+        if (!/^\d{7,8}$/.test(dni)) return undefined;
 
-        if (!archivo) return;
+        const controlador = new AbortController();
+        const temporizador = setTimeout(async () => {
+            try {
+                const parametros = new URLSearchParams({ dni });
+                if (empleado?.id) {
+                    parametros.set("id_empleado", String(empleado.id));
+                }
+                const respuesta = await apiRequest(
+                    `/empleados/verificar-dni/?${parametros.toString()}`,
+                    { signal: controlador.signal },
+                );
+                if (!controlador.signal.aborted) {
+                    setEstadoDni(respuesta?.disponible ? "disponible" : "duplicado");
+                }
+            } catch (fallo) {
+                if (fallo.name !== "AbortError" && !controlador.signal.aborted) {
+                    setEstadoDni("inicial");
+                }
+            }
+        }, 350);
 
-        const tipos = [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        ];
-
-        if (
-        !tipos.includes(archivo.type) ||
-        archivo.size > 5 * 1024 * 1024
-        ) {
-        setErrorFoto("La imagen debe ser JPG, PNG o WebP de hasta 5 MB.");
-        e.target.value = "";
-        return;
-        }
-
-        setErrorFoto("");
-        setArchivoFoto(archivo);
-
-        const lector = new FileReader();
-
-        lector.onload = () => {
-        setPreview(lector.result);
+        return () => {
+            clearTimeout(temporizador);
+            controlador.abort();
         };
+    }, [form.dni, empleado?.id]);
 
-        lector.readAsDataURL(archivo);
+    const nombreValido = esNombreValido(form.nombre);
+    const apellidoValido = esNombreValido(form.apellido);
+    const dniFormatoValido = esDniValido(form.dni);
+    const telefonoValido = form.telefono ? esTelefonoValido(form.telefono) : null;
+
+    const claseCampo = (valido, name, requerido = true) => {
+        if (valido === null) return "";
+        if (valido) return styles.inputOk;
+        if (requerido && !form[name] && !camposTocados[name] && !intentoGuardar) return "";
+        return styles.inputError;
     };
+
+    const claseNombre = claseCampo(nombreValido, "nombre");
+    const claseApellido = claseCampo(apellidoValido, "apellido");
+    const claseTelefono = claseCampo(telefonoValido, "telefono", false);
+    const claseDni = estadoDni === "disponible"
+        ? styles.inputOk
+        : estadoDni === "duplicado" ||
+            ((camposTocados.dni || intentoGuardar) && !dniFormatoValido)
+            ? styles.inputError
+            : "";
+
+    const requisitosContrasena = [
+        { texto: "Mínimo 8 caracteres", cumple: form.contrasena.length >= 8 },
+        { texto: "Una letra mayúscula", cumple: /[A-Z]/.test(form.contrasena) },
+        { texto: "Un número", cumple: /\d/.test(form.contrasena) },
+        {
+            texto: "Un carácter especial",
+            cumple: /[^\p{L}\p{N}\s]/u.test(form.contrasena),
+        },
+    ];
+    const contrasenaCompleta = requisitosContrasena.every((requisito) => requisito.cumple);
+    const confirmacionValida = !form.contrasena || form.confirmarContrasena === form.contrasena;
 
     const enviar = (e) => {
         e.preventDefault();
+        setIntentoGuardar(true);
+
+        if (!nombreValido) {
+            setErrorFormulario("Completá el nombre del empleado sin números.");
+            return;
+        }
+        if (!apellidoValido) {
+            setErrorFormulario("Completá el apellido del empleado sin números.");
+            return;
+        }
+        if (!dniFormatoValido) {
+            setErrorFormulario("Ingresá 7 u 8 números sin puntos en el DNI.");
+            return;
+        }
+        if (telefonoValido === false) {
+            setErrorFormulario("El teléfono debe tener entre 7 y 16 dígitos.");
+            return;
+        }
+        if (estadoDni === "duplicado") {
+            setErrorFormulario("Ya existe un empleado con ese DNI.");
+            return;
+        }
+
+        if (form.contrasena || form.confirmarContrasena) {
+            if (!contrasenaCompleta) {
+                setErrorFormulario("La contraseña no cumple todos los requisitos.");
+                return;
+            }
+            if (!form.confirmarContrasena) {
+                setErrorFormulario("Confirmá la contraseña.");
+                return;
+            }
+            if (!confirmacionValida) {
+                setErrorFormulario("Las contraseñas no coinciden.");
+                return;
+            }
+        }
+
+        const errorCuenta = validarCuentaEmpleado(form, empleado?.tieneCuenta);
+        if (errorCuenta) {
+            setErrorFormulario(errorCuenta);
+            return;
+        }
 
         guardar({
         ...form,
         comision: Number(form.comision),
-        archivoFoto,
-        foto: preview,
+        fotoArchivo,
+        fotoQuitar,
         });
     };
 
@@ -78,7 +199,7 @@ export default function EmpleadoModal({ empleado, cerrar, guardar }) {
             aria-modal="true"
             aria-labelledby="tituloEmpleado"
         >
-            <div className="modal-dialog modal-dialog-centered modal-lg">
+            <div className={`modal-dialog modal-dialog-centered modal-lg ${styles.dialogo}`}>
 
             <div className={`modal-content ${styles.contenido}`}>
 
@@ -111,59 +232,18 @@ export default function EmpleadoModal({ empleado, cerrar, guardar }) {
                 {/* FORMULARIO */}
                 <form onSubmit={enviar} className={styles.formulario}>
 
-                <div className={`modal-body p-4 ${styles.cuerpo}`}>
-
-                    {/* FOTOGRAFÍA */}
-                    <div className={`d-flex align-items-center gap-3 mb-4 ${styles.fotoZona}`}>
-
-                    <div className={styles.avatar}>
-                        {preview ? (
-                        <img
-                            src={preview}
-                            alt="Vista previa del empleado"
-                        />
-                        ) : (
-                        <span>👤</span>
-                        )}
-                    </div>
-
-                    <div>
-                        <p className="fw-bold mb-1">
-                        Foto del empleado
-                        </p>
-
-                        <p className="text-secondary small mb-2">
-                        Usá una foto cuadrada o vertical.
-                        </p>
-
-                        <label
-                        htmlFor="fotoEmpleado"
-                        className={`btn btn-sm ${styles.botonFoto}`}
-                        >
-                        Subir foto
-                        </label>
-
-                        <input
-                        id="fotoEmpleado"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="d-none"
-                        onChange={subirFoto}
-                        />
-
-                        <p className="text-secondary small mt-2 mb-0">
-                        JPG, PNG o WebP · Máximo 5 MB
-                        </p>
-
-                        {errorFoto && (
-                        <p className="text-danger small mt-2 mb-0">
-                            {errorFoto}
-                        </p>
-                        )}
-                    </div>
-                    </div>
+                <div className={`modal-body p-4 scrollbar-app ${styles.cuerpo}`}>
 
                     <div className="row g-3">
+
+                    <div className="col-12">
+                        <ImagePicker
+                            id="fotoEmpleado"
+                            label="Foto del empleado"
+                            value={fotoActual}
+                            onChange={cambiarFoto}
+                        />
+                    </div>
 
                     {/* NOMBRE */}
                     <div className="col-12 col-md-6">
@@ -171,19 +251,61 @@ export default function EmpleadoModal({ empleado, cerrar, guardar }) {
                         htmlFor="nombreEmpleado"
                         className="form-label"
                         >
-                        Nombre y apellido *
+                        Nombre <span className="obligatorio">*</span>
                         </label>
 
                         <input
                         id="nombreEmpleado"
                         type="text"
                         name="nombre"
-                        className={`form-control ${styles.input}`}
-                        placeholder="Ej. Enzo Figueroa"
+                        className={`form-control ${styles.input} ${claseNombre}`}
+                        placeholder="Ej. Enzo"
+                        maxLength={99}
+                        aria-invalid={claseNombre === styles.inputError}
                         value={form.nombre}
                         onChange={cambiar}
+                        onBlur={() => marcarTocado("nombre")}
                         required
                         />
+                        <small className="text-secondary">
+                        Solo letras, hasta 99 caracteres.
+                        </small>
+                        {claseNombre === styles.inputError && (
+                        <small className={styles.campoError}>
+                            Completá el nombre del empleado.
+                        </small>
+                        )}
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                        <label
+                        htmlFor="apellidoEmpleado"
+                        className="form-label"
+                        >
+                        Apellido <span className="obligatorio">*</span>
+                        </label>
+
+                        <input
+                        id="apellidoEmpleado"
+                        type="text"
+                        name="apellido"
+                        className={`form-control ${styles.input} ${claseApellido}`}
+                        placeholder="Ej. Figueroa"
+                        maxLength={99}
+                        aria-invalid={claseApellido === styles.inputError}
+                        value={form.apellido}
+                        onChange={cambiar}
+                        onBlur={() => marcarTocado("apellido")}
+                        required
+                        />
+                        <small className="text-secondary">
+                        Solo letras, hasta 99 caracteres.
+                        </small>
+                        {claseApellido === styles.inputError && (
+                        <small className={styles.campoError}>
+                            Completá el apellido del empleado.
+                        </small>
+                        )}
                     </div>
 
                     {/* DNI */}
@@ -192,103 +314,190 @@ export default function EmpleadoModal({ empleado, cerrar, guardar }) {
                         htmlFor="dniEmpleado"
                         className="form-label"
                         >
-                            DNI *
+                            DNI <span className="obligatorio">*</span>
                         </label>
 
                         <input
                         id="dniEmpleado"
                         type="text"
                         name="dni"
-                        className={`form-control ${styles.input}`}
+                        className={`form-control ${styles.input} ${claseDni}`}
                         placeholder="Ej. 30123456"
                         inputMode="numeric"
+                        maxLength={8}
                         pattern="[0-9]{7,8}"
                         title="Ingresá 7 u 8 números sin puntos"
+                        aria-invalid={claseDni === styles.inputError}
                         value={form.dni}
                         onChange={cambiar}
+                        onBlur={() => marcarTocado("dni")}
                         required
                         />
 
                         <small className="text-secondary">
                             7 u 8 números, sin puntos.
                         </small>
-                    </div>
-
-                    {/* ROL */}
-                    <div className="col-12 col-md-6">
-                        <label
-                        htmlFor="rolEmpleado"
-                        className="form-label"
-                        >
-                            Rol *
-                        </label>
-
-                        <select
-                        id="rolEmpleado"
-                        name="rol"
-                        className={`form-select ${styles.input}`}
-                        value={form.rol}
-                        onChange={cambiar}
-                        required
-                        >
-                        <option value="Barbero">Barbero</option>
-                        <option value="Cajero">Cajero</option>
-                        <option value="Administrador">
-                            Administrador
-                        </option>
-                        </select>
-                    </div>
-
-                    {/* CONTRASEÑA */}
-                    <div className="col-12 col-md-6">
-                        <label
-                        htmlFor="passwordEmpleado"
-                        className="form-label"
-                        >
-                        {empleado
-                            ? "Nueva contraseña"
-                            : "Contraseña *"}
-                        </label>
-
-                        <div className="input-group">
-                        <input
-                            id="passwordEmpleado"
-                            type={mostrarPassword ? "text" : "password"}
-                            name="password"
-                            className={`form-control ${styles.input}`}
-                            placeholder={
-                            empleado
-                                ? "Sin cambios"
-                                : "Mínimo 8 caracteres"
-                            }
-                            value={form.password}
-                            onChange={cambiar}
-                            minLength={8}
-                            required={!empleado}
-                            autoComplete="new-password"
-                        />
-
-                        <button
-                            type="button"
-                            className={`btn ${styles.botonPassword}`}
-                            onClick={() =>
-                            setMostrarPassword(!mostrarPassword)
-                            }
-                            aria-label={
-                            mostrarPassword
-                                ? "Ocultar contraseña"
-                                : "Mostrar contraseña"
-                            }
-                        >
-                            {mostrarPassword ? "Ocultar" : "Ver"}
-                        </button>
-                        </div>
-
-                        {empleado && (
-                        <small className="text-secondary">
-                            Dejá vacío para conservar la contraseña.
+                        {(camposTocados.dni || intentoGuardar) && !dniFormatoValido && (
+                        <small className={styles.campoError}>
+                            Ingresá 7 u 8 números, sin puntos.
                         </small>
                         )}
+                        {estadoDni === "verificando" && (
+                        <small className="text-secondary d-block">
+                            Verificando DNI...
+                        </small>
+                        )}
+                        {estadoDni === "disponible" && (
+                        <small className={styles.dniDisponible}>
+                            DNI disponible.
+                        </small>
+                        )}
+                        {estadoDni === "duplicado" && (
+                        <small className={styles.confirmacionError}>
+                            Ya existe un empleado con ese DNI.
+                        </small>
+                        )}
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                        <label htmlFor="telefonoEmpleado" className="form-label">
+                            Teléfono (opcional)
+                        </label>
+                        <input
+                            id="telefonoEmpleado"
+                            type="tel"
+                            name="telefono"
+                            className={`form-control ${styles.input} ${claseTelefono}`}
+                            placeholder="Ej. 3871234567"
+                            inputMode="numeric"
+                            maxLength={16}
+                            aria-invalid={claseTelefono === styles.inputError}
+                            value={form.telefono}
+                            onChange={cambiar}
+                            onBlur={() => marcarTocado("telefono")}
+                        />
+                        <small className="text-secondary">
+                            Solo números, entre 7 y 16 dígitos.
+                        </small>
+                        {claseTelefono === styles.inputError && (
+                        <small className={styles.campoError}>
+                            Ingresá entre 7 y 16 dígitos.
+                        </small>
+                        )}
+                    </div>
+
+                    <div className="col-12 col-md-6">
+                        <label htmlFor="grupoUsuarioEmpleado" className="form-label">
+                            Grupo de acceso
+                        </label>
+                        <select
+                            id="grupoUsuarioEmpleado"
+                            name="grupoUsuario"
+                            className={`form-select ${styles.input}`}
+                            value={form.grupoUsuario}
+                            onChange={cambiar}
+                        >
+                            <option value="">
+                                {empleado?.tieneCuenta ? "Sin cambios" : "Seleccioná un grupo"}
+                            </option>
+                            {grupos.map((grupo) => (
+                                <option key={grupo.id} value={grupo.name}>
+                                    {grupo.name}
+                                </option>
+                            ))}
+                        </select>
+                        {empleado?.tieneCuenta && (
+                            <small className={styles.cuentaAyuda}>
+                                Grupo actual: {empleado.grupoUsuario || "Sin grupo"}
+                            </small>
+                        )}
+                        {grupos.length === 0 && (
+                            <small className={styles.cuentaAyuda}>
+                                No hay grupos de Django disponibles.
+                            </small>
+                        )}
+                    </div>
+
+                    <div className={`col-12 ${styles.cuentaZona}`}>
+                        <div>
+                            <h6 className={styles.cuentaTitulo}>Acceso al sistema (opcional)</h6>
+                            {empleado?.tieneCuenta && (
+                                <p className={styles.cuentaAyuda}>
+                                    Usuario actual: {empleado.usuario || "Sin usuario"}
+                                </p>
+                            )}
+                            <p className={styles.cuentaAyuda}>
+                                {empleado?.tieneCuenta
+                                    ? "Completá solo los campos que quieras cambiar; dejalos vacíos para no modificar la cuenta."
+                                    : "Usuario y contraseña son opcionales. Si los completás, elegí también un grupo."}
+                            </p>
+                        </div>
+
+                        <div className="row g-3">
+                            <div className="col-12 col-md-6">
+                                <label htmlFor="usuarioEmpleado" className="form-label">
+                                    {empleado?.tieneCuenta ? "Nuevo usuario" : "Usuario"}
+                                </label>
+                                <input
+                                    id="usuarioEmpleado"
+                                    type="text"
+                                    name="usuario"
+                                    autoComplete="username"
+                                    className={`form-control ${styles.input}`}
+                                    value={form.usuario}
+                                    placeholder={empleado?.tieneCuenta ? "Dejar vacío para conservarlo" : ""}
+                                    onChange={cambiar}
+                                />
+                            </div>
+
+                            <div className="col-12 col-md-6">
+                                <label htmlFor="contrasenaEmpleado" className="form-label">
+                                    {empleado?.tieneCuenta ? "Nueva contraseña" : "Contraseña"}
+                                </label>
+                                <input
+                                    id="contrasenaEmpleado"
+                                    type="password"
+                                    name="contrasena"
+                                    autoComplete="new-password"
+                                    className={`form-control ${styles.input}`}
+                                    placeholder={empleado?.tieneCuenta ? "Dejar vacía para conservarla" : ""}
+                                    value={form.contrasena}
+                                    onChange={cambiar}
+                                />
+                                <ul className={styles.requisitos}>
+                                    {requisitosContrasena.map((requisito) => (
+                                        <li
+                                            key={requisito.texto}
+                                            className={requisito.cumple ? styles.requisitoOk : styles.requisitoError}
+                                        >
+                                            {requisito.cumple ? "✓" : "•"} {requisito.texto}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div className="col-12 col-md-6">
+                                <label htmlFor="confirmarContrasenaEmpleado" className="form-label">
+                                    Confirmar contraseña
+                                </label>
+                                <input
+                                    id="confirmarContrasenaEmpleado"
+                                    type="password"
+                                    name="confirmarContrasena"
+                                    autoComplete="new-password"
+                                    className={`form-control ${styles.input} ${form.confirmarContrasena && !confirmacionValida ? styles.inputError : ""}`}
+                                    placeholder={empleado?.tieneCuenta ? "Repetí la nueva contraseña" : "Repetí la contraseña"}
+                                    value={form.confirmarContrasena}
+                                    onChange={cambiar}
+                                />
+                                {form.confirmarContrasena && !confirmacionValida && (
+                                    <small className={styles.confirmacionError}>
+                                        Las contraseñas no coinciden.
+                                    </small>
+                                )}
+                            </div>
+
+                        </div>
                     </div>
 
                     {/* ESTADO */}
@@ -333,30 +542,26 @@ export default function EmpleadoModal({ empleado, cerrar, guardar }) {
                         </div>
                     </div>
 
-                    {/* COMISIÓN */}
                     <div className="col-12 col-md-6">
-                        <label
-                        htmlFor="comisionEmpleado"
-                        className="form-label"
-                        >
-                        Porcentaje de comisión *
+                        <label htmlFor="comisionEmpleado" className="form-label">
+                            Porcentaje de comisión <span className="obligatorio">*</span>
                         </label>
 
                         <div className="d-flex align-items-center gap-3">
-                        <input
-                            id="comisionEmpleado"
-                            type="range"
-                            name="comision"
-                            min="0"
-                            max="100"
-                            className={`form-range mb-0 ${styles.rango}`}
-                            value={form.comision}
-                            onChange={cambiar}
-                        />
+                            <input
+                                id="comisionEmpleado"
+                                type="range"
+                                name="comision"
+                                min="0"
+                                max="100"
+                                className={`form-range mb-0 ${styles.rango}`}
+                                value={form.comision}
+                                onChange={cambiar}
+                            />
 
-                        <span className={styles.porcentaje}>
-                            {form.comision}%
-                        </span>
+                            <span className={styles.porcentaje}>
+                                {form.comision}%
+                            </span>
                         </div>
                     </div>
 
@@ -388,6 +593,8 @@ export default function EmpleadoModal({ empleado, cerrar, guardar }) {
                     </div>
                 </div>
 
+                {(errorFormulario || apiError) && <p className="text-danger px-4 mb-0" role="alert">{errorFormulario || apiError}</p>}
+
                 {/* BOTONES INFERIORES */}
                 <div className={`modal-footer ${styles.footerBotones}`}>
 
@@ -402,8 +609,9 @@ export default function EmpleadoModal({ empleado, cerrar, guardar }) {
                     <button
                     type="submit"
                     className={`btn ${styles.botonGuardar}`}
+                    disabled={saving}
                     >
-                    {empleado
+                    {saving ? "Guardando..." : empleado
                         ? "Guardar cambios"
                         : "Crear empleado"}
                     </button>

@@ -1,0 +1,195 @@
+.seccion {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.etiqueta {
+    color: #d9c493;
+    font-size: 11.52px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.pestanas {
+    display: flex;
+    gap: 6.4px;
+}
+
+.pestana {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #2e2b27;
+    border-radius: 10px;
+    background: transparent;
+    color: #aaa49a;
+    font-size: 13.12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pestana.activa {
+    border-color: #d9c493;
+    color: #f5f1e8;
+}
+
+.input {
+    width: 100%;
+    padding: 11.2px 14.4px;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    outline: 0;
+    background: #0e0d0d;
+    color: #fff;
+    color-scheme: dark;
+    font-size: 14.72px;
+}
+
+.input:focus {
+    border-color: #d9c493;
+}
+
+.gridCliente {
+    display: grid;
+    gap: 8px;
+}
+
+.lista {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 220px;
+    overflow: auto;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9.6px 12.8px;
+    border: 1px solid #2e2b27;
+    border-radius: 10px;
+    background: #0e0d0d;
+}
+
+.item > div {
+    display: grid;
+    gap: 2.4px;
+}
+
+.item strong {
+    color: #f5f1e8;
+    font-size: 14.4px;
+}
+
+.itemServicio {
+    width: 100%;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.itemServicio:hover,
+.itemServicio:focus-visible {
+    border-color: #d9c493;
+}
+
+.itemSeleccionado {
+    border-color: #d9c493;
+    background: rgba(217, 196, 147, 0.12);
+}
+
+.seleccion {
+    color: #d9c493 !important;
+    font-size: 11px !important;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.item span {
+    color: #8f897e;
+    font-size: 12.48px;
+}
+
+.accionesProducto {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.precioItem {
+    width: 96px;
+    padding: 6.4px;
+    border: 1px solid #383838;
+    border-radius: 10px;
+    background: #0e0d0d;
+    color: #fff;
+    text-align: right;
+    color-scheme: dark;
+}
+
+.precioFijo {
+    min-width: 96px;
+    color: #d9c493 !important;
+    font-size: 13.6px !important;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.cantidad {
+    width: 56px;
+    padding: 6.4px;
+    border: 1px solid #383838;
+    border-radius: 10px;
+    background: #0e0d0d;
+    color: #fff;
+    text-align: center;
+    color-scheme: dark;
+}
+
+.cantidad:disabled {
+    opacity: 0.4;
+}
+
+.descuento {
+    display: grid;
+    gap: 6.4px;
+}
+
+.descuento label {
+    color: #aaa49a;
+    font-size: 13.12px;
+}
+
+.total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 12px 0 0;
+    padding: 11.2px 14.4px;
+    border: 1px solid #2e2b27;
+    border-radius: 10px;
+    background: #0e0d0d;
+    color: #aaa49a;
+    font-size: 14.4px;
+}
+
+.total strong {
+    color: #d9c493;
+    font-size: 17.6px;
+}
+
+.aviso {
+    margin: 0;
+    color: #8f897e;
+    font-size: 13.6px;
+}
