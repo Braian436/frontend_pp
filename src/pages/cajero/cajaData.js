@@ -64,6 +64,30 @@ export const horaActual = () =>
         hour12: false,
     });
 
+export const marcaDeTiempo = (valor) => {
+    if (!valor) return 0;
+    const fecha = new Date(valor);
+    return Number.isNaN(fecha.getTime()) ? 0 : fecha.getTime();
+};
+
+export const fechaISODe = (valor) => {
+    if (!valor) return "";
+    const fecha = new Date(valor);
+    if (Number.isNaN(fecha.getTime())) return "";
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    return `${fecha.getFullYear()}-${mes}-${dia}`;
+};
+
+export const fechaCortaDe = (valor) => {
+    if (!valor) return "";
+    const fecha = new Date(valor);
+    if (Number.isNaN(fecha.getTime())) return "";
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    return `${dia}/${mes}`;
+};
+
 export const fechaLarga = () => {
     const fecha = new Date().toLocaleDateString("es-AR", {
         weekday: "long",
@@ -118,11 +142,14 @@ export const normalizarMovimiento = (fila) => {
         fila?.tipo_movimiento ?? fila?.tipo ?? fila?.tipoMovimiento
     ).toLowerCase();
     const tipo = Object.keys(ETIQUETAS).find((clave) => tipoCrudo.includes(clave));
+    const fechaMovimiento = fila?.fecha ?? fila?.hora ?? null;
 
     return {
         id: fila?.id_movimiento_caja ?? fila?.id ?? fila?.pk ?? Date.now(),
         idVenta: fila?.id_venta ?? fila?.idVenta ?? null,
-        hora: horaDe(fila?.fecha ?? fila?.hora),
+        hora: horaDe(fechaMovimiento),
+        fecha: fechaMovimiento,
+        marcaTiempo: marcaDeTiempo(fechaMovimiento),
         tipo: tipo ?? "ingreso",
         detalle: fila?.concepto ?? fila?.detalle ?? "Movimiento de caja",
         monto: numero(fila?.total ?? fila?.monto),
@@ -180,6 +207,7 @@ export const normalizarTicket = (fila) => {
         estadoCrudo === "anulada" ||
         estadoCrudo === "cancelada";
     const total = numero(fila?.subtotal ?? fila?.total ?? fila?.monto);
+    const fechaVenta = fila?.fecha_venta ?? fila?.fecha ?? fila?.hora ?? null;
 
     let estado = "pendiente";
     if (anulada) {
@@ -192,7 +220,11 @@ export const normalizarTicket = (fila) => {
         id: fila?.id_venta ?? fila?.id ?? fila?.pk ?? Date.now(),
         idTurno: fila?.id_turno ?? fila?.idTurno ?? null,
         idBarbero: fila?.barbero_id ?? fila?.idBarbero ?? null,
-        hora: horaDe(fila?.fecha_venta ?? fila?.fecha ?? fila?.hora),
+        hora: horaDe(fechaVenta),
+        fecha: fechaVenta,
+        fechaISO: fechaISODe(fechaVenta),
+        fechaCorta: fechaCortaDe(fechaVenta),
+        marcaTiempo: marcaDeTiempo(fechaVenta),
         cliente: cliente || `Cliente ${fila?.id_cliente ?? ""}`.trim(),
         barbero: barbero || "Sin barbero",
         servicios,

@@ -101,6 +101,41 @@
     font-size: 14.08px;
 }
 
+.fechaFiltro {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #2e2b27;
+    border-radius: 10px;
+    background: #141312;
+    color: #aaa49a;
+    font-size: 13.12px;
+}
+
+.fechaFiltro input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #f5f1e8;
+    font: inherit;
+    color-scheme: dark;
+}
+
+.limpiarFecha {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #d9c493;
+    font-size: 12.48px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.limpiarFecha:hover {
+    text-decoration: underline;
+}
+
 .filtro {
     padding: 8px 14.4px;
     border: 1px solid #2e2b27;

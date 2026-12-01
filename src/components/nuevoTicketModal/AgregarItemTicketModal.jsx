@@ -11,7 +11,7 @@ import {
 } from "../../validacion/campos.js";
 import styles from "./NuevoTicketModal.module.css";
 
-export default function AgregarItemTicketModal({ ticket, onCerrar, onConfirmar, procesando = false, error = "" }) {
+export default function AgregarItemTicketModal({ ticket, onCerrar, onConfirmar, procesando = false, error = "", puedeEditarPrecio = false }) {
     const [cargando, setCargando] = useState(true);
     const [servicios, setServicios] = useState([]);
     const [productos, setProductos] = useState([]);
@@ -44,6 +44,13 @@ export default function AgregarItemTicketModal({ ticket, onCerrar, onConfirmar, 
     }, [ticket]);
 
     const opciones = tipo === "servicio" ? servicios : productos;
+    const productoSeleccionado =
+        tipo === "producto"
+            ? productos.find(
+                  (p) => String(p.id_producto ?? p.id) === String(idItem)
+              )
+            : null;
+    const precioFijo = productoSeleccionado?.precio;
 
     const elegir = (valor) => {
         setIdItem(valor);
@@ -66,16 +73,26 @@ export default function AgregarItemTicketModal({ ticket, onCerrar, onConfirmar, 
             setLocalError("La cantidad debe ser un entero entre 1 y 999.");
             return;
         }
-        if (tipo === "producto" && !esDecimalNoNegativo(precio)) {
-            setLocalError("Indicá el precio de venta del producto.");
-            return;
+        if (tipo === "producto") {
+            if (puedeEditarPrecio && !esDecimalNoNegativo(precio)) {
+                setLocalError("Indicá el precio de venta del producto.");
+                return;
+            }
+            if (!puedeEditarPrecio && precioFijo == null) {
+                setLocalError(
+                    "El administrador debe configurar el precio de venta del producto."
+                );
+                return;
+            }
         }
         setLocalError("");
         onConfirmar({
             tipo,
             id_item: Number(idItem),
             cantidad: Number(cantidad),
-            ...(tipo === "producto" ? { precio_unitario: Number(precio) } : {}),
+            ...(tipo === "producto" && puedeEditarPrecio
+                ? { precio_unitario: Number(precio) }
+                : {}),
         });
     };
 
@@ -115,10 +132,20 @@ export default function AgregarItemTicketModal({ ticket, onCerrar, onConfirmar, 
                             })}
                         </select>
                     </div>
-                    {tipo === "producto" && (
+                    {tipo === "producto" && puedeEditarPrecio && (
                         <div className={styles.seccion}>
                             <label className={styles.etiqueta} htmlFor="agregar-precio">Precio unitario</label>
                             <input id="agregar-precio" className={styles.input} type="number" min="0" step="0.01" inputMode="decimal" value={precio} onChange={(e) => { setPrecio(limpiarDecimal(e.target.value)); setLocalError(""); }} placeholder="Precio de venta" />
+                        </div>
+                    )}
+                    {tipo === "producto" && !puedeEditarPrecio && idItem && (
+                        <div className={styles.seccion}>
+                            <div className={styles.etiqueta}>Precio unitario</div>
+                            <span className={styles.precioFijo}>
+                                {precioFijo != null
+                                    ? `$${Number(precioFijo).toLocaleString("es-AR")}`
+                                    : "Sin precio — el administrador debe configurarlo"}
+                            </span>
                         </div>
                     )}
                     <div className={styles.seccion}>

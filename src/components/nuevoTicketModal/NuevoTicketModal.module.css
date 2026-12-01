@@ -136,6 +136,15 @@
     color-scheme: dark;
 }
 
+.precioFijo {
+    min-width: 96px;
+    color: #d9c493 !important;
+    font-size: 13.6px !important;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
 .cantidad {
     width: 56px;
     padding: 6.4px;

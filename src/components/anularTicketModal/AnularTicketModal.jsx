@@ -19,11 +19,10 @@ export default function AnularTicketModal({
     onConfirmar,
     procesando = false,
     error = "",
-    usuarioSesion = "",
 }) {
     const anular = modo === "anular";
     const [motivo, setMotivo] = useState("");
-    const [usuario, setUsuario] = useState(usuarioSesion || "");
+    const [usuario, setUsuario] = useState("");
     const [contrasena, setContrasena] = useState("");
     const [verContrasena, setVerContrasena] = useState(false);
     const [errorLocal, setErrorLocal] = useState("");
@@ -34,11 +33,11 @@ export default function AnularTicketModal({
             return;
         }
         if (anular && !usuario.trim()) {
-            setErrorLocal("Ingresá el usuario del cajero que abrió la caja.");
+            setErrorLocal("Ingresá el usuario del administrador.");
             return;
         }
         if (anular && !contrasena) {
-            setErrorLocal("Ingresá la contraseña del cajero.");
+            setErrorLocal("Ingresá la contraseña del administrador.");
             return;
         }
 
@@ -101,7 +100,8 @@ export default function AnularTicketModal({
                 <>
                     <label className={styles.campo} htmlFor="usuarioAnulacion">
                         <span className={styles.etiqueta}>
-                            Usuario del cajero <span className="obligatorio">*</span>
+                            Usuario del administrador{" "}
+                            <span className="obligatorio">*</span>
                         </span>
                         <input
                             id="usuarioAnulacion"
@@ -120,7 +120,7 @@ export default function AnularTicketModal({
                         className={styles.campo}
                         htmlFor="contrasenaAnulacion"
                     >
-                        <span className={styles.etiqueta}>Contraseña <span className="obligatorio">*</span></span>
+                        <span className={styles.etiqueta}>Contraseña del administrador <span className="obligatorio">*</span></span>
                         <div className={styles.clave}>
                             <input
                                 id="contrasenaAnulacion"
@@ -153,9 +153,8 @@ export default function AnularTicketModal({
                     </label>
 
                     <p className={styles.ayuda}>
-                        Solo el cajero que abrió la caja puede anular. Se
-                        registra el movimiento inverso en la caja y se repone el
-                        stock.
+                        Solo un administrador puede anular. Se registra el
+                        movimiento inverso en la caja y se repone el stock.
                     </p>
                 </>
             )}

@@ -91,15 +91,23 @@ export function useAsistencias() {
             })
         );
 
-    const registrarSalida = (fila) =>
-        ejecutar(() =>
+    const registrarSalida = (fila) => {
+        const salida = horaActual();
+        if (fila.hora_entrada && salida < fila.hora_entrada) {
+            setError(
+                "La hora de salida no puede ser anterior a la hora de entrada."
+            );
+            return Promise.resolve(false);
+        }
+        return ejecutar(() =>
             apiRequest(`${ENDPOINTS.asistencias}${fila.id_asistencias}/`, {
                 method: "PATCH",
                 body: {
-                    hora_salida: horaActual(),
+                    hora_salida: salida,
                 },
             })
         );
+    };
 
     const marcarAusencia = (fila, estado = "ausente", observacion = "") =>
         ejecutar(() => {

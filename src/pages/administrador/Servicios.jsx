@@ -184,9 +184,10 @@ export default function Servicios({ administracion = false }) {
             ))}
         </div>
     ) : (
-        <div className="d-flex flex-column gap-4">
+        <div className="d-flex flex-column gap-3">
             {servicios.map((item) => (
                 <CardServicio
+                    compacta
                     key={item.id_servicio}
                     nombre={item.nombre}
                     descripcion={item.descripcion}

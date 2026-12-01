@@ -1,6 +1,8 @@
 import { METODOS } from "../../pages/cajero/cajaData.js";
 import styles from "./SelectorMetodo.module.css";
 
+const METODOS_DISPONIBLES = ["efectivo", "transferencia"];
+
 export default function SelectorMetodo({
     valor,
     onChange,
@@ -10,7 +12,7 @@ export default function SelectorMetodo({
         <div className={styles.campo} role="group" aria-label={etiqueta}>
             <span className={styles.etiqueta}>{etiqueta}</span>
             <div className={styles.opciones}>
-                {Object.entries(METODOS).map(([clave, texto]) => (
+                {METODOS_DISPONIBLES.map((clave) => (
                     <button
                         type="button"
                         key={clave}
@@ -20,7 +22,7 @@ export default function SelectorMetodo({
                         aria-pressed={valor === clave}
                         onClick={() => onChange(clave)}
                     >
-                        {texto}
+                        {METODOS[clave]}
                     </button>
                 ))}
             </div>

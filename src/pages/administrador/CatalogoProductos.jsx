@@ -183,6 +183,7 @@ export default function CatalogoProductos({ tipo }) {
                     <div className="col-12 col-md-6 col-lg-4" key={item[cfg.pk]}>
                         <CardProducto
                             tarjeta={cfg.tarjeta(item)}
+                            conFoto={false}
                             onEditar={() => { setActual(item); setError(""); setAbierto(true); }}
                             onCambioEstado={cfg.conEstado ? (estado) => cambiarEstado(item, estado) : undefined}
                         />

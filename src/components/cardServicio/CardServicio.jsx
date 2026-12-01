@@ -15,6 +15,7 @@ export default function CardServicio({
     foto,
     comision = null,
     className = "",
+    compacta = false,
     barberos = [],
     barberosDisponibles = [],
     administracion,
@@ -34,7 +35,7 @@ export default function CardServicio({
     };
 
     return (
-        <div className={`${styles.card} ${className}`.trim()}>
+        <div className={`${styles.card} ${compacta ? styles.compacta : ""} ${className}`.trim()}>
             <div className={styles.imagen}>
                 {foto ? (
                     <img src={urlArchivo(foto)} alt={nombre || "Servicio"} className={styles.imagenFoto} />

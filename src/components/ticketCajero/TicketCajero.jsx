@@ -32,7 +32,12 @@ export default function TicketCajero({
 
     return (
         <li className={styles.ticket}>
-            <span className={styles.hora}>{ticket.hora}</span>
+            <span className={styles.hora}>
+                {ticket.fechaCorta && (
+                    <small className={styles.fecha}>{ticket.fechaCorta}</small>
+                )}
+                {ticket.hora}
+            </span>
 
             <div className={styles.datos}>
                 <strong>{ticket.cliente}</strong>
@@ -41,12 +46,14 @@ export default function TicketCajero({
                 </span>
             </div>
 
-            <span className={`${styles.badge} ${styles[badge.clase]}`}>
-                {badge.texto}
-                {cobrado && ticket.metodo
-                    ? ` · ${METODOS[ticket.metodo]}`
-                    : ""}
-            </span>
+            {enCaja && (
+                <span className={`${styles.badge} ${styles[badge.clase]}`}>
+                    {badge.texto}
+                    {cobrado && ticket.metodo
+                        ? ` · ${METODOS[ticket.metodo]}`
+                        : ""}
+                </span>
+            )}
 
             <span className={styles.monto}>{dinero(ticket.monto)}</span>
 
@@ -80,7 +87,11 @@ export default function TicketCajero({
                     )}
                 </div>
             ) : (
-                <span className={styles.listo} aria-hidden="true" />
+                <div className={styles.acciones}>
+                    <span className={`${styles.badge} ${styles[badge.clase]}`}>
+                        {badge.texto}
+                    </span>
+                </div>
             )}
 
             {(anulada || cancelada) && ticket.motivoAnulacion && (

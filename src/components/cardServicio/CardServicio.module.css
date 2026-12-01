@@ -171,6 +171,49 @@
     border: 1px solid #803030 !important;
 }
 
+/* Variante compacta: una fila por servicio, más baja */
+.compacta {
+    height: 100%;
+}
+
+.compacta .imagen {
+    width: 28%;
+    min-height: 120px;
+}
+
+.compacta .imagenFoto {
+    min-height: 120px;
+}
+
+.compacta .contenido {
+    justify-content: center;
+    padding: 14px 18px;
+}
+
+.compacta .nombre {
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.compacta .descripcion {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+}
+
+.compacta .barberosBloque {
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.compacta .precio {
+    font-size: 17px;
+}
+
 /* En pantallas chicas la imagen ocupa todo el ancho*/
 @media (max-width: 767px) {
     .imagen {

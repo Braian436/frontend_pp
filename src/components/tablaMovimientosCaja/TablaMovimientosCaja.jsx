@@ -2,8 +2,10 @@ import { dinero, ETIQUETAS, METODOS } from "../../pages/cajero/cajaData.js";
 import styles from "./TablaMovimientosCaja.module.css";
 
 export default function TablaMovimientosCaja({ movimientos }) {
-    const ordenados = [...movimientos].sort((a, b) =>
-        b.hora.localeCompare(a.hora)
+    const ordenados = [...movimientos].sort(
+        (a, b) =>
+            (b.marcaTiempo ?? 0) - (a.marcaTiempo ?? 0) ||
+            Number(b.id) - Number(a.id)
     );
 
     return (

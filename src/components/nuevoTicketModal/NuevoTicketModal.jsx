@@ -31,6 +31,7 @@ export default function NuevoTicketModal({
     onConfirmar,
     procesando = false,
     error = "",
+    puedeEditarPrecio = false,
 }) {
     const [cargando, setCargando] = useState(true);
     const [clientes, setClientes] = useState([]);
@@ -205,13 +206,20 @@ export default function NuevoTicketModal({
             return valor === "" || valor == null || Number.isNaN(Number(valor)) || Number(valor) < 0;
         });
         if (sinPrecio.length) {
-            setErrorLocal(`Indicá el precio de venta de: ${sinPrecio.map((p) => p.nombre).join(", ")}.`);
+            const nombres = sinPrecio.map((p) => p.nombre).join(", ");
+            setErrorLocal(
+                puedeEditarPrecio
+                    ? `Indicá el precio de venta de: ${nombres}.`
+                    : `El administrador debe configurar el precio de venta de: ${nombres}.`
+            );
             return;
         }
         const listaProductos = productosElegidos.map((p) => ({
             id_producto: Number(p.id_producto ?? p.id),
             cantidad: cantProductos[idDe(p)],
-            precio_unitario: Number(preciosProductos[idDe(p)]),
+            ...(puedeEditarPrecio
+                ? { precio_unitario: Number(preciosProductos[idDe(p)]) }
+                : {}),
         }));
 
         if (!listaServicios.length && !listaProductos.length) {
@@ -431,6 +439,10 @@ export default function NuevoTicketModal({
                                 {productos.map((p) => {
                                     const id = idDe(p);
                                     const sinStock = Number(p.stock_actual) <= 0;
+                                    const precioTexto = preciosProductos[id];
+                                    const sinPrecio =
+                                        !puedeEditarPrecio &&
+                                        (precioTexto === "" || precioTexto == null);
                                     return (
                                         <li key={id} className={styles.item}>
                                             <div>
@@ -438,27 +450,40 @@ export default function NuevoTicketModal({
                                                 <span>Stock {p.stock_actual}</span>
                                             </div>
                                             <div className={styles.accionesProducto}>
-                                                <input
-                                                    className={styles.precioItem}
-                                                    type="number"
-                                                    min="0"
-                                                    step="0.01"
-                                                    inputMode="decimal"
-                                                    placeholder="Precio"
-                                                    aria-label={`Precio de venta de ${p.nombre}`}
-                                                    value={preciosProductos[id] ?? ""}
-                                                    onChange={(e) =>
-                                                        setPreciosProductos((previos) => ({
-                                                            ...previos,
-                                                            [id]: limpiarDecimal(e.target.value),
-                                                        }))
-                                                    }
-                                                />
+                                                {puedeEditarPrecio ? (
+                                                    <input
+                                                        className={styles.precioItem}
+                                                        type="number"
+                                                        min="0"
+                                                        step="0.01"
+                                                        inputMode="decimal"
+                                                        placeholder="Precio"
+                                                        aria-label={`Precio de venta de ${p.nombre}`}
+                                                        value={precioTexto ?? ""}
+                                                        onChange={(e) =>
+                                                            setPreciosProductos((previos) => ({
+                                                                ...previos,
+                                                                [id]: limpiarDecimal(e.target.value),
+                                                            }))
+                                                        }
+                                                    />
+                                                ) : (
+                                                    <span className={styles.precioFijo}>
+                                                        {sinPrecio
+                                                            ? "Sin precio"
+                                                            : dinero(Number(precioTexto))}
+                                                    </span>
+                                                )}
                                                 <input
                                                     className={styles.cantidad}
                                                     type="number"
                                                     min="0"
-                                                    disabled={sinStock}
+                                                    disabled={sinStock || sinPrecio}
+                                                    title={
+                                                        sinPrecio
+                                                            ? "El administrador debe configurar el precio de venta"
+                                                            : undefined
+                                                    }
                                                     aria-label={`Cantidad de ${p.nombre}`}
                                                     value={cantProductos[id] ?? 0}
                                                     onChange={(e) =>

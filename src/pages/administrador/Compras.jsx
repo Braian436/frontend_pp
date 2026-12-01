@@ -3,6 +3,8 @@ import { Modal } from "react-bootstrap";
 import PageHeader from "../../components/pageLayout/PageHeader.jsx";
 import PageShell from "../../components/pageLayout/PageShell.jsx";
 import PageState from "../../components/pageLayout/PageState.jsx";
+import SelectorMetodo from "../../components/selectorMetodo/SelectorMetodo.jsx";
+import { METODOS } from "../cajero/cajaData.js";
 import { IMAGENES } from "../../datos.js";
 import { cargarProductosCompraApi, crearCompraApi, listarComprasApi } from "../../api/comprasApi.js";
 import styles from "./Administrador.module.css";
@@ -25,6 +27,7 @@ export default function Compras() {
     const [cargando, setCargando] = useState(true);
     const [abierto, setAbierto] = useState(false);
     const [lineas, setLineas] = useState([nuevaLinea()]);
+    const [metodo, setMetodo] = useState("efectivo");
     const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState("");
     const [intento, setIntento] = useState(false);
@@ -122,9 +125,11 @@ export default function Compras() {
                     cantidad: Number(linea.cantidad),
                     precio_unitario: Number(linea.precio_unitario),
                 })),
+                metodo_pago: metodo,
             });
             setAbierto(false);
             setLineas([nuevaLinea()]);
+            setMetodo("efectivo");
             setCargando(true);
             await cargar(1);
         } catch (fallo) {
@@ -142,7 +147,7 @@ export default function Compras() {
                     title="Compras"
                     image={IMAGENES.admin.compras}
                     actions={
-                        <button className={`btn ${styles.botonNuevo}`} onClick={() => { setError(""); setIntento(false); setAbierto(true); }}>
+                        <button className={`btn ${styles.botonNuevo}`} onClick={() => { setError(""); setIntento(false); setMetodo("efectivo"); setAbierto(true); }}>
                             + Registrar compra
                         </button>
                     }
@@ -162,6 +167,9 @@ export default function Compras() {
                                         <strong>{dinero(Number(compra.total))}</strong>
                                     </div>
                                     <p className={styles.fecha}>{new Date(compra.fecha).toLocaleString("es-AR")}</p>
+                                    <p className={styles.fecha}>
+                                        Pago: {METODOS[compra.metodo_pago] ?? "No registrado"}
+                                    </p>
                                     <div className="d-grid gap-2">
                                         {compra.detalles?.map((detalle) => (
                                             <div className={styles.detalle} key={detalle.id_detalle_compra}>
@@ -218,6 +226,16 @@ export default function Compras() {
                         ))}
                         <button type="button" className={`btn ${styles.botonSecundario}`} onClick={() => setLineas((actuales) => [...actuales, nuevaLinea()])}>+ Agregar producto</button>
                         <div className="text-end fs-5 mt-3">Total: <strong>{dinero(total)}</strong></div>
+                        <SelectorMetodo
+                            valor={metodo}
+                            etiqueta="Medio de pago del egreso"
+                            onChange={(nuevo) => { setMetodo(nuevo); setError(""); }}
+                        />
+                        <p className="text-warning small mb-0">
+                            {metodo === "efectivo"
+                                ? "Al guardar se descuenta el total del efectivo de la caja abierta."
+                                : "El egreso por transferencia no afecta el saldo esperado en efectivo."}
+                        </p>
                         {error && <p className="text-danger mt-3 mb-0" role="alert">{error}</p>}
                     </Modal.Body>
                     <Modal.Footer>

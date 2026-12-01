@@ -25,11 +25,11 @@ export default function TicketsCajero({ rol = "cajero" }) {
         cancelarTicket,
         error,
         procesando,
-        usuarioSesion,
         limpiarError,
     } = useCajaApi();
     const [filtro, setFiltro] = useState("todos");
     const [busqueda, setBusqueda] = useState("");
+    const [fecha, setFecha] = useState("");
     const [ticketACobrar, setTicketACobrar] = useState(null);
     const [nuevoTicket, setNuevoTicket] = useState(false);
     const [ticketEditar, setTicketEditar] = useState(null);
@@ -41,7 +41,11 @@ export default function TicketsCajero({ rol = "cajero" }) {
         ticket.estado === "anulada" || ticket.estado === "cancelada";
 
     const filtrados = [...tickets]
-        .sort((a, b) => b.hora.localeCompare(a.hora))
+        .sort(
+            (a, b) =>
+                (b.marcaTiempo ?? 0) - (a.marcaTiempo ?? 0) ||
+                Number(b.id) - Number(a.id)
+        )
         .filter((ticket) => {
             const coincideFiltro =
                 filtro === "todos" ||
@@ -50,14 +54,19 @@ export default function TicketsCajero({ rol = "cajero" }) {
                 !texto ||
                 ticket.cliente.toLowerCase().includes(texto) ||
                 ticket.barbero.toLowerCase().includes(texto);
+            const coincideFecha = !fecha || ticket.fechaISO === fecha;
 
-            return coincideFiltro && coincideBusqueda;
+            return coincideFiltro && coincideBusqueda && coincideFecha;
         });
 
+    const ticketsEnFecha = fecha
+        ? tickets.filter((ticket) => ticket.fechaISO === fecha)
+        : tickets;
+
     const contar = (valor) => {
-        if (valor === "todos") return tickets.length;
-        if (valor === "anulada") return tickets.filter(esAnulada).length;
-        return tickets.filter((ticket) => ticket.estado === valor).length;
+        if (valor === "todos") return ticketsEnFecha.length;
+        if (valor === "anulada") return ticketsEnFecha.filter(esAnulada).length;
+        return ticketsEnFecha.filter((ticket) => ticket.estado === valor).length;
     };
 
     const confirmarAccion = async (datos) => {
@@ -111,6 +120,25 @@ export default function TicketsCajero({ rol = "cajero" }) {
                             onChange={(evento) => setBusqueda(evento.target.value)}
                         />
                     </label>
+
+                    <div className={styles.fechaFiltro}>
+                        <label htmlFor="filtro-fecha">Fecha</label>
+                        <input
+                            id="filtro-fecha"
+                            type="date"
+                            value={fecha}
+                            onChange={(evento) => setFecha(evento.target.value)}
+                        />
+                        {fecha && (
+                            <button
+                                type="button"
+                                className={styles.limpiarFecha}
+                                onClick={() => setFecha("")}
+                            >
+                                Limpiar
+                            </button>
+                        )}
+                    </div>
 
                     <div className="d-flex flex-wrap gap-2">
                         {[
@@ -212,6 +240,7 @@ export default function TicketsCajero({ rol = "cajero" }) {
                     }}
                     procesando={procesando}
                     error={error}
+                    puedeEditarPrecio={rol === "admin"}
                 />
             )}
             {ticketEditar && (
@@ -224,6 +253,7 @@ export default function TicketsCajero({ rol = "cajero" }) {
                     }}
                     procesando={procesando}
                     error={error}
+                    puedeEditarPrecio={rol === "admin"}
                 />
             )}
             {ticketAccion && (
@@ -237,7 +267,6 @@ export default function TicketsCajero({ rol = "cajero" }) {
                     onConfirmar={confirmarAccion}
                     procesando={procesando}
                     error={error}
-                    usuarioSesion={usuarioSesion}
                 />
             )}
         </PageShell>

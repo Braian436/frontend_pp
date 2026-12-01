@@ -1,5 +1,6 @@
 .ticket {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 16px;
     padding: 17.6px 20px;
@@ -7,9 +8,17 @@
 }
 
 .hora {
-    flex: 0 0 58px;
+    display: flex;
+    flex: 0 0 64px;
+    flex-direction: column;
     color: #aaa49a;
     font-size: 14.4px;
+}
+
+.fecha {
+    color: #7a756c;
+    font-size: 11px;
+    line-height: 1.2;
 }
 
 .datos {
@@ -94,6 +103,7 @@
     flex: 0 0 auto;
     flex-wrap: wrap;
     gap: 6.4px;
+    margin-left: auto;
 }
 
 .anular,
@@ -133,7 +143,7 @@
 .motivo {
     flex: 1 0 100%;
     margin: 0;
-    padding-left: 74px;
+    padding-left: 80px;
     color: #aaa49a;
     font-size: 12.48px;
     font-style: italic;

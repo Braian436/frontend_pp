@@ -16,6 +16,7 @@ export default function CardProducto({
     onEditar,
     onCambioEstado,
     onAgregarBarbero,
+    conFoto = true,
 }) {
     const [barberoId, setBarberoId] = useState("");
     const item = tarjeta ?? producto ?? servicio ?? {};
@@ -58,13 +59,15 @@ export default function CardProducto({
 
     return (
         <div className={styles.card}>
-            <div className={styles.foto}>
-                {foto ? (
-                    <img src={urlArchivo(foto)} alt={nombre || "Foto"} className={styles.fotoImagen} />
-                ) : (
-                    <span className={styles.fotoTexto}>Foto</span>
-                )}
-            </div>
+            {conFoto && (
+                <div className={styles.foto}>
+                    {foto ? (
+                        <img src={urlArchivo(foto)} alt={nombre || "Foto"} className={styles.fotoImagen} />
+                    ) : (
+                        <span className={styles.fotoTexto}>Foto</span>
+                    )}
+                </div>
+            )}
 
             <div className={styles.cuerpo}>
                 <div className={styles.encabezado}>
