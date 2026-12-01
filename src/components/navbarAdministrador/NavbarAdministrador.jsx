@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { LuBell, LuCircleAlert, LuDollarSign, LuHouse, LuLogOut, LuPackage, LuScissors, LuTicket, LuUserSearch, LuUsers, LuWallet } from "react-icons/lu";
+import { LuBell, LuCircleAlert, LuDollarSign, LuFileText, LuHouse, LuLogOut, LuPackage, LuScissors, LuTicket, LuUserSearch, LuUsers, LuWallet } from "react-icons/lu";
 import styles from "./NavbarAdministrador.module.css";
 import Logo from "../../assets/LOGO-BARBER.png";
 import { cargarProductosApi } from "../../api/productosApi.js";
@@ -17,6 +17,7 @@ const menuAdministrador = [
     { type: "link", label: "Empleados", to: "/admin/empleados", icon: "users" },
     { type: "link", label: "Asistencias", to: "/admin/asistencias", icon: "users" },
     { type: "link", label: "Liquidaciones", to: "/admin/liquidaciones", icon: "wallet" },
+    { type: "link", label: "Informes", to: "/admin/informes", icon: "report" },
     { type: "link", label: "Productos", to: "/admin/productos", icon: "package" },
     { type: "link", label: "Marcas", to: "/admin/marcas", icon: "package" },
     { type: "link", label: "Categorías", to: "/admin/categorias", icon: "package" },
@@ -52,6 +53,7 @@ const iconos = {
     userSearch: LuUserSearch,
     wallet: LuWallet,
     ticket: LuTicket,
+    report: LuFileText,
 };
 
 export default function NavbarAdministrador() {

@@ -21,6 +21,7 @@ import "@fontsource/montserrat";
 import AgendaBarbero from "./pages/barbero/AgendaBarbero.jsx";
 import AgendaAdministrador from "./pages/administrador/AgendaAdministrador.jsx";
 import Liquidaciones from "./pages/administrador/Liquidaciones.jsx";
+import Informes from "./pages/administrador/Informes.jsx";
 import HomeCajero from "./pages/cajero/HomeCajero.jsx";
 import CajaCajero from "./pages/cajero/CajaCajero.jsx";
 import TicketsCajero from "./pages/cajero/TicketsCajero.jsx";
@@ -107,6 +108,7 @@ function App() {
                     }
                 />
                 <Route path="/admin/liquidaciones" element={<RutaProtegida roles={ROLES_ADMIN}><Liquidaciones /></RutaProtegida>} />
+                <Route path="/admin/informes" element={<RutaProtegida roles={ROLES_ADMIN}><Informes /></RutaProtegida>} />
                 <Route path="/admin/empleados" element={<RutaProtegida roles={ROLES_ADMIN}><Empleados /></RutaProtegida>} />
                 <Route path="/admin/productos" element={<RutaProtegida roles={ROLES_ADMIN}><GestionProductos /></RutaProtegida>} />
                 <Route path="/admin/marcas" element={<RutaProtegida roles={ROLES_ADMIN}><CatalogoProductos key="marcas" tipo="marcas" /></RutaProtegida>} />
